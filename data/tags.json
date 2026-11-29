@@ -36,7 +36,7 @@
     {
       "id": "small",
       "group": "body_class",
-      "description": "Body group: a small beast body, 1x1. Carried by fox, cat, and skunk (Ziyue, 2026-11-29). Beasts without it are long, 2x1.",
+      "description": "Body group: a small beast body. Carried by fox, cat, and skunk (Ziyue, 2026-11-29). Kept as data for future options (Ziyue, 2026-11-29). It has no tile effect: every unit is 1x1.",
       "needs_approval": false
     },
     {
@@ -191,7 +191,7 @@
     {
       "id": "large",
       "group": "body_class",
-      "description": "Body group: a large body. It no longer changes the footprint: every unit is 1x1 (Ziyue, 2026-11-29). It can still scale the art. Name to confirm with Ziyue.",
+      "description": "Body group: a large body. Kept as data for future options (Ziyue, 2026-11-29). It has no tile effect: every unit is 1x1. It can still scale the art. Name to confirm with Ziyue.",
       "needs_approval": false
     }
   ]
