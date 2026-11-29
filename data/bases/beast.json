@@ -1,0 +1,29 @@
+{
+  "id": "base.beast",
+  "name": "Four-legged beast",
+  "status": "active",
+  "examples": "Wolf, fox, stag. Planned: cat, lion, bear, skunk. Family tags (canine, feline, hoofed) mark the family.",
+  "sprite_rig": "sprite_rig.beast",
+  "sprite_set": "sprite_set.beast",
+  "gait": "Trot and lope with a flexible spine.",
+  "required_animations": [
+    "idle",
+    "walk",
+    "run",
+    "jump",
+    "attack_basic",
+    "skill_1",
+    "skill_2",
+    "ultimate",
+    "morph_in",
+    "morph_out",
+    "hit",
+    "death"
+  ],
+  "spectrum": "green",
+  "description": "Four legs. A beast that trots and lopes. Long (2x1) by default. A beast with the small tag is 1x1.",
+  "footprint": "long",
+  "footprint_by_tag": {
+    "small": "standard"
+  }
+}

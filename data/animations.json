@@ -76,13 +76,11 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.flyer.flier",
-        "base.swimmer.shark",
-        "base.walker.canine",
-        "base.walker.feline",
-        "base.walker.hoofed",
-        "base.walker.humanoid",
-        "base.walker.raptor"
+        "base.beast",
+        "base.flier",
+        "base.humanoid",
+        "base.raptor",
+        "base.shark"
       ]
     },
     {
@@ -94,8 +92,8 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.flyer.flier",
-        "base.flyer.wader"
+        "base.flier",
+        "base.wader"
       ]
     },
     {
@@ -107,8 +105,8 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.flyer.flier",
-        "base.flyer.wader"
+        "base.flier",
+        "base.wader"
       ]
     },
     {
@@ -120,7 +118,7 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.swimmer.shark"
+        "base.shark"
       ]
     },
     {
@@ -222,14 +220,12 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.swimmer.shark",
-        "base.walker.canine",
-        "base.walker.feline",
-        "base.walker.heavy",
-        "base.walker.quadruped_dino",
-        "base.walker.raptor",
-        "base.walker.shelled",
-        "base.walker.tyrant"
+        "base.beast",
+        "base.quadruped_dino",
+        "base.raptor",
+        "base.shark",
+        "base.shelled",
+        "base.tyrant"
       ]
     },
     {
@@ -241,10 +237,8 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.walker.canine",
-        "base.walker.feline",
-        "base.walker.heavy",
-        "base.walker.raptor"
+        "base.beast",
+        "base.raptor"
       ]
     },
     {
@@ -256,9 +250,8 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.walker.canine",
-        "base.walker.feline",
-        "base.walker.raptor"
+        "base.beast",
+        "base.raptor"
       ]
     },
     {
@@ -270,10 +263,10 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.swimmer.shark",
-        "base.walker.quadruped_dino",
-        "base.walker.raptor",
-        "base.walker.tyrant"
+        "base.quadruped_dino",
+        "base.raptor",
+        "base.shark",
+        "base.tyrant"
       ]
     },
     {
@@ -285,11 +278,10 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.walker.heavy",
-        "base.walker.hoofed",
-        "base.walker.quadruped_dino",
-        "base.walker.shelled",
-        "base.walker.tyrant"
+        "base.beast",
+        "base.quadruped_dino",
+        "base.shelled",
+        "base.tyrant"
       ]
     },
     {
@@ -301,8 +293,8 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.walker.hoofed",
-        "base.walker.quadruped_dino"
+        "base.beast",
+        "base.quadruped_dino"
       ]
     },
     {
@@ -314,11 +306,10 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.walker.heavy",
-        "base.walker.hoofed",
-        "base.walker.quadruped_dino",
-        "base.walker.shelled",
-        "base.walker.tyrant"
+        "base.beast",
+        "base.quadruped_dino",
+        "base.shelled",
+        "base.tyrant"
       ]
     },
     {
@@ -330,8 +321,8 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.walker.hoofed",
-        "base.walker.humanoid"
+        "base.beast",
+        "base.humanoid"
       ]
     },
     {
@@ -343,8 +334,8 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.flyer.flier",
-        "base.flyer.wader"
+        "base.flier",
+        "base.wader"
       ]
     },
     {
@@ -356,7 +347,7 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.flyer.flier"
+        "base.flier"
       ]
     },
     {
@@ -368,7 +359,7 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.flyer.flier"
+        "base.flier"
       ]
     },
     {
@@ -380,8 +371,8 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.flyer.flier",
-        "base.flyer.wader"
+        "base.flier",
+        "base.wader"
       ]
     },
     {
@@ -393,7 +384,7 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.swimmer.shark"
+        "base.shark"
       ]
     },
     {
@@ -405,7 +396,7 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.walker.humanoid"
+        "base.humanoid"
       ]
     },
     {
@@ -417,7 +408,7 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.walker.humanoid"
+        "base.humanoid"
       ]
     },
     {
@@ -429,7 +420,7 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.walker.humanoid"
+        "base.humanoid"
       ]
     },
     {
@@ -441,7 +432,7 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.walker.humanoid"
+        "base.humanoid"
       ]
     },
     {
@@ -453,7 +444,7 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.walker.humanoid"
+        "base.humanoid"
       ]
     },
     {
@@ -465,10 +456,8 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.flyer.flier",
-        "base.walker.canine",
-        "base.walker.feline",
-        "base.walker.hoofed"
+        "base.beast",
+        "base.flier"
       ]
     },
     {
@@ -480,7 +469,7 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.walker.humanoid"
+        "base.humanoid"
       ]
     },
     {
@@ -492,7 +481,7 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.walker.humanoid"
+        "base.humanoid"
       ]
     },
     {
@@ -504,7 +493,7 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.walker.canine"
+        "base.beast"
       ]
     },
     {
@@ -516,10 +505,9 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.walker.feline",
-        "base.walker.heavy",
-        "base.walker.quadruped_dino",
-        "base.walker.tyrant"
+        "base.beast",
+        "base.quadruped_dino",
+        "base.tyrant"
       ]
     },
     {
@@ -531,9 +519,9 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.flyer.flier",
-        "base.flyer.wader",
-        "base.walker.raptor"
+        "base.flier",
+        "base.raptor",
+        "base.wader"
       ]
     },
     {
@@ -545,9 +533,9 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.walker.heavy",
-        "base.walker.humanoid",
-        "base.walker.shelled"
+        "base.beast",
+        "base.humanoid",
+        "base.shelled"
       ]
     },
     {
@@ -559,7 +547,7 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.walker.shelled"
+        "base.shelled"
       ]
     },
     {
@@ -580,7 +568,7 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.walker.humanoid"
+        "base.humanoid"
       ]
     },
     {
@@ -592,10 +580,7 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.walker.canine",
-        "base.walker.feline",
-        "base.walker.heavy",
-        "base.walker.hoofed"
+        "base.beast"
       ]
     },
     {
@@ -607,8 +592,8 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.flyer.flier",
-        "base.flyer.wader"
+        "base.flier",
+        "base.wader"
       ]
     }
   ]

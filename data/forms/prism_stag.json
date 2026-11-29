@@ -3,7 +3,7 @@
   "name": "Prism Stag",
   "lore": "A pass-exclusive support form. Placeholder.",
   "rarity": "Epic",
-  "base": "base.walker.hoofed.medium",
+  "base": "base.beast",
   "base_stats": {
     "speed": 7,
     "power": 5,
@@ -16,11 +16,16 @@
     "skill.prism_stag.dawn_veil"
   ],
   "passives": [],
-  "model": "",
   "default_skin": "skin.prism_stag.default",
   "unlock": {
     "type": "pass"
   },
   "limited": true,
-  "tree_start": "node.support_1"
+  "tree_start": "node.support_1",
+  "sprite_set": "",
+  "extra_tags": [
+    {
+      "tag": "hoofed"
+    }
+  ]
 }

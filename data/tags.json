@@ -42,14 +42,26 @@
     {
       "id": "canine",
       "group": "body_class",
-      "description": "Beast family: canine. Carried by fox and wolf (Ziyue, 2026-11-29). Added on top of the tags a form already has.",
-      "needs_approval": false
+      "description": "Beast family: canine. Carried by fox and wolf (Ziyue, 2026-11-29). Added on top of the tags a form already has. Grants the body parts and build of a canine.",
+      "needs_approval": false,
+      "grants": [
+        "jaws",
+        "claws",
+        "agile",
+        "voice_howl"
+      ]
     },
     {
       "id": "feline",
       "group": "body_class",
       "description": "Beast family: feline. Carried by cat and lion (Ziyue, 2026-11-29). Added on top of the tags a form already has.",
-      "needs_approval": false
+      "needs_approval": false,
+      "grants": [
+        "jaws",
+        "claws",
+        "agile",
+        "voice_roar"
+      ]
     },
     {
       "id": "hands",
@@ -163,6 +175,23 @@
       "id": "elemental",
       "group": "power_source",
       "description": "Innate elemental power (fire, frost, and so on), without casting. Given to a form, not to a body type.",
+      "needs_approval": false
+    },
+    {
+      "id": "hoofed",
+      "group": "body_class",
+      "description": "Beast family: hoofed. Carried by the Prism Stag. Added so the stag keeps its hoofed abilities after the hoofed body type was removed. Name and use to confirm with Ziyue.",
+      "needs_approval": false,
+      "grants": [
+        "hooves",
+        "horns",
+        "agile"
+      ]
+    },
+    {
+      "id": "large",
+      "group": "body_class",
+      "description": "Body group: a large body. Moves a shark or flier to the large footprint (2x2). Name to confirm with Ziyue.",
       "needs_approval": false
     }
   ]

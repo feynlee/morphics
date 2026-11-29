@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print the sprite-frame cost of the animation set for each body type (subcategory).
+"""Print the sprite-frame cost of the animation set for each body type (body type).
 
 Cost = frames per facing x number of unique facings (data/animations.json).
 Reads data/animations.json and data/body_type_abilities.json. Prints a Markdown table.

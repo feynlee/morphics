@@ -3,7 +3,7 @@
   "name": "Elf",
   "lore": "Draft. Quick and precise, light on health. Look, skills, and presets are still to be designed with Ziyue.",
   "rarity": "Common",
-  "base": "base.walker.humanoid.elf",
+  "base": "base.humanoid.elf",
   "base_stats": {
     "speed": 8,
     "power": 7,
@@ -16,7 +16,6 @@
     "skill.human.rally"
   ],
   "passives": [],
-  "model": "",
   "default_skin": "skin.elf.default",
   "unlock": {
     "type": "earn",
@@ -47,5 +46,6 @@
     }
   },
   "starter": false,
-  "tree_start": "node.origin"
+  "tree_start": "node.origin",
+  "sprite_set": ""
 }

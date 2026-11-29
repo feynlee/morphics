@@ -6,9 +6,9 @@ Needs the `jsonschema` package. Cross checks:
   crafting material loot table (data/loot_tables.json). Loot table weights sum to 100, the table holds exactly
   the recipe's components, never a Morphic, never a Spectrum, each boss table belongs to one boss, and other tables are allowed
 - Spectrums drop only from wild enemies (data/drops.json, source wild_enemy), never from bosses
-- Spectrum drops match on the subcategory color (match: subcategory_color): a wild enemy of any size
-  under a subcategory (for example small canine) drops the Spectrum of that subcategory (canine: Green)
-- spectrum drops (data/drops.json): one entry per color that a subcategory uses, the chance is rare
+- Spectrum drops match on the body type color (match: body_type_color): a wild enemy of any size
+  under a body type (for example small canine) drops the Spectrum of that body type (canine: Green)
+- spectrum drops (data/drops.json): one entry per color that a body type uses, the chance is rare
   (at most 10 percent), amount_min <= amount_max
 - skill points are never sold: data/skill_point_sources.json has only experience and quest
   channels, and no data file may attach a currency price, skip, or purchase to skill points
@@ -27,17 +27,18 @@ Needs the `jsonschema` package. Cross checks:
   reached from every other, so players can move anywhere), and every form has a tree_start node
 - no data file may define a spectrum conversion or exchange (spectrums cannot be converted)
 - data/spectrums.json holds exactly six colors: red, orange, yellow, green, blue, purple
-- body types form three levels: top category (base.walker, base.swimmer, base.flyer) > subcategory > size.
-  A top category has no rig fields and no spectrum. A subcategory has rig, mesh, gait, skeleton,
-  required_animations and a spectrum from data/spectrums.json (subcategories may share a color; a color
-  may have no subcategory). A size has no rig fields and no spectrum. Sizes sit under a subcategory only
+- body types have two levels: body type (base.<name>) > base type (only the humanoid has them).
+  A body type has sprite_rig, sprite_set, gait, required_animations and a spectrum from data/spectrums.json
+  (body types may share a color; a color may have no body type). A base type has none of these, and has a
+  height range. Every leaf node has a footprint class. A body type may set footprint_by_tag
+  (for example small: standard), so a size is a tag, not a node
 - bases form a tree: parents exist, no cycles, a child id is parent id + one segment,
   a child is not "active" under a "planned" parent
-- animation_overrides only name animations that the subcategory requires
-- every size has a height range (height: reference_m, variation_pct, min_m, max_m). It is only for sizes, and
+- animation_overrides only name animations that the body type requires
+- every base type has a height range (height: reference_m, variation_pct, min_m, max_m). It is only for base types, and
   min_m and max_m must match the references plus or minus the variation (within 0.01 m)
 - a starter form is never sold: its unlock type is "free" or "earn"
-- at most one starter form per subcategory, and every color used by an active subcategory has at least one starter
+- at most one starter form per body type, and every color used by an active body type has at least one starter
 - an `earn` unlock must have a skip price (always an option to skip farming), and `skip` is only for `earn`
 - every earned form (morph), starters included, has a Prisms skip price (the value is "deferred" until
   Prism pricing is set), and no unlock or market price uses Spectrums (Spectrums are in-game currency only)
@@ -205,23 +206,23 @@ def check_prisms_market_only():
     return errors
 
 
-TOP_CATEGORIES = ("base.walker", "base.swimmer", "base.flyer")
-RIG_FIELDS = ("rig", "mesh", "gait", "skeleton", "required_animations")
+BODY_FIELDS = ("sprite_rig", "sprite_set", "gait", "required_animations")
+FOOTPRINT_CLASSES = ("standard", "tall", "long", "large", "massive")
 
 
 def level(bases, base_id):
-    """0 = top category, 1 = subcategory, 2 = size, 3 or more = too deep."""
+    """0 = body type, 1 = base type (a node under a body type), 2 or more = too deep."""
     return len(chain(bases, base_id)) - 1
 
 
-def subcategory_of(bases, base_id):
-    """The subcategory id that holds this node (itself, or its parent for a size)."""
+def body_type_of(bases, base_id):
+    """The body type id that holds this node (itself, or its parent for a base type)."""
     ids = chain(bases, base_id)
-    return ids[-2] if len(ids) >= 2 else None
+    return ids[-1] if ids else None
 
 
 def color_of(bases, base_id):
-    sub = subcategory_of(bases, base_id)
+    sub = body_type_of(bases, base_id)
     return bases[sub].get("spectrum") if sub else None
 
 
@@ -242,50 +243,57 @@ def check_height(b):
     return errors
 
 
-def check_bases(bases):
+def check_bases(bases, tag_ids=None):
     errors = []
+    has_children = {b.get("parent") for b in bases.values()}
     for b in bases.values():
         lvl = level(bases, b["id"])
         parent_id = b.get("parent")
-        if parent_id is None:
-            if b["id"] not in TOP_CATEGORIES:
-                errors.append(f"{b['id']}: a top category must be one of {', '.join(TOP_CATEGORIES)}")
-            for field in RIG_FIELDS + ("spectrum",):
-                if field in b:
-                    errors.append(f"{b['id']}: a top category has no {field}. Subcategories own skeleton, gait, mesh and color")
-            continue
-        parent = bases.get(parent_id)
-        if parent is None:
-            errors.append(f"{b['id']}: unknown parent {parent_id}")
-            continue
-        if not b["id"].startswith(parent_id + "."):
-            errors.append(f"{b['id']}: id must start with parent id {parent_id}.")
-        if b["id"].count(".") != parent_id.count(".") + 1:
-            errors.append(f"{b['id']}: id must add exactly one segment to {parent_id}")
-        if parent_id not in chain(bases, parent_id) or b["id"] in chain(bases, parent_id):
-            errors.append(f"{b['id']}: parent chain has a cycle")
-            continue
-        if lvl == 1:
-            for field in RIG_FIELDS + ("spectrum",):
+        if parent_id is not None:
+            parent = bases.get(parent_id)
+            if parent is None:
+                errors.append(f"{b['id']}: unknown parent {parent_id}")
+                continue
+            if not b["id"].startswith(parent_id + "."):
+                errors.append(f"{b['id']}: id must start with parent id {parent_id}.")
+            if b["id"].count(".") != parent_id.count(".") + 1:
+                errors.append(f"{b['id']}: id must add exactly one segment to {parent_id}")
+            if b["id"] in chain(bases, parent_id):
+                errors.append(f"{b['id']}: parent chain has a cycle")
+                continue
+            if parent["status"] == "planned" and b["status"] == "active":
+                errors.append(f"{b['id']}: cannot be active under planned parent {parent_id}")
+        if lvl == 0:
+            for field in BODY_FIELDS + ("spectrum",):
                 if field not in b:
-                    errors.append(f"{b['id']}: a subcategory needs {field}")
-        elif lvl == 2:
-            for field in RIG_FIELDS + ("spectrum",):
+                    errors.append(f"{b['id']}: a body type needs {field}")
+            if "height" in b:
+                errors.append(f"{b['id']}: only a base type has a height range")
+        elif lvl == 1:
+            for field in BODY_FIELDS + ("spectrum", "footprint_by_tag"):
                 if field in b:
-                    errors.append(f"{b['id']}: a size has no {field}. It inherits from {parent_id}")
+                    errors.append(f"{b['id']}: a base type has no {field}. It inherits from {parent_id}" if field != "footprint_by_tag" else f"{b['id']}: a base type has no footprint_by_tag. Use tags on the form")
             if "height" not in b:
-                errors.append(f"{b['id']}: a size needs a height range (height)")
+                errors.append(f"{b['id']}: a base type needs a height range (height)")
             errors.extend(check_height(b))
-            required = parent.get("required_animations", [])
+            required = bases[parent_id].get("required_animations", [])
             for anim in b.get("animation_overrides", []):
                 if anim not in required:
                     errors.append(f"{b['id']}: override {anim} is not in the required animations of {parent_id}")
         else:
-            errors.append(f"{b['id']}: too deep. Use top category > subcategory > size")
-        if parent["status"] == "planned" and b["status"] == "active":
-            errors.append(f"{b['id']}: cannot be active under planned parent {parent_id}")
-        if lvl != 2 and "height" in b:
-            errors.append(f"{b['id']}: only a size has a height range")
+            errors.append(f"{b['id']}: too deep. Use body type > base type")
+        leaf = b["id"] not in has_children
+        if leaf and "footprint" not in b:
+            errors.append(f"{b['id']}: needs a footprint class")
+        if not leaf and "footprint" in b:
+            errors.append(f"{b['id']}: a body type with base types has no footprint of its own. Its base types carry it")
+        if b.get("footprint") not in (None,) + FOOTPRINT_CLASSES:
+            errors.append(f"{b['id']}: footprint {b.get('footprint')} is not a footprint class")
+        for tg, fp in b.get("footprint_by_tag", {}).items():
+            if fp not in FOOTPRINT_CLASSES:
+                errors.append(f"{b['id']}: footprint_by_tag {tg} uses unknown class {fp}")
+            if tag_ids is not None and tg not in tag_ids:
+                errors.append(f"{b['id']}: footprint_by_tag uses unknown tag {tg}")
     return errors
 
 
@@ -294,7 +302,7 @@ def main():
     forms, e1 = load("forms")
     skills, e2 = load("skills")
     skins, e3 = load("skins")
-    errors = e0 + e1 + e2 + e3 + check_bases(bases) + check_no_conversion() + check_skill_points() + check_prisms_market_only()
+    errors = e0 + e1 + e2 + e3 + check_bases(bases, None) + check_no_conversion() + check_skill_points() + check_prisms_market_only()
 
     spectrums = json.loads((DATA / "spectrums.json").read_text())
     spectrum_schema = json.loads((DATA / "schema" / "spectrum.schema.json").read_text())
@@ -304,7 +312,7 @@ def main():
     if spectrum_ids != ["red", "orange", "yellow", "green", "blue", "purple"]:
         errors.append(f"data/spectrums.json: the colors must be red, orange, yellow, green, blue, purple (found {', '.join(spectrum_ids)})")
     for b in bases.values():
-        if level(bases, b["id"]) == 1 and b.get("spectrum") not in spectrum_ids:
+        if level(bases, b["id"]) == 0 and b.get("spectrum") not in spectrum_ids:
             errors.append(f"{b['id']}: unknown or missing spectrum {b.get('spectrum')}")
 
     for skin in skins.values():
@@ -465,13 +473,13 @@ def main():
         seen_drop[color] = True
         if entry.get("amount_min", 1) > entry.get("amount_max", 1):
             errors.append(f"data/drops.json: {color} has amount_min above amount_max")
-    # A wild enemy of a subcategory drops the Spectrum of that subcategory. So every color in use needs an entry.
+    # A wild enemy of a body type drops the Spectrum of that body type. So every color in use needs an entry.
     for b in bases.values():
-        if level(bases, b["id"]) == 1 and b.get("spectrum") not in seen_drop:
+        if level(bases, b["id"]) == 0 and b.get("spectrum") not in seen_drop:
             errors.append(f"data/drops.json: {b['id']} uses {b.get('spectrum')}, which has no drop entry")
     for color in seen_drop:
-        if not any(level(bases, b["id"]) == 1 and b.get("spectrum") == color for b in bases.values()):
-            errors.append(f"data/drops.json: {color} is dropped, but no subcategory uses it")
+        if not any(level(bases, b["id"]) == 0 and b.get("spectrum") == color for b in bases.values()):
+            errors.append(f"data/drops.json: {color} is dropped, but no body type uses it")
 
     if pricing.get("prisms_use") != "market_only":
         errors.append("data/pricing.json: prisms_use must be market_only (Prisms are a market resource, not an in-game cost)")
@@ -631,6 +639,14 @@ def main():
     tag_errors = [f"data/tags.json: {e.message}" for e in Draft202012Validator(tg2_schema).iter_errors(tg2)]
     errors.extend(tag_errors)
     tag_info = {x["id"]: x for x in tg2.get("tags", [])}
+    for t_ in tg2.get("tags", []):
+        for g_ in t_.get("grants", []):
+            if g_ not in tag_info:
+                errors.append(f"data/tags.json: tag {t_['id']} grants unknown tag {g_}")
+    for b_ in bases.values():
+        for tg_ in b_.get("footprint_by_tag", {}):
+            if tg_ not in tag_info:
+                errors.append(f"{b_['id']}: footprint_by_tag uses unknown tag {tg_}")
     if len(tag_info) != len(tg2.get("tags", [])):
         errors.append("data/tags.json: tag ids must be unique")
     an = json.loads((DATA / "animations.json").read_text())
@@ -649,7 +665,7 @@ def main():
             for name in b.get("required_animations", []):
                 if name not in anim_ids:
                     errors.append(f"{b['id']}: required animation {name} is not in data/animations.json")
-            if level(bases, b["id"]) == 1 and not core <= set(b.get("required_animations", [])):
+            if level(bases, b["id"]) == 0 and not core <= set(b.get("required_animations", [])):
                 errors.append(f"{b['id']}: required_animations must include all core animations {sorted(core)}")
         anim_by_id = {a["id"]: a for a in an["animations"]}
         for a in an["animations"]:
@@ -660,8 +676,8 @@ def main():
             if a.get("core") and a["scope"] != "shared":
                 errors.append(f"data/animations.json: core animation {a['id']} must be shared")
             for bt_id in a.get("body_types", []):
-                if bt_id not in bases or level(bases, bt_id) != 1:
-                    errors.append(f"data/animations.json: animation {a['id']} lists {bt_id}, which is not a subcategory")
+                if bt_id not in bases or level(bases, bt_id) != 0:
+                    errors.append(f"data/animations.json: animation {a['id']} lists {bt_id}, which is not a body type")
         ability_ids = [a["id"] for a in ab["abilities"]]
         if len(ability_ids) != len(set(ability_ids)):
             errors.append("data/body_type_abilities.json: ability ids must be unique")
@@ -681,8 +697,8 @@ def main():
         body_tags = {}
         for entry in ab["body_types"]:
             node = bases.get(entry["base"])
-            if node is None or level(bases, entry["base"]) != 1:
-                errors.append(f"data/body_type_abilities.json: {entry['base']} must be a subcategory")
+            if node is None or level(bases, entry["base"]) != 0:
+                errors.append(f"data/body_type_abilities.json: {entry['base']} must be a body type")
                 continue
             if entry["base"] in mapped:
                 errors.append(f"data/body_type_abilities.json: {entry['base']} is listed twice")
@@ -716,10 +732,10 @@ def main():
                 if x not in entry["allowed"] and x not in denied:
                     errors.append(f"data/body_type_abilities.json: {entry['base']} must either allow or deny {x} (with a reason)")
         for b in bases.values():
-            if level(bases, b["id"]) == 1 and b["id"] not in mapped:
-                errors.append(f"data/body_type_abilities.json: subcategory {b['id']} has no ability list")
+            if level(bases, b["id"]) == 0 and b["id"] not in mapped:
+                errors.append(f"data/body_type_abilities.json: body type {b['id']} has no ability list")
         for form in forms.values():
-            sub = subcategory_of(bases, form.get("base")) if form.get("base") in bases else None
+            sub = body_type_of(bases, form.get("base")) if form.get("base") in bases else None
             form_tags = set(body_tags.get(sub, set()))
             for extra in form.get("extra_tags", []):
                 info = tag_info.get(extra["tag"])
@@ -729,6 +745,7 @@ def main():
                 if info["needs_approval"] and extra.get("approved_by") != "Ziyue Li":
                     errors.append(f"{form['id']}: the tag {extra['tag']} needs approval by Ziyue Li")
                 form_tags.add(extra["tag"])
+                form_tags.update(info.get("grants", []))
             abilities_by_id = {a["id"]: a for a in ab["abilities"]}
             for sid in form.get("skills", []):
                 ability = skills.get(sid, {}).get("ability")
@@ -754,7 +771,7 @@ def main():
         for form in forms.values():
             if form.get("variant_of") is not None or form.get("base") not in bases:
                 continue
-            if subcategory_of(bases, form["base"]) not in sb["body_types"]:
+            if body_type_of(bases, form["base"]) not in sb["body_types"]:
                 continue
             st = form["base_stats"]
             points = st["speed"] + st["power"] + st["defense"]
@@ -806,13 +823,13 @@ def main():
     starters = {}
     for form in forms.values():
         if form.get("starter") and form.get("base") in bases:
-            starters.setdefault(subcategory_of(bases, form["base"]), []).append(form["id"])
+            starters.setdefault(body_type_of(bases, form["base"]), []).append(form["id"])
     for sub_id, found in starters.items():
         if len(found) > 1:
             errors.append(f"{sub_id}: more than one starter form: {', '.join(found)}")
     colors_with_starter = {bases[sub_id].get("spectrum") for sub_id in starters if sub_id in bases}
     for b in bases.values():
-        if level(bases, b["id"]) == 1 and b.get("status") == "active" and b.get("spectrum") not in colors_with_starter:
+        if level(bases, b["id"]) == 0 and b.get("status") == "active" and b.get("spectrum") not in colors_with_starter:
             errors.append(f"{b['id']}: its color {b.get('spectrum')} has no starter form")
             colors_with_starter.add(b.get("spectrum"))
 

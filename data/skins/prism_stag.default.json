@@ -1,6 +1,6 @@
 {
   "id": "skin.prism_stag.default",
-  "base": "base.walker.hoofed.medium",
+  "base": "base.beast",
   "name": "Prism Stag",
   "look": {
     "material_instance": "",

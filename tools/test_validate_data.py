@@ -43,8 +43,8 @@ def add_base(d, new):
 
 
 def sub(**kw):
-    base = {"id": "base.walker.test", "name": "Test", "parent": "base.walker", "status": "planned", "rig": "rig.walker.test",
-            "mesh": "mesh.walker.test", "gait": "x", "skeleton": "", "required_animations": ["idle"], "spectrum": "green"}
+    base = {"id": "base.test", "name": "Test", "status": "planned", "sprite_rig": "sprite_rig.test",
+            "sprite_set": "sprite_set.test", "gait": "x", "required_animations": ["idle"], "spectrum": "green", "footprint": "standard"}
     base.update(kw)
     return base
 
@@ -60,50 +60,50 @@ def main():
         if not good:
             print(res.stdout[-800:])
     results = [good]
-    results.append(case("top category with a rig", "a top category has no rig",
-        lambda d: edit(d / "bases/walker.json", lambda b: b.update(rig="rig.walker"))))
-    results.append(case("top category with a spectrum", "a top category has no spectrum",
-        lambda d: edit(d / "bases/walker.json", lambda b: b.update(spectrum="green"))))
-    results.append(case("unknown top category", "must be one of",
-        lambda d: add_base(d, {"id": "base.crawler", "name": "Crawler", "status": "planned"})))
-    results.append(case("subcategory without a rig", "needs rig",
-        lambda d: add_base(d, {k: v for k, v in sub().items() if k != "rig"})))
-    results.append(case("subcategory without a spectrum", "needs spectrum",
+    results.append(case("body type without a sprite rig", "needs sprite_rig",
+        lambda d: add_base(d, {k: v for k, v in sub().items() if k != "sprite_rig"})))
+    results.append(case("body type without a spectrum", "needs spectrum",
         lambda d: add_base(d, {k: v for k, v in sub().items() if k != "spectrum"})))
-    results.append(case("subcategory with an unknown color", "unknown or missing spectrum",
+    results.append(case("body type with an unknown color", "unknown or missing spectrum",
         lambda d: add_base(d, sub(spectrum="pink"))))
-    results.append(case("size with a rig", "a size has no rig",
-        lambda d: edit(d / "bases/walker.canine.small.json", lambda b: b.update(rig="rig.x.y"))))
-    results.append(case("size with a spectrum", "a size has no spectrum",
-        lambda d: edit(d / "bases/walker.canine.small.json", lambda b: b.update(spectrum="red"))))
-    results.append(case("size directly under a top category", "a subcategory needs",
-        lambda d: add_base(d, {"id": "base.walker.tiny", "name": "Tiny", "parent": "base.walker", "status": "planned"})))
-    results.append(case("size under a size", "too deep",
-        lambda d: add_base(d, {"id": "base.walker.canine.small.mini", "name": "Mini", "parent": "base.walker.canine.small", "status": "planned"})))
-    results.append(case("override not in the subcategory list", "is not in the required animations",
-        lambda d: edit(d / "bases/walker.canine.small.json", lambda b: b.update(animation_overrides=["fly"]))))
+    results.append(case("body type without a footprint", "needs a footprint class",
+        lambda d: add_base(d, {k: v for k, v in sub().items() if k != "footprint"})))
+    results.append(case("footprint with an unknown class", "is not a footprint class",
+        lambda d: add_base(d, sub(footprint="huge"))))
+    results.append(case("footprint tag that does not exist", "unknown tag",
+        lambda d: add_base(d, sub(footprint_by_tag={"nope": "large"}))))
+    results.append(case("base type with a sprite rig", "a base type has no sprite_rig",
+        lambda d: edit(d / "bases/humanoid.human.json", lambda b: b.update(sprite_rig="sprite_rig.x.y"))))
+    results.append(case("base type with a spectrum", "a base type has no spectrum",
+        lambda d: edit(d / "bases/humanoid.human.json", lambda b: b.update(spectrum="red"))))
+    results.append(case("base type without a height", "needs a height range",
+        lambda d: edit(d / "bases/humanoid.human.json", lambda b: b.pop("height"))))
+    results.append(case("body type with a height", "only a base type has a height range",
+        lambda d: edit(d / "bases/beast.json", lambda b: b.update(height=json.loads((d / "bases/humanoid.human.json").read_text())["height"]))))
+    results.append(case("body type with base types and its own footprint", "base types carry it",
+        lambda d: edit(d / "bases/humanoid.json", lambda b: b.update(footprint="tall"))))
+    results.append(case("base type under a base type", "too deep",
+        lambda d: add_base(d, {"id": "base.humanoid.human.mini", "name": "Mini", "parent": "base.humanoid.human", "status": "planned", "footprint": "standard"})))
+    results.append(case("override not in the body type list", "is not in the required animations",
+        lambda d: edit(d / "bases/humanoid.human.json", lambda b: b.update(animation_overrides=["fly"]))))
     results.append(case("spectrum set is not the six colors", "the colors must be",
         lambda d: edit(d / "spectrums.json", lambda s: s.pop())))
     results.append(case("color in use has no drop entry", "has no drop entry",
         lambda d: edit(d / "drops.json", lambda x: x.pop(0))))
-    results.append(case("drop for a color nobody uses", "no subcategory uses it",
-        lambda d: edit(d / "drops.json", lambda x: x.append({"source": "wild_enemy", "match": "subcategory_color", "spectrum": "purple", "chance": 0.03, "amount_min": 1, "amount_max": 3}))))
+    results.append(case("drop for a color nobody uses", "no body type uses it",
+        lambda d: edit(d / "drops.json", lambda x: x.append({"source": "wild_enemy", "match": "body_type_color", "spectrum": "purple", "chance": 0.03, "amount_min": 1, "amount_max": 3}))))
     results.append(case("two drop entries for one color", "more than one drop entry",
         lambda d: edit(d / "drops.json", lambda x: x.append(dict(x[0])))))
     results.append(case("drop from a boss", "Spectrums drop only from wild enemies",
         lambda d: edit(d / "drops.json", lambda x: x[0].update(source="boss"))))
     results.append(case("craft Spectrum is not the form's color", "craft Spectrum must be",
         lambda d: edit(d / "forms/hawk.json", lambda f: f["unlock"]["craft"]["spectrum"].update(id="red"))))
-    results.append(case("two starters in one subcategory", "more than one starter",
-        lambda d: edit(d / "forms/ember_fox.json", lambda f: f.update(starter=True, base="base.walker.canine.medium"))))
+    results.append(case("two starters in one body type", "more than one starter",
+        lambda d: edit(d / "forms/ember_fox.json", lambda f: f.update(starter=True, base="base.beast"))))
     results.append(case("active color with no starter", "has no starter form",
         lambda d: edit(d / "forms/human.json", lambda f: f.update(starter=False))))
     results.append(case("height range does not match the variation", "height min_m should be",
-        lambda d: edit(d / "bases/walker.humanoid.human.json", lambda b: b["height"].update(min_m=1.2))))
-    results.append(case("height on a subcategory", "only a size has a height range",
-        lambda d: edit(d / "bases/walker.canine.json", lambda b: b.update(height={"basis": "shoulder", "reference_m": {"avg": 0.5}, "variation_pct": 0, "min_m": 0.5, "max_m": 0.5}))))
-    results.append(case("size without a height", "a size needs a height range",
-        lambda d: edit(d / "bases/walker.canine.small.json", lambda b: b.pop("height"))))
+        lambda d: edit(d / "bases/humanoid.human.json", lambda b: b["height"].update(min_m=1.2))))
     results.append(case("morph cooldown outside 5 to 10 seconds", "decided morph cooldown range",
                         lambda d: edit(d / "morph_rules.json", lambda m: m["cooldown_s"].update({"max": 20, "default": 7}))))
     results.append(case("morph input lock", "must not lock input",
@@ -147,7 +147,7 @@ def main():
     results.append(case("variant of an unknown form", "unknown form form.nobody",
                         lambda d: add_variant(d, variant_of="form.nobody")))
     results.append(case("variant on a different body type", "same body type node",
-                        lambda d: add_variant(d, base="base.walker.canine.medium")))
+                        lambda d: add_variant(d, base="base.beast")))
     results.append(case("variant that points to itself", "makes a loop",
                         lambda d: add_variant(d, variant_of="form.test_variant")))
     def add_chain(d, n):
@@ -173,8 +173,8 @@ def main():
                         lambda d: edit(d / "player_stats.json", lambda m: m.update({"pools": [p for p in m["pools"] if p["id"] != "energy"]}))))
     results.append(case("player pools not shared across morphs", "player_stats.json: True was expected",
                         lambda d: edit(d / "player_stats.json", lambda m: m.update({"shared_across_morphs": False}))))
-    results.append(case("variant that sets its own model", "inherits model",
-                        lambda d: add_variant(d, model="/x/y")))
+    results.append(case("variant that sets its own sprite set", "inherits sprite_set",
+                        lambda d: add_variant(d, sprite_set="/x/y")))
     def skill_with_ability(d, ability):
         sk = json.loads((d / "skills" / "human.basic.json").read_text()) if (d / "skills" / "human.basic.json").exists() else None
         return sk
@@ -198,9 +198,9 @@ def main():
     results.append(case("ability requiring an unknown tag", "requires unknown tag",
                         lambda d: edit(d / "body_type_abilities.json", lambda m: m["abilities"][0].update({"requires_all": ["magic_hands"]}))))
     results.append(case("allowed list that does not match the tags", "does not match its tags",
-                        lambda d: edit(d / "body_type_abilities.json", lambda m: m["body_types"][1]["tags"].remove("jaws"))))
+                        lambda d: edit(d / "body_type_abilities.json", lambda m: m["body_types"][0]["tags"].remove("hands"))))
     results.append(case("missing core animation in a body type", "required_animations must include all core",
-                        lambda d: edit(d / "bases" / "walker.canine.json", lambda m: m["required_animations"].remove("hit"))))
+                        lambda d: edit(d / "bases" / "beast.json", lambda m: m["required_animations"].remove("hit"))))
     results.append(case("ability not allowed or denied", "must either allow or deny",
                         lambda d: edit(d / "body_type_abilities.json", lambda m: m["body_types"][0]["denied"].pop())))
     results.append(case("body type allows and denies the same ability", "both allows and denies",
@@ -208,7 +208,7 @@ def main():
     results.append(case("specific animation without body types", "must list body_types",
                         lambda d: edit(d / "animations.json", lambda m: next(a for a in m["animations"] if a["scope"] == "specific").pop("body_types"))))
     results.append(case("allowed ability whose animation is not made for the body type", "is not made for that body type",
-                        lambda d: edit(d / "animations.json", lambda m: next(a for a in m["animations"] if a["id"] == "bite")["body_types"].remove("base.walker.canine"))))
+                        lambda d: edit(d / "animations.json", lambda m: next(a for a in m["animations"] if a["id"] == "kick")["body_types"].remove("base.humanoid"))))
     results.append(case("morph rule with a value outside its options", "which is not one of",
                         lambda d: edit(d / "morph_ability_rules.json", lambda m: m["on_morph"].update({"skill_cooldowns": "free_refresh"}))))
     results.append(case("option names an unknown target", "unknown target",

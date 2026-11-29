@@ -3,7 +3,7 @@
   "name": "Ember Fox",
   "lore": "Fast, hits hard, low defense.",
   "rarity": "Common",
-  "base": "base.walker.canine.small",
+  "base": "base.beast",
   "base_stats": {
     "speed": 8,
     "power": 12,
@@ -16,7 +16,6 @@
     "skill.ember_fox.cinder_storm"
   ],
   "passives": [],
-  "model": "",
   "default_skin": "skin.ember_fox.default",
   "unlock": {
     "type": "earn",
@@ -58,5 +57,6 @@
     {
       "tag": "elemental"
     }
-  ]
+  ],
+  "sprite_set": ""
 }

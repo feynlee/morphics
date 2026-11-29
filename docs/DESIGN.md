@@ -1,20 +1,11 @@
 # Morphics: Design Doc (v0.70)
 
-Status: v0.70 is a **direction change**: top-down 2D, Godot 4, single player first. It was agreed in the project chat and is waiting for Ziyue's final review in this PR. Sections 3 to 7 keep their rules except where a 3D term is replaced. Later sections may still change.
+Status: DRAFT, waiting for Ziyue's review. The game is **top-down 2D**, built in **Godot 4**, **single player first**, sold on Steam. Game data is engine-neutral JSON in `data/` (section 2b).
 All mechanics, names, and art are original.
-See also: `ENGINE_AND_STEAM.md` (Unreal and Steam plan, **superseded in part**: the engine and 3D parts no longer apply; the Steam parts still apply) and the old 3D art pipeline (`ART_PIPELINE.md`, now **removed** along with the Unreal project, the 3D Wolf, Hawk and Human rigs, and the forest test level; they stay in git history on PR #1's branch). A 2D sprite pipeline is a follow-up.
 
-### What changed in v0.70
-| Topic | Before (v0.60) | Now (v0.70) |
-|---|---|---|
-| Dimension and camera | 3D, third-person | 2D, top-down |
-| Engine | Unreal Engine 5.8.4 | Godot 4 (free, no revenue threshold, built-in peer-to-peer) |
-| Art | Low-poly 3D models, rigs, Niagara VFX | 64 px sprites and tiles, palette per area, palette-swap skins |
-| Multiplayer | Co-op 2 to 4, no model set | **Single player.** Multiplayer is a later stage (section 10), after the single-player game is finished |
-| Data | JSON imported into Unreal Data Tables | Engine-neutral JSON (new design rule, section 2b) |
-| M1 | One arena, 3 forms, Steam login | One room or overworld area, 3 forms, morph action. **Single player**, with networking hooks built in (see 2d) |
+The old 3D and Unreal plan is gone. Its project, rigs, and docs were removed. They stay in git history on PR #1's branch. A 2D sprite pipeline is a follow-up.
 
-Not changed: the monetization model, Prisms and Spectrums, the body-type tree, starters, crafting, the skill tree, and the market (sections 3 to 7 and their sub-sections).
+Not set yet: heights other than the Human's, the energy name, the stat numbers, and the tag names (all open for Ziyue).
 
 ## 1. Pitch
 Morphics is a top-down 2D game for Windows (sold on Steam) where the player changes into different **forms**.
@@ -35,7 +26,7 @@ Forms and skins are the main product the studio sells. Readable, attractive spri
 | `large` | 2 x 2 | 128 x 128 px | Large forms |
 | `massive` | up to 3 x 3 | up to 192 x 192 px | Gargantuan and massive forms (a rex type) |
 
-  The class is stored on each size node in `data/bases/*.json` as `footprint` (engine-neutral, just a class name). The engine adapter turns it into tiles, hitbox size, and frame size. Humanoid sizes are decided (Ziyue, 2026-11-29): **human, elf, and orc are `tall` (1x2); dwarf, gnome, and halfling are `standard` (1x1)**. The other class assignments in the data are proposals: shelled, four-legged dinosaur, large flier, large shark = `large`; medium canine (wolf), medium feline (lion), heavy beast, hoofed, medium shark = `long`; tyrant = `massive`; the heron (wader) and everything else = `standard` (Ziyue, 2026-11-29). Ziyue can change any of them. A bigger footprint costs more art per animation frame, so use it only where size matters.
+  The class is stored on each leaf node in `data/bases/*.json` as `footprint` (engine-neutral, just a class name). The engine adapter turns it into tiles, hitbox size, and frame size. Humanoid sizes are decided (Ziyue, 2026-11-29): **human, elf, and orc are `tall` (1x2); dwarf, gnome, and halfling are `standard` (1x1)**. The other class assignments in the data are proposals: shelled, four-legged dinosaur, large flier, large shark = `large`; medium canine (wolf), medium feline (lion), heavy beast, hoofed, medium shark = `long`; tyrant = `massive`; the heron (wader) and everything else = `standard` (Ziyue, 2026-11-29). Ziyue can change any of them. A bigger footprint costs more art per animation frame, so use it only where size matters.
 - **Palette (decided): each area uses a palette of 64 to 128 colors.** A palette keeps an area consistent and keeps art cheap to make and to check. Form sprites use their own small set of color slots so a skin can swap them. **Skin swap rule: the starting target is 6 color slots per form** (the Wolf sample uses 6), with up to 12 slots for complex forms. A skin is one palette file that maps each slot to a new color. Overlay sprites (armor, horns) are separate and also use slots. A form must still look good in every area palette. Ziyue to confirm the numbers.
 - **Skins are mostly palette swaps** (section 2c). A skin costs a small palette file in most cases. Some skins add overlay sprites (armor, horns) on the same frame grid.
 - Mood and light: warm, rich color. Godot 2D lights and a per-area color grade can add mood. This is optional polish, not a requirement for M1.
@@ -46,8 +37,8 @@ Forms and skins are the main product the studio sells. Readable, attractive spri
 ## 2. Decisions and assumptions
 Decided by Ziyue:
 - Platform: Windows PC, sold on Steam.
-- Visuals: **top-down 2D** (changed in v0.70, was 3D).
-- Engine: **Godot 4** (changed in v0.70, was Unreal Engine 5.8.4). Godot is free, has no revenue threshold, and has built-in peer-to-peer networking. See section 2b.
+- Visuals: **top-down 2D**.
+- Engine: **Godot 4**. Godot is free, has no revenue threshold, and has built-in peer-to-peer networking. See section 2b.
 - Form data: plain JSON files. **Engine-neutral** (design rule, section 2b).
 - Camera: top-down, so players always see the skins they buy. A form is a sprite set. The player sees it from above and in front, at a fixed angle.
 - Mode: **single-player PvE** (co-op is a later stage, section 10). No PvP for now.
@@ -57,7 +48,7 @@ Decided by Ziyue:
 - Launch content: as many forms as possible. Ziyue and Claude design the forms together.
 - Monetization: forms are sold for an in-game currency. Currency bundles are sold on Steam.
 - Audience: teen and older (teen+).
-- Body types are a **tree**. Every form declares one body type (a node in the tree). Forms under one subcategory share a sprite rig, gait and sprite set. See section 4b.
+- Body types are a **tree**. Every form declares one body type (a node in the tree). Forms under one body type share a sprite rig, gait and sprite set. See section 4b.
 - Art: Claude makes the 2D art and animations (sprites, tiles, palettes, animation frames, VFX briefs), with Ziyue's direction and approval.
 - Budget and timeline: none set. Work is scoped by milestones, not by dates.
 - Storefronts: Steam first. Epic Games Store is added as a later storefront.
@@ -87,11 +78,11 @@ Assumed (to confirm):
 - Why: a later move to Unity should mostly be a code rewrite, not a data rewrite. Designers and tools (including AI tools) edit JSON without opening an editor.
 - Check: a new engine adapter must load all of `data/` with no change to the JSON.
 
-**Impact on existing files (follow-up work, not part of this change).** The Unreal scaffold (`Morphics.uproject`, `Source/`, `Content/`, `tools/build_datatable.py`) and the 3D art were removed in this PR. Some JSON still has Unreal values (the `model` path, Niagara effect ids). A later task replaces them with neutral ids and adds a Godot project. The data fields `rig`, `mesh`, `skeleton` on body types keep their names for now and are read as **sprite rig, base sprite set, and frame layout**. Rename them when the data is migrated.
+**Neutral ids.** Body types use `sprite_rig` and `sprite_set` ids. Forms use `sprite_set`. No data file holds an engine asset path or an effect id from a specific engine.
 
 ## 2c. Camera, morphing, and skins in 2D
 - **Camera:** top-down, fixed angle, whole-number zoom. The camera follows the player in the overworld and fits the room in a small dungeon room.
-- **Form = sprite set.** Each form has a sprite set: idle, walk, run, attack, skills, hit, death, and morph frames, for each facing. Forms in one subcategory share a **frame layout and animation timing**, so animations stay consistent (the 2D version of "shared skeleton"). Sizes scale or override a few animations, as in section 4b.
+- **Form = sprite set.** Each form has a sprite set: idle, walk, run, attack, skills, hit, death, and morph frames, for each facing. Forms in one body type share a **frame layout and animation timing**, so animations stay consistent (the 2D version of "shared skeleton"). Sizes scale or override a few animations, as in section 4b.
 - **Morph action:** a **sprite-set swap with a short transition** (a flash, burst, or dissolve effect, about 0.3 to 0.6 s, visual only, no input lock). The player keeps position, facing, health, and energy (see "Player-level pools" in section 4). The cooldown (5 to 10 s, tunable) is in the morph rules in section 3. The transition must look great, because it is the key moment.
 - **Skins are mostly palette swaps.** The form sprites are drawn with indexed color regions (fur, belly, eyes, accents), so a skin file is a palette plus optional overlay sprites. A palette swap needs no new animation work, which keeps skins cheap, in line with "narrow skins are the main way we grow the catalog" (section 4b).
 - Rules stay: skins never change stats, skills, or hitbox. A skin's silhouette stays inside the form's hitbox size range.
@@ -140,24 +131,24 @@ Target length: a few minutes. It is mostly presentation, so it is cheap to build
 
 **How the first form is chosen (decided)**
 - During setup, the player **picks a starter form**.
-- There is **one starter per starter slot**. Each starter is a very basic form of its subcategory, so the choice shows the variety of the game on the first screen.
+- There is **one starter per starter slot**. Each starter is a very basic form of its body type, so the choice shows the variety of the game on the first screen.
 - The starter the player picks is **granted free** in setup. All the other starters are **free to acquire through farming and gameplay** (decided). They are marked `starter: true` in their JSON.
-- Validator rule: **at most one starter per subcategory, and every Spectrum color used by an active subcategory has at least one starter**. A starter's unlock type is `free` or `earn`, never `buy`, `pass`, or `event`. It can still be skipped with Prisms like any earned form.
+- Validator rule: **at most one starter per body type, and every Spectrum color used by an active body type has at least one starter**. A starter's unlock type is `free` or `earn`, never `buy`, `pass`, or `event`. It can still be skipped with Prisms like any earned form.
 - **Starters look very plain and basic**: a plain archetype of the body type (a plain wolf, a plain hawk, a plain raptor, a plain human). No elemental or special theme. Themed morphs are variations that players **farm for**. Example: Ember Fox is a farmable variant of the beast, and a plain Wolf is the starter.
-- Flier and Raptor starters are part of the plan now (Hawk and Raptor). Their subcategories are still `planned` until the art exists.
+- Flier and Raptor starters are part of the plan now (Hawk and Raptor). Their body types are still `planned` until the art exists.
 
 Starter slots:
 
-| Slot | Subcategory (color) | Status | Starter (plain) | Farmable variants (examples in data) |
+| Slot | Body type (color) | Status | Starter (plain) | Farmable variants (examples in data) |
 |---|---|---|---|---|
 | 1 | Humanoid (Red) | active | Human | Elf, Orc, Dwarf, Gnome, Halfling (placeholders) |
-| 2 | Canine (Green) | active | Wolf | Ember Fox |
+| 2 | Beast (Green) | active | Wolf | Ember Fox, Prism Stag |
 | 3 | Flier (Yellow) | planned | Hawk | none yet |
 | 4 | Raptor (Green) | planned | Raptor | none yet |
 
 Notes:
 - The starter names and stats are placeholders. Starters stay plain.
-- A new subcategory with a starter adds a new starter slot. The picker shows one card per starter slot.
+- A new body type with a starter adds a new starter slot. The picker shows one card per starter slot.
 - **Unpicked starters are earned in play, for free.** The player does not need to pay for them. They are crafted like other earned morphs (section 3c). They are not unlocked instantly in the hub. So the pick is a first step, not a lock, and every player can own all starters over time.
 - **Skip farming with Prisms.** Players can always buy a starter in the market with Prisms to skip the farming for it. This is the same rule as for every other morph (decided: every morph can be bought with Prisms to bypass farming).
 - Data: starters use unlock type `earn` with a crafting recipe (`craft`, section 3c) and a Prisms skip price (`skip`, value `deferred` for now). The picked starter is granted by the setup rule and does not use that recipe.
@@ -263,15 +254,12 @@ Fights do not happen in the open world. They happen on a **battle map**.
 - **Shared (every body type gets them): 16 animations, 270 frames.** The 12 **core** animations (idle, walk, run, jump, basic attack, skill 1, skill 2, ultimate, morph in, morph out, hit, death; the validator requires them on every body type) plus idle_alt, victory, stun, and use_interactable. A shared animation is drawn once per body type, because each body looks different, but every body type has it.
 - **Body-type specific:** all other combat, magic, and support animations (for example bite, cast_spell, dive_attack), and the emotes. A body type gets only the animations for the abilities it allows (see section 3 below). Each specific animation lists the body types that have it. The validator rejects an allowed ability whose animation is not made for that body type.
 
-**3. Abilities each body type can and cannot use (draft).** An ability uses one animation. A skill can name an `ability`, and the validator rejects a skill that uses an ability its form's body type does not allow. Sizes inherit their subcategory's list. The "why" text for most denials is a generic placeholder for Ziyue to review. The two rules Ziyue gave are marked.
+**3. Abilities each body type can and cannot use (draft).** An ability uses one animation. A skill can name an `ability`, and the validator rejects a skill that uses an ability its form's body type does not allow. Sizes inherit their body type's list. The "why" text for most denials is a generic placeholder for Ziyue to review. The two rules Ziyue gave are marked.
 
 | Body type | Tags | Can use | Cannot use, and why |
 |---|---|---|---|
 | Humanoid | humanoid, hands, caster, agile | melee_weapon, ranged_weapon, cast_spell, channel_heal, cast_buff, summon, grab, kick, guard, dodge_roll | bite (Humanoids cannot bite (Ziyue, 2026-11-29)); scratch (Humanoids cannot scratch (Ziyue, 2026-11-29)); pounce (Body is not built for leaping attacks); tail_swipe (No strong tail); charge (Body is not built for ramming); gore (No horns or antlers); stomp (Body is too light to stomp); peck (No beak); talon_strike (No talons); dive_attack, fly, glide (Cannot fly); wing_buffet (No wings); ram (Not a swimmer); elemental_burst (Needs the elemental tag. A form gets it individually (for example Ember Fox)); howl (No howl); roar (No roar); screech (No screech); shell_withdraw (No shell); swim (Cannot swim); healing_howl (Needs the caster tag. A beast form could get it later (to decide)) |
-| Canine (wolf, fox) | beast, jaws, claws, agile, voice_howl | bite, scratch, pounce, howl, dodge_roll | melee_weapon, ranged_weapon (No hands to hold a weapon); cast_spell, channel_heal, cast_buff, summon (Spellcasting is for humanoids (Ziyue, 2026-11-29)); grab (No hands); tail_swipe (No strong tail); charge (Body is not built for ramming); gore (No horns or antlers); stomp (Body is too light to stomp); kick (Legs are not built for kicks); peck (No beak); talon_strike (No talons); dive_attack, fly, glide (Cannot fly); wing_buffet (No wings); ram (Not a swimmer); elemental_burst (Needs the elemental tag. A form gets it individually (for example Ember Fox)); roar (No roar); screech (No screech); guard (This body type does not guard); shell_withdraw (No shell); swim (Cannot swim); healing_howl (Needs the caster tag. A beast form could get it later (to decide)) |
-| Feline | beast, jaws, claws, agile, voice_roar | bite, scratch, pounce, roar, dodge_roll | melee_weapon, ranged_weapon (No hands to hold a weapon); cast_spell, channel_heal, cast_buff, summon (Spellcasting is for humanoids (Ziyue, 2026-11-29)); grab (No hands); tail_swipe (No strong tail); charge (Body is not built for ramming); gore (No horns or antlers); stomp (Body is too light to stomp); kick (Legs are not built for kicks); peck (No beak); talon_strike (No talons); dive_attack, fly, glide (Cannot fly); wing_buffet (No wings); ram (Not a swimmer); elemental_burst (Needs the elemental tag. A form gets it individually (for example Ember Fox)); howl (No howl); screech (No screech); guard (This body type does not guard); shell_withdraw (No shell); swim (Cannot swim); healing_howl (Needs the caster tag. A beast form could get it later (to decide)) |
-| Heavy beast (bear, boar) | beast, jaws, claws, stout, thick_hide, voice_roar | bite, scratch, charge, stomp, roar, guard | melee_weapon, ranged_weapon (No hands to hold a weapon); cast_spell, channel_heal, cast_buff, summon (Spellcasting is for humanoids (Ziyue, 2026-11-29)); grab (No hands); pounce (Body is not built for leaping attacks); tail_swipe (No strong tail); gore (No horns or antlers); kick (Legs are not built for kicks); peck (No beak); talon_strike (No talons); dive_attack, fly, glide (Cannot fly); wing_buffet (No wings); ram (Not a swimmer); elemental_burst (Needs the elemental tag. A form gets it individually (for example Ember Fox)); howl (No howl); screech (No screech); shell_withdraw (No shell); dodge_roll (Body is not agile enough for a roll); swim (Cannot swim); healing_howl (Needs the caster tag. A beast form could get it later (to decide)) |
-| Hoofed (stag) | beast, hooves, horns, agile | charge, gore, stomp, kick, dodge_roll | melee_weapon, ranged_weapon (No hands to hold a weapon); cast_spell, channel_heal, cast_buff, summon (Spellcasting is for humanoids (Ziyue, 2026-11-29)); grab (No hands); bite (Jaw shape does not fit this body); scratch (No claws on this body); pounce (Body is not built for leaping attacks); tail_swipe (No strong tail); peck (No beak); talon_strike (No talons); dive_attack, fly, glide (Cannot fly); wing_buffet (No wings); ram (Not a swimmer); elemental_burst (Needs the elemental tag. A form gets it individually (for example Ember Fox)); howl (No howl); roar (No roar); screech (No screech); guard (This body type does not guard); shell_withdraw (No shell); swim (Cannot swim); healing_howl (Needs the caster tag. A beast form could get it later (to decide)) |
+| Beast (wolf, fox, stag, and more) | beast. **No abilities from the body type alone.** A family tag adds them: `canine` (jaws, claws, agile, voice_howl) gives bite, scratch, pounce, howl, dodge_roll. `feline` (jaws, claws, agile, voice_roar) gives bite, scratch, pounce, roar, dodge_roll. `hoofed` (hooves, horns, agile) gives charge, gore, stomp, kick, dodge_roll. Bear and skunk have no family tag yet. | (set by the family tag) | melee_weapon, ranged_weapon (No hands to hold a weapon); cast_spell, channel_heal, cast_buff, summon (Spellcasting is for humanoids (Ziyue, 2026-11-29)); grab (No hands) |
 | Shelled (tortoise) | beast, jaws, stout, shell | bite, charge, stomp, guard, shell_withdraw | melee_weapon, ranged_weapon (No hands to hold a weapon); cast_spell, channel_heal, cast_buff, summon (Spellcasting is for humanoids (Ziyue, 2026-11-29)); grab (No hands); scratch (No claws on this body); pounce (Body is not built for leaping attacks); tail_swipe (No strong tail); gore (No horns or antlers); kick (Legs are not built for kicks); peck (No beak); talon_strike (No talons); dive_attack, fly, glide (Cannot fly); wing_buffet (No wings); ram (Not a swimmer); elemental_burst (Needs the elemental tag. A form gets it individually (for example Ember Fox)); howl (No howl); roar (No roar); screech (No screech); dodge_roll (Body is not agile enough for a roll); swim (Cannot swim); healing_howl (Needs the caster tag. A beast form could get it later (to decide)) |
 | Four-legged dinosaur | beast, jaws, horns, tail, stout, voice_roar | bite, tail_swipe, charge, gore, stomp, roar | melee_weapon, ranged_weapon (No hands to hold a weapon); cast_spell, channel_heal, cast_buff, summon (Spellcasting is for humanoids (Ziyue, 2026-11-29)); grab (No hands); scratch (No claws on this body); pounce (Body is not built for leaping attacks); kick (Legs are not built for kicks); peck (No beak); talon_strike (No talons); dive_attack, fly, glide (Cannot fly); wing_buffet (No wings); ram (Not a swimmer); elemental_burst (Needs the elemental tag. A form gets it individually (for example Ember Fox)); howl (No howl); screech (No screech); guard (This body type does not guard); shell_withdraw (No shell); dodge_roll (Body is not agile enough for a roll); swim (Cannot swim); healing_howl (Needs the caster tag. A beast form could get it later (to decide)) |
 | Raptor (bipedal dinosaur) | beast, jaws, claws, tail, agile, voice_screech | bite, scratch, pounce, tail_swipe, screech, dodge_roll | melee_weapon, ranged_weapon (No hands to hold a weapon); cast_spell, channel_heal, cast_buff, summon (Spellcasting is for humanoids (Ziyue, 2026-11-29)); grab (No hands); charge (Body is not built for ramming); gore (No horns or antlers); stomp (Body is too light to stomp); kick (Legs are not built for kicks); peck (No beak); talon_strike (No talons); dive_attack, fly, glide (Cannot fly); wing_buffet (No wings); ram (Not a swimmer); elemental_burst (Needs the elemental tag. A form gets it individually (for example Ember Fox)); howl (No howl); roar (No roar); guard (This body type does not guard); shell_withdraw (No shell); swim (Cannot swim); healing_howl (Needs the caster tag. A beast form could get it later (to decide)) |
@@ -283,7 +271,7 @@ Fights do not happen in the open world. They happen on a **battle map**.
 - **Exceptions** now work through tags (see the tag model below): a humanoid form that gets the `jaws` or `claws` tag can bite or scratch. The tag needs Ziyue's approval.
 
 **Tag model (agreed by Ziyue, 2026-11-29; tag NAMES are open).** Abilities and bodies are separate things joined by **tags**:
-- A **body type** carries tags (for example the humanoid has `humanoid`, `hands`, `caster`, `agile`; the canine has `beast`, `jaws`, `claws`, `agile`, `voice_howl`). A **form** can add tags (`extra_tags`) on top of its body type's tags.
+- A **body type** carries tags (for example the humanoid has `humanoid`, `hands`, `caster`, `agile`; the beast has only `beast`, and a family tag such as `canine` grants `jaws`, `claws`, `agile`, `voice_howl`). A **form** can add tags (`extra_tags`) on top of its body type's tags.
 - An **ability requires a set of tags**: `requires_all` (every tag in the list) and `requires_any` (at least one). Example: `cast_spell` requires `caster` **and** `humanoid`. `bite` requires `jaws`. `pounce` requires `claws` and `agile`. `kick` requires `hands` or `hooves`.
 - A form can use an ability only if its tags satisfy the ability's requirements. The validator rejects a skill whose ability the form's tags do not allow.
 - So some humanoids can bite or claw (give the form the `jaws` or `claws` tag), and a beast can carry the `caster` tag for a special spell. Example in the data: `healing_howl` (a howl that heals) requires `caster` and `voice_howl`. No body type allows it by default, so a beast form would need an approved `caster` tag.
@@ -306,18 +294,15 @@ Shared animations: 16, 270 frames (x3 facings included).
 
 | Body type | Specific animations | Specific frames | Total animations | Total frames |
 |---|---|---|---|---|
-| `base.walker.humanoid` | 11 | 201 | 27 | 471 |
-| `base.walker.canine` | 7 | 126 | 23 | 396 |
-| `base.walker.feline` | 7 | 126 | 23 | 396 |
-| `base.walker.heavy` | 7 | 114 | 23 | 384 |
-| `base.walker.hoofed` | 7 | 120 | 23 | 390 |
-| `base.walker.shelled` | 5 | 78 | 21 | 348 |
-| `base.walker.quadruped_dino` | 6 | 102 | 22 | 372 |
-| `base.walker.raptor` | 6 | 99 | 22 | 369 |
-| `base.walker.tyrant` | 5 | 87 | 21 | 357 |
-| `base.swimmer.shark` | 5 | 78 | 21 | 348 |
-| `base.flyer.flier` | 10 | 168 | 26 | 438 |
-| `base.flyer.wader` | 6 | 96 | 22 | 366 |
+| `base.humanoid` | 11 | 201 | 27 | 471 |
+| `base.beast` | 13 | 222 | 29 | 492 |
+| `base.shelled` | 5 | 78 | 21 | 348 |
+| `base.quadruped_dino` | 6 | 102 | 22 | 372 |
+| `base.raptor` | 6 | 99 | 22 | 369 |
+| `base.tyrant` | 5 | 87 | 21 | 357 |
+| `base.shark` | 5 | 78 | 21 | 348 |
+| `base.flier` | 10 | 168 | 26 | 438 |
+| `base.wader` | 6 | 96 | 22 | 366 |
 
 - Total frames include the 3 unique facings. Example: one new body-type-specific ability animation of 6 frames costs 18 sprite frames. A new body type costs about **350 to 470 frames** with the draft list, plus its skill effects.
 - Palette-swap skins and variants (section 4, "Base forms and variants") add **no** frames. A variant that adds signature moves adds only those animations.
@@ -412,7 +397,7 @@ This lets us add forms without code changes.
 | base_stats | Speed, power, defense. **Not health or energy:** those are player-level pools. |
 | skills[] | 1 basic attack, 2 active skills, 1 ultimate |
 | passives[] | Always-on traits (for example: "faster on water") |
-| sprite_set | Neutral id of the form's sprite set: frames for each animation and facing. (Replaces `model`, which held an Unreal asset path.) |
+| sprite_set | Neutral id of the form's sprite set: frames for each animation and facing. |
 | hitbox | 2D collision shape on the ground plane. It must match the gameplay size, not only the sprite. |
 | morph_in / morph_out | Neutral transition effect ids (resolved by the engine adapter) |
 | default_skin | Skin id of the form's default look. Must be made for the form's base. |
@@ -447,12 +432,12 @@ A JSON schema checks every data file in CI before import.
 > **VARIANTS ARE PARKED (Ziyue, 2026-11-29): no variants for now. Set the base types first.** No variant forms are in the data, and `data/variant_rules.json` is marked `parked`. The rules below and their validator checks stay in place so they are ready later. Work on variants starts only when Ziyue says the base types are agreed.
 
 **A three-level model.** Do not confuse the levels: *human* is not *humanoid*, and a human is not the base of the other humanoids.
-1. **Body type** (a subcategory in the tree, for example **humanoid**). It sets the rig, the shared animations, the Spectrum color, and the body tags (section 3e). It is the group.
-2. **Base type** (a body-type node under it, with **its own size**): **human, elf, orc, dwarf, gnome, halfling** are all types of humanoid. Each is its **own base**, with its own height range and footprint, and its own **base form** (the plain Human, the plain Elf, and so on). They share the humanoid rig, animations, and tags.
+1. **Body type** (a node, for example **humanoid**). It sets the rig, the shared animations, the Spectrum color, and the body tags (section 3e). It is the group.
+2. **Base type** (a base type under it, with **its own size**): **human, elf, orc, dwarf, gnome, halfling** are all types of humanoid. Each is its **own base**, with its own height range and footprint, and its own **base form** (the plain Human, the plain Elf, and so on). They share the humanoid rig, animations, and tags.
 3. **Variants** of a base form: a human **wizard**, a human **fighter**. Variants can have their own variants: a **dual-wielding fighter** (under the fighter), a **dark wizard** (under the wizard). Ziyue's examples, not final names.
 
 **Rule:** a **variant** is a form with `variant_of` set to its parent form (the base form, or another variant). It stays on the **same base type node**, so it **inherits the body, size, hitbox, and animations**, and it **overrides the look, stats, move set, and presets**.
-- **Inherited, cannot be overridden** (`inherits` in `data/variant_rules.json`): `base` (the node: body, size, and footprint), `model` (sprite set and animations), and `hitbox`. A variant is always the same size and body as its base form, so skins and shared animations fit.
+- **Inherited, cannot be overridden** (`inherits` in `data/variant_rules.json`): `base` (the node: body, size, and footprint), `sprite_set` (the sprite set and animations), and `hitbox`. A variant is always the same size and body as its base form, so skins and shared animations fit.
 - **Can be overridden** (`may_override`): name, lore, role, rarity, `base_stats`, `skills` (the move set), `extra_animations` (signature moves added on top of the shared set), `extra_tags`, `passives`, `presets`, `default_skin` (the look), unlock, starter, limited, market override, and skill-tree start.
 - A variant **must have its own look** (`must_differ: default_skin`).
 - **Depth:** variants can sit under variants. `max_depth` in `data/variant_rules.json` (3 for now, a proposal, tunable) limits how many levels of variants sit under a base form. The validator rejects loops and chains that are too deep.
@@ -464,11 +449,11 @@ A JSON schema checks every data file in CI before import.
 - Art: the base type's body and animations are the big cost. A variant costs a new look (a palette and a few overlay sprites, section 2c) plus any signature animations for its own skills.
 
 ### The first humanoid base types (decided by Ziyue, 2026-11-29)
-Six base types under the humanoid body type (`base.walker.humanoid`, Red). The old "Wanderer" name is gone. Each base type is a body-type node with its own size and its own base form.
+Six base types under the humanoid body type (`base.humanoid`, Red). The old "Wanderer" name is gone. Each base type is a body-type node with its own size and its own base form.
 
 | Base type | Node id | Base form | Footprint | Height (draft) | Notes |
 |---|---|---|---|---|---|
-| Human | `base.walker.humanoid.human` | `form.human` | tall 1x2 | 1.51 to 2.01 m (decided) | Plain starter, proof of concept |
+| Human | `base.humanoid.human` | `form.human` | tall 1x2 | 1.51 to 2.01 m (decided) | Plain starter, proof of concept |
 | Elf | `...humanoid.elf` | `form.elf` | tall 1x2 | 1.62 to 1.98 m (placeholder) | |
 | Orc | `...humanoid.orc` | `form.orc` | tall 1x2 | 1.89 to 2.31 m (placeholder) | |
 | Dwarf | `...humanoid.dwarf` | `form.dwarf` | standard 1x1 | 1.17 to 1.43 m (placeholder) | tag `short` |
@@ -492,114 +477,63 @@ Nothing here is final. The humanoid base types have **no roles**: the player def
 - Size and footprint do **not** add stats. A tall (1x2) form is not stronger for being tall. Size changes the hitbox and how much room the form needs on the battle map (section 3d).
 - Heights above are draft and only the Human's range is decided (section 4b). A form's hitbox must fit its height range.
 
-- **Deferred:** **ogre**, giant, werewolf, and fox-person are out of the first set for now. They can come back later as new base types. A note is in `data/bases/walker.humanoid.json`.
+- **Deferred:** **ogre**, giant, werewolf, and fox-person are out of the first set for now. They can come back later as new base types. A note is in `data/bases/humanoid.json`.
 - The five non-human base forms are **placeholders**: they reuse the Human's stats and skills so the data is complete and valid. Their looks, stats, skills, and presets are to be designed with Ziyue. Their earn recipes, bosses, and loot tables are placeholders too. Heights other than the Human's are placeholders to confirm.
-- This replaces the old size nodes `humanoid.short`, `.medium`, and `.large`. For the humanoid body type, the size level of the tree is now the **base type** level. Other body types still use small, medium, and large sizes.
+- This replaces the old size nodes `humanoid.short`, `.medium`, and `.large`. All size nodes are gone (section 4b). Size is the footprint class plus size tags.
 - The `short` tag on dwarf, gnome, and halfling is described in section 3e.
 
-## 4b. Body types (a tree)
-A **body type** is a node in a tree with three levels: **top category > subcategory > size**. A form declares one node.
-A new form is a new look plus skills on an existing subcategory, not a new animation set.
-In 2D, "rig" means a shared **frame layout and animation timing**. A subcategory can be drawn frame by frame or with cut-out parts, as long as its forms share the layout.
+## 4b. Body types
+A **body type** is a node in `data/bases/`. It is the group of forms that share one **sprite rig**, gait, base sprite set, Spectrum color, animations, and ability tags. A form declares one body type, or one **base type** under it. Only the humanoid has base types (human, elf, orc, dwarf, gnome, halfling).
 
-Decided by Ziyue (applied in v0.50):
-- The **top categories** are **Walker, Swimmer and Flyer**. They only group subcategories. They have no rig, gait, sprite set or color.
-- A **subcategory** is a unique **sprite rig, gait set, base sprite set and Spectrum color**. Skins apply to the subcategory sprite set. A morph is a skin plus skills on a subcategory.
-- A **size** (small, medium, large) is a scale of the subcategory sprite set, drawn at its own frame size. It inherits the rig, gait, sprite set and color, and may override a few animations.
-- A creature that flies is a Flyer, even if it can also walk. So the Gale Heron is a Flier.
-- **Movement rule (Ziyue):** if it flies, it is a Flyer, even if it can also walk. If it has legs and walks, it is a Walker. If it has fins or flippers, it is a Swimmer. So a **seal has flippers and is a Swimmer (Blue)**. **No otter for now** (Ziyue). A seal needs its own swimmer subcategory later. **For now a dragon is a Flyer (Yellow)** (Ziyue). **A werewolf is a Humanoid (Red)** (Ziyue). Other beast-people with a human body, such as a fox-person, follow the same rule and are Humanoids (confirmed). **No winged humanoids or centaurs for now** (Ziyue will say when he decides). **Raptor and Tyrant stay Green** (confirmed). It uses the Flier subcategory, large size, until a better fit is designed.
-- Four-legged dinosaurs are large beasts. Raptor and Tyrant are counted as beasts for now. All of these are Green.
+**Cleanup decision (Ziyue, 2026-11-29).** The old groups and sizes are gone:
+- **No Walker, Swimmer, or Flyer groups.** Ids have no group segment: `base.humanoid`, `base.beast`, `base.flier`. If the data ever needs a group, it uses **tags**.
+- **No size nodes** (small, medium, large). **Size is the footprint class** (section 1b) and **size tags** such as `small`, `short`, and `large`. A body type has a default `footprint`, and `footprint_by_tag` changes it for forms that carry a tag.
+- **No beast nodes** for canine, feline, heavy, or hoofed. All four-legged beasts share the one **`base.beast`** body type. The family is a **tag** (`canine`, `feline`, `hoofed`). The family tag grants the family's body parts and build (`grants` in `data/tags.json`), so a form with `canine` can bite and howl.
 
-```
-base.walker                       Walker (active)
-  base.walker.humanoid            Humanoid, Red        <- Human
-    .human .elf .orc               base types, each with its own size
-    .dwarf .gnome .halfling
-  base.walker.canine              Canine, Green        <- Wolf, Ember Fox
-    .small .medium                fox, wolf
-  base.walker.feline (planned)    Feline, Green
-    .small .medium                lynx, lion
-  base.walker.heavy (planned)     Heavy beast, Green
-    .large                        bear, boar
-  base.walker.hoofed              Hoofed, Green        <- Prism Stag
-    .medium                       stag, deer
-  base.walker.shelled             Shelled, Green       <- Stone Tortoise
-    .large                        tortoise
-  base.walker.quadruped_dino (planned)   Four-legged dinosaur, Green
-    .large                        triceratops type
-  base.walker.raptor (planned)    Raptor, Green        <- Raptor
-    .medium
-  base.walker.tyrant (planned)    Tyrant, Green
-    .large                        rex type
-base.swimmer (planned)            Swimmer
-  base.swimmer.shark (planned)    Shark, Blue
-    .medium .large                reef shark, great white
-base.flyer (planned)              Flyer
-  base.flyer.flier (planned)      Flier, Yellow        <- Hawk
-    .medium .large                hawk, eagle, roc
-  base.flyer.wader (planned)      Wader, Yellow        <- Gale Heron
-    .medium                       heron
-```
+| Body type | Id | Color | Footprint | Forms and notes |
+|---|---|---|---|---|
+| Humanoid | `base.humanoid` | Red | by base type | Human, Elf, Orc, Dwarf, Gnome, Halfling (base types, section 4) |
+| Four-legged beast | `base.beast` | Green | long 2x1; `small` is 1x1 | Wolf (`canine`), Ember Fox (`canine`, `small`), Prism Stag (`hoofed`). Planned: cat and lion (`feline`), bear, skunk (no family tag yet) |
+| Shelled | `base.shelled` | Green | large 2x2 | Stone Tortoise |
+| Four-legged dinosaur | `base.quadruped_dino` | Green | large 2x2 | Planned |
+| Raptor | `base.raptor` | Green | standard 1x1 | Raptor (planned) |
+| Tyrant | `base.tyrant` | Green | massive 3x3 | Planned |
+| Shark | `base.shark` | Blue | long 2x1; `large` is 2x2 | Planned |
+| Flier | `base.flier` | Yellow | standard 1x1; `large` is 2x2 | Hawk (planned) |
+| Wader | `base.wader` | Yellow | standard 1x1 | Gale Heron (planned) |
 
-Size ranges (`height` on a size node, in meters):
-- A size can set the real height it stands for, with `reference_m` averages, a `variation_pct` and the resulting `min_m` and `max_m`. Hitboxes and skins are checked against it.
-- **Human (Ziyue):** males average 6 ft (1.83 m) and females average 5 ft 6 in (1.68 m). Variation of plus or minus 10 percent is allowed. So the human range is **1.51 m to 2.01 m** (standing height).
-- Every size now has a range (table below). The validator checks that `min_m` and `max_m` match the references and the variation.
+**Beast footprint (Ziyue, 2026-11-29):** beasts are `long` (2x1) by default, which covers wolf, lion, and bear. Fox, cat, and skunk carry the `small` tag and are `standard` (1x1).
 
-**Size ranges for the other sizes (approved by Ziyue as they stand, 2026-11-26; they can change later).** They were estimated from the human and use the same plus or minus 10 percent. The basis says what is measured: standing height, shoulder height, wingspan or body length.
+**Beast family tags (Ziyue, 2026-11-29):** fox and wolf carry `canine`. Cat and lion carry `feline`. These are added on top of the tags a form already has. **Bear and skunk have no family tag yet.** The `hoofed` tag is new: it keeps the Prism Stag's hoofed abilities now that the hoofed body type is gone. The `large` tag is new too (for a large shark or flier). Both names are open and need Ziyue's check.
 
-| Size | Id | Basis | Average | Range (plus or minus 10 percent) | Note |
-|---|---|---|---|---|---|
-| Human | `base.walker.humanoid.human` | standing | 1.75 m | 1.51 to 2.01 m | Decided (see above). |
-| Elf | `base.walker.humanoid.elf` | standing | 1.8 m | 1.62 to 1.98 m | Placeholder. |
-| Orc | `base.walker.humanoid.orc` | standing | 2.1 m | 1.89 to 2.31 m | Placeholder. |
-| Dwarf | `base.walker.humanoid.dwarf` | standing | 1.3 m | 1.17 to 1.43 m | Placeholder. |
-| Gnome | `base.walker.humanoid.gnome` | standing | 1.0 m | 0.90 to 1.10 m | Placeholder. |
-| Halfling | `base.walker.humanoid.halfling` | standing | 1.1 m | 0.99 to 1.21 m | Placeholder. |
-| Small canine | `base.walker.canine.small` | shoulder | 0.38 m | 0.34 to 0.42 m | Fox (tag `small`, 1x1). Real fox shoulder height is about 0.35 to 0.40 m. |
-| Medium canine | `base.walker.canine.medium` | shoulder | 0.75 m | 0.68 to 0.83 m | Wolf (long, 2x1). Real wolf shoulder height is about 0.70 to 0.80 m. |
-| Small feline | `base.walker.feline.small` | shoulder | 0.6 m | 0.54 to 0.66 m | Cat, lynx (tag `small`, 1x1). |
-| Medium feline | `base.walker.feline.medium` | shoulder | 1 m | 0.9 to 1.1 m | Lion, panther (long, 2x1). |
-| Large heavy beast | `base.walker.heavy.large` | shoulder | 1.2 m | 1.08 to 1.32 m | Bear, boar. A large brown bear is about 1.0 to 1.3 m. |
-| Medium hoofed | `base.walker.hoofed.medium` | shoulder | 1.3 m | 1.17 to 1.43 m | Stag, deer. Red deer stag is about 1.2 to 1.5 m. |
-| Large shelled | `base.walker.shelled.large` | shoulder | 1.2 m | 1.08 to 1.32 m | Stone Tortoise. Shell top, about 2 m long. Bigger than a real tortoise on purpose. |
-| Large four-legged dinosaur | `base.walker.quadruped_dino.large` | shoulder | 2.5 m | 2.25 to 2.75 m | Triceratops type. Real hip height is about 2.5 to 3 m. |
-| Medium raptor | `base.walker.raptor.medium` | standing | 1.5 m | 1.35 to 1.65 m | Raptor. Head height, about 1.5 m. Real raptors were smaller, this is a game size. |
-| Large tyrant | `base.walker.tyrant.large` | standing | 5.5 m | 4.95 to 6.05 m | Rex type. Head height, about 5.5 m. |
-| Medium flier | `base.flyer.flier.medium` | wingspan | 1.1 m | 0.99 to 1.21 m | Hawk. Real red-tailed hawk is about 1.1 to 1.4 m. |
-| Large flier | `base.flyer.flier.large` | wingspan | 2.3 m | 2.07 to 2.53 m | Eagle. A roc or dragon would be larger and needs its own size later. |
-| Medium wader | `base.flyer.wader.medium` | standing | 1.1 m | 0.99 to 1.21 m | Heron. Great blue heron is about 1.0 to 1.3 m tall. |
-| Medium shark | `base.swimmer.shark.medium` | length | 2.5 m | 2.25 to 2.75 m | Reef shark, hammerhead. |
-| Large shark | `base.swimmer.shark.large` | length | 5 m | 4.5 to 5.5 m | Great white. |
+**Movement rule (Ziyue, earlier):** a creature that flies is a flier even if it can also walk (so the Gale Heron is Yellow). A seal needs its own swimmer body type later (Blue). **No otter for now.** A dragon is a Yellow flier for now. A werewolf and a fox-person are humanoids (Red). No winged humanoids or centaurs for now. Raptor and Tyrant stay Green.
 
-On screen, a size does not draw the real height at scale. Frame size is set by the 64 px rule (section 1b): small and medium forms fit a 64 to 96 px frame, and the range above sets the **relative** size and the hitbox. Large forms use the footprint classes in section 1b.
+**Base type heights** (`height` on a base type, in meters): the real height a humanoid base type stands for, with `reference_m` averages, a `variation_pct`, and the resulting `min_m` and `max_m`. Hitboxes and skins are checked against it, and the validator checks that `min_m` and `max_m` match. Human (Ziyue): males 6 ft (1.83 m), females 5 ft 6 in (1.68 m), plus or minus 10 percent, so **1.51 to 2.01 m**. The other rows are placeholders.
 
-These are in `data/bases` as `height` entries on each size. Some are game sizes, not real ones (Stone Tortoise, Raptor). Change a row by editing its size file.
+| Base type | Id | Average | Range |
+|---|---|---|---|
+| Human | `base.humanoid.human` | 1.75 m | 1.51 to 2.01 m |
+| Elf | `base.humanoid.elf` | 1.8 m | 1.62 to 1.98 m |
+| Orc | `base.humanoid.orc` | 2.1 m | 1.89 to 2.31 m |
+| Dwarf | `base.humanoid.dwarf` | 1.3 m | 1.17 to 1.43 m |
+| Gnome | `base.humanoid.gnome` | 1.0 m | 0.90 to 1.10 m |
+| Halfling | `base.humanoid.halfling` | 1.1 m | 0.99 to 1.21 m |
 
-Why this split: if one animation set had to suit very different animals, a wolf, a bear and a tortoise would not all walk well. A subcategory groups morphs that can share a good gait. A new species that fits an existing subcategory costs no animation work. A species with a different gait or spine needs its own subcategory.
-- Test for a new species: its sprite parts map to the subcategory frame layout, and the shared animations play with only a redraw or a scale change.
-- Example: a Frost Wolf is a new skin plus skills under `base.walker.canine`. A jackal fits too.
+Non-humanoid heights were dropped with the size nodes. A form can get its own height later if a hitbox needs it. On screen, the 64 px rule (section 1b) sets the frame size.
 
-**Beast footprint (Ziyue, 2026-11-29):** beasts are `long` (2x1) by default, which covers wolf, lion, and bear. Fox, cat, and skunk carry the `small` tag and are `standard` (1x1). The wolf moved from a 1x1 to the 2x1 medium canine node. The skunk has no base yet (to place). Tag names stay open.
-
-**Beast family tags (Ziyue, 2026-11-29):** fox and wolf get the `canine` tag. Cat and lion get the `feline` tag. These are added on top of the tags the forms already have. Fox keeps `small`. **Bear and skunk have no family tag yet** (Ziyue has none for them), so they keep only their existing tags. To decide with Ziyue. Cat and lion have no forms yet, so the `feline` tag is in `data/tags.json` and ready when they are made.
-
-Old ids (before v0.50) and where they went: `base.humanoid.*` became `base.walker.humanoid.*`. `base.quadruped.small` and `.medium` became `base.walker.canine.small` and `.medium`, except Prism Stag (`base.walker.hoofed.medium`). `base.quadruped.large` became `base.walker.shelled.large`. `base.bird.medium` became `base.flyer.flier.medium` (Hawk) and `base.flyer.wader.medium` (Gale Heron). `base.biped_dino.*` became `base.walker.raptor.medium` and `base.walker.tyrant.large`.
-
-Spectrum colors are set per subcategory (section 6). Several subcategories can share a color. Swimmer is Blue by decision. The first Swimmer subcategory is the **Shark** (Ziyue), `base.swimmer.shark`, with medium and large sizes. More swimmer subcategories come later.
+Why group by body type: if one animation set had to suit very different animals, a wolf, a bear, and a tortoise would not all walk well. A body type groups morphs that can share a good gait. A new species that fits an existing body type costs no animation work. A species with a different gait or spine needs a new body type, which is a bigger task.
+- Test for a new species: its sprite parts map to the body type's frame layout, and the shared animations play with only a redraw.
+- Example: a Frost Wolf is a new skin plus skills on `base.beast` with the `canine` tag. A jackal fits too.
 
 Data rules (`data/bases/*.json`, checked by `tools/validate_data.py`, with negative tests in `tools/test_validate_data.py`):
-- A node has `id`, `name` and `status` (active or planned). A subcategory and a size also have `parent` and `examples`.
-- A child id is its parent's id plus one segment (`base.walker` > `base.walker.canine` > `base.walker.canine.small`). The top categories are `base.walker`, `base.swimmer` and `base.flyer`.
-- A top category has none of the rig fields and no `spectrum`.
-- A subcategory has `rig`, `mesh`, `gait`, `skeleton`, `required_animations` (idle, walk, run, jump, basic attack, 2 skills, ultimate, morph in, morph out, hit, death) and `spectrum`. (In 2D these are read as sprite rig, base sprite set, and frame layout. Top-down play may drop `jump` for ground forms. Decide when the data is migrated.)
-- A size has none of those. It may list `animation_overrides` (for example, a small canine has its own run and jump). An override must name an animation from the subcategory's required list. Everything not listed is inherited.
-- A size sits under a subcategory only. A size under a top category, or a size under a size, is an error.
-- Fix a shared animation problem at the subcategory, so all sizes gain. Fix a size-specific problem as an override.
-- A form may add `extra_animations` on top, for its own signature moves. Order of lookup: form extra, then size override, then subcategory.
-- A node cannot be `active` under a `planned` parent.
-- Every form declares `base`. The validator rejects an unknown node.
-- New subcategories are added as data. A new subcategory needs a new rig, a full animation set and a sprite set, so it is a bigger task than a new form or a new size.
+- A node has `id`, `name`, and `status` (active or planned). A base type also has `parent`.
+- A body type id is `base.<name>`. A base type adds one segment to its body type's id.
+- A body type has `sprite_rig`, `sprite_set`, `gait`, `required_animations` (idle, walk, run, jump, basic attack, 2 skills, ultimate, morph in, morph out, hit, death), and `spectrum`. A base type has none of these and inherits them. Top-down play may drop `jump` for ground forms. Decide with the first sprite sheets.
+- Every leaf node has a `footprint` class. A body type with base types has none. A body type may set `footprint_by_tag` (tag to class).
+- A base type has a `height` range. A body type does not. A base type may list `animation_overrides`, each from the body type's required list.
+- A form may add `extra_animations` for its own signature moves. Lookup order: form extra, then base type override, then body type.
+- A node cannot be `active` under a `planned` parent. Every form declares `base`, and the validator rejects an unknown node.
+- A new body type needs a new sprite rig, a full animation set, and a sprite set, so it is a bigger task than a new form.
 - Gameplay: the node sets default movement feel and hitbox size range. A form can change them within limits.
 
 ### Skins and what players see
@@ -620,8 +554,8 @@ Body-type cue (recommendation, for Ziyue to decide):
 - Each skin is made for one body-type node. **Narrow is the default: a skin fits forms of exactly that node.** It never fits another branch of the tree.
 - Why narrow: skins are the product. A narrow skin is made for exact proportions, so it looks its best. It also lets us make many separate variations and sell each one. For example, a different fox skin, lynx skin, and small-canine skin can each be sold on their own.
 - Examples:
-  - A narrow skin for `base.walker.canine.small` fits every small canine (fox, small dog). It does not fit a medium canine or a small feline.
-  - A narrow skin for `base.walker.humanoid.dwarf` fits the Dwarf and all Dwarf variants, and no other humanoid type.
+  - A narrow skin for `base.beast` fits every beast (fox, wolf, stag). A narrower skin for one form is made with `form_id`. Skins are not narrowed by size or family now, because size and family are tags, not nodes.
+  - A narrow skin for `base.humanoid.dwarf` fits the Dwarf and all Dwarf variants, and no other humanoid type.
 - **Broad skins are an option** (`fit: subtree`): the skin fits its node and every node below it. Use this only for shared patterns and materials (for example a fur pattern or an armor-plate set) that look right at every size. A broad skin is the exception, and Ziyue approves each one.
 - A skin can also be exclusive to one form (`form_id`). Default looks work this way. This is the narrowest option.
 - A player who owns a skin can wear it on any owned form it fits.
@@ -743,23 +677,23 @@ Skill points feed the skill tree (section 4c). They are not sold in the market, 
 **Model: Prisms (premium, sold on Steam) and Spectrums (soft, earned in play). Forms and skins are bought with in-game currency.** No pay-to-win.
 
 Currencies (theme: light and the spectrum of light):
-- **Spectrums** (soft): earned only in play. There are several, each with its own color. **Each spectrum is the currency for one type of form**, set by the form's subcategory color. Respec of a form's tree costs its own spectrum.
+- **Spectrums** (soft): earned only in play. There are several, each with its own color. **Each spectrum is the currency for one type of form**, set by the form's body type color. Respec of a form's tree costs its own spectrum.
 - **Prisms** (premium): a combination of all spectrums, so in the market they can buy any morph or skin. **Prisms are a market resource and nothing else (confirmed by Ziyue): they are not an in-game cost.** They are bought in Steam bundles. They may also drop in small amounts from play (to confirm).
 
-Spectrum colors (placeholders, set in `data/spectrums.json`; each subcategory names its color in its JSON, and sizes inherit it):
+Spectrum colors (placeholders, set in `data/spectrums.json`; each body type names its color in its JSON, and base types inherit it):
 
 | Spectrum | Color | Used by |
 |---|---|---|
 | Red | `#E5484D` | Humanoid |
 | Orange | `#F76B15` | reserved for expansion, unused |
-| Yellow | `#E5B800` | Flyers (Flier, Wader) |
-| Green | `#30A46C` | Beast subcategories (Canine, Feline, Heavy, Hoofed, Shelled, Four-legged dinosaur, Raptor, Tyrant) |
+| Yellow | `#E5B800` | Fliers (Flier, Wader) |
+| Green | `#30A46C` | Beast body types (Beast, Shelled, Four-legged dinosaur, Raptor, Tyrant) |
 | Blue | `#3E63DD` | Swimmers (Shark first) |
 | Purple | `#8E4EC6` | reserved for expansion, unused |
 
 Rules:
-- A skin uses the spectrum of its subcategory. All forms and skins under one subcategory share a color. Several subcategories may share a color.
-- The set is exactly six colors (the validator checks it). A new subcategory picks one of them. Orange and Purple are kept free for expansion.
+- A skin uses the spectrum of its body type. All forms and skins under one body type share a color. Several body types may share a color.
+- The set is exactly six colors (the validator checks it). A new body type picks one of them. Orange and Purple are kept free for expansion.
 - **Prisms are market-only (confirmed).** They are not used for respec, skill points, or any in-game cost. In the market they can buy any morph, starters included, to bypass farming (section 6).
 - Spectrums are earned as **rare drops from wild enemies** of that category (bosses never drop them) (section 6c). Enemies never drop another category's spectrum.
 - Crafting components do not cost currency. They drop from boss **loot tables** (section 3c), and bosses never drop Spectrums or Morphics.
@@ -808,19 +742,19 @@ Revenue levers (in order of priority):
 
 **Ownership and Prisms (decided, 2026-11-29): the Steam Inventory Service.** Prisms, bought morphs, and bought skins are Steam inventory items, kept on Valve's servers. The game reads and changes them only through the one ownership interface (see the sketch in section 9, item 2). Needed from M3.
 
-Platform notes: Steam is the storefront. Steam takes a share of sales, so plan bundle prices with that fee. See `ENGINE_AND_STEAM.md` (the Steam sections still apply). In Godot, Steam features use the GodotSteam plugin. Prism balance and purchases are checked against Steam, never against a peer (section 2d). Currency sold on Steam must follow Steam's rules for virtual items. Check the current rules before the store page goes live.
+Platform notes: Steam is the storefront. Steam takes a share of sales, so plan bundle prices with that fee. (Steam release path: Steamworks account and app fee, store page and "Coming soon" early for wishlists, SteamPipe builds on a beta branch, a demo or Next Fest, then launch. Check Valve's current terms.) (the Steam sections still apply). In Godot, Steam features use the GodotSteam plugin. Prism balance and purchases are checked against Steam, never against a peer (section 2d). Currency sold on Steam must follow Steam's rules for virtual items. Check the current rules before the store page goes live.
 
 ## 6c. Spectrum drops (wild enemies only)
 Decided by Ziyue: players **earn Spectrums as rare drops by defeating regular enemies of a morph category out in the wild** (for example regular Ember Foxes). **Bosses never drop Spectrums.** Bosses drop only crafting components (section 3c). This keeps Spectrum farming in the open world and component farming in dungeons.
 
 **Rules**
-- Enemies belong to a **subcategory** in the body-type tree (for example canine, flier). Enemy design follows the same tree.
-- Defeating an enemy of a subcategory can drop **that subcategory's Spectrum color**. Humanoid enemies drop Red, beast enemies (canine, feline, heavy, hoofed, shelled, dinosaurs) drop Green, flyers drop Yellow, and swimmers (the Shark first) will drop Blue.
-- **Subcategory decides the color (confirmed by Ziyue).** The match is on the color of the enemy's subcategory, and every size under it inherits it. A wild canine drops Green, including a small canine (for example a regular Ember Fox) and a medium canine. A new size needs no new drop entry. A new subcategory with an existing color needs none either. A new color needs its own drop entry.
+- Enemies belong to a **body type** in the body-type tree (for example beast, flier). Enemy design follows the same tree.
+- Defeating an enemy of a body type can drop **that body type's Spectrum color**. Humanoid enemies drop Red, beast enemies (beasts, shelled, dinosaurs) drop Green, flyers drop Yellow, and swimmers (the Shark first) will drop Blue.
+- **Body type decides the color (confirmed by Ziyue).** The match is on the color of the enemy's body type, and every base type under it inherits it. A wild beast drops Green, including a small beast (for example a regular Ember Fox) and a medium canine. A new size needs no new drop entry. A new body type with an existing color needs none either. A new color needs its own drop entry.
 - Drops are **rare**. The validator caps the drop chance at 10 percent per defeated enemy.
 - Enemies never drop another category's Spectrum. (Spectrums cannot be converted, so battle is the way to earn each one.)
 - A drop shows as a small glowing colored mote the player picks up. In co-op, each player gets their own drop, rolled by the host, so players do not compete for them.
-- Drops are tied to battle, not to the form the player is wearing. A player can earn Green from canines while playing as a humanoid.
+- Drops are tied to battle, not to the form the player is wearing. A player can earn Green from beasts while playing as a humanoid.
 - Wild enemies are the only Spectrum source. A boss never drops a Spectrum, and the validator rejects it.
 
 **Why this design**
@@ -828,9 +762,9 @@ Decided by Ziyue: players **earn Spectrums as rare drops by defeating regular en
 - A player who wants a Green form fights beast enemies. The choice of mission or region becomes a farming choice, which supports the "always something to farm" goal.
 
 **Data** (`data/drops.json`, checked by the validator)
-- One entry per color that a subcategory uses: `source` (always `wild_enemy`), `match` (always `subcategory_color`), `spectrum`, `chance`, `amount_min`, `amount_max`. Boss drops are separate: `data/boss_drops.json` and `data/loot_tables.json` (section 3c).
-- Every color that a subcategory uses needs exactly one entry, and an entry for a color no subcategory uses is an error. The amount range must be valid.
-- Example: `{ "source": "wild_enemy", "match": "subcategory_color", "spectrum": "green", "chance": 0.03, "amount_min": 1, "amount_max": 3 }`.
+- One entry per color that a body type uses: `source` (always `wild_enemy`), `match` (always `body_type_color`), `spectrum`, `chance`, `amount_min`, `amount_max`. Boss drops are separate: `data/boss_drops.json` and `data/loot_tables.json` (section 3c).
+- Every color that a body type uses needs exactly one entry, and an entry for a color no body type uses is an error. The amount range must be valid.
+- Example: `{ "source": "wild_enemy", "match": "body_type_color", "spectrum": "green", "chance": 0.03, "amount_min": 1, "amount_max": 3 }`.
 
 **Tuning: needs playtesting**
 - The current numbers (3 percent chance, 1 to 3 per drop) are **placeholders**, not tested. Drop rates must be set by playtest.
@@ -889,8 +823,8 @@ Milestone note: the market is built in M3. M1 has no market.
   - *Generated by Claude with scripts and tools:* sprite frames and sprite sheets for every form, animation frames, tiles and tile sets, skin palettes and palette-swap variants, overlay sprites, simple effects (morph transition, hit, Spectrum mote), UI icons, and the automatic checks (frame size, color slot count, footprint, silhouette contrast, sheet layout).
   - *Needs a human pass (Ziyue):* approving the first version of each hero form and each body-type animation set, deciding if the look is good enough, and spot checks of animation feel in the game. Claude can look at its own images and fix problems, but taste and final approval stay with Ziyue.
   - *Honest limit:* scripted pixel art can be consistent and cheap, but it is weaker at complex organic shapes and expressive animation. The Wolf is the quality test. If it is not good enough, we change the method (more hand-tuned frames, or help from an artist for hero forms). Nothing in the data or code depends on who draws the sprites.
-- **Art pipeline is the main production task.** The old 3D plan (`ART_PIPELINE.md`) was removed. A 2D sprite pipeline doc is a follow-up. Claude makes the 2D art, so the pipeline must be scriptable and repeatable (for example: generate frames, check the palette, pack sprite sheets).
-- Set a per-form budget early (frame size 64 to 96 px, frames per animation, colors per skin, animation count). Art and animation are the bottleneck, not design or data. 2D sprites are cheaper than 3D models, and a palette-swap skin is far cheaper than a new mesh.
+- **Art pipeline is the main production task.** A 2D sprite pipeline doc is a follow-up. Claude makes the 2D art, so the pipeline must be scriptable and repeatable (for example: generate frames, check the palette, pack sprite sheets).
+- Set a per-form budget early (frame size 64 to 96 px, frames per animation, colors per skin, animation count). Art and animation are the bottleneck, not design or data. A palette-swap skin is far cheaper than a new sprite set.
 - Reuse where it is cheap and still reads as different: shared frame layouts per body type, shared animation timing, palette-swap skin variants.
 - New content can ship as DLC or store items, without a full game update where possible.
 
@@ -949,7 +883,7 @@ Decided questions were removed. v0.70 answered the questions in the first list. 
 **Other open questions**
 
 1. **Epic Games Store**: ownership and currency use one interface, so adding Epic later is planned. Epic Online Services could also be the relay. When should Epic be added (after launch, or at launch)?
-2. Design questions (body types) from before stay open: the next swimmer subcategory after Shark, whether a dragon needs its own Flyer subcategory, and winged humanoids and centaurs (on hold). The build order after the proof of concept is decided: Feline, then Shark.
+2. Design questions (body types) from before stay open: the next swimmer body type after Shark, whether a dragon needs its own flier body type, and winged humanoids and centaurs (on hold). The build order after the proof of concept is decided: Feline, then Shark.
 
 Smaller points, with a default if you do not answer:
 - Free-to-play or a paid base game? (Default: free-to-play, because currency bundles carry the revenue.)

@@ -49,6 +49,15 @@
           },
           "needs_approval": {
             "type": "boolean"
+          },
+          "grants": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]+$"
+            },
+            "uniqueItems": true,
+            "description": "Tags that a form gets with this tag (a family tag)."
           }
         }
       }

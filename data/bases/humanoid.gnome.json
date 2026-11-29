@@ -1,7 +1,7 @@
 {
-  "id": "base.walker.humanoid.gnome",
+  "id": "base.humanoid.gnome",
   "name": "Gnome",
-  "parent": "base.walker.humanoid",
+  "parent": "base.humanoid",
   "status": "active",
   "examples": "Gnome. Placeholder height, to confirm.",
   "height": {

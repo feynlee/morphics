@@ -3,7 +3,7 @@
   "name": "Raptor",
   "lore": "A plain raptor. The starter bipedal dinosaur.",
   "rarity": "Common",
-  "base": "base.walker.raptor.medium",
+  "base": "base.raptor",
   "base_stats": {
     "speed": 9,
     "power": 9,
@@ -16,7 +16,6 @@
     "skill.raptor.rake"
   ],
   "passives": [],
-  "model": "",
   "default_skin": "skin.raptor.default",
   "unlock": {
     "type": "earn",
@@ -47,5 +46,6 @@
     }
   },
   "starter": true,
-  "tree_start": "node.strike_1"
+  "tree_start": "node.strike_1",
+  "sprite_set": ""
 }

@@ -4,6 +4,6 @@
   "budget": 20,
   "tolerance": 1,
   "body_types": [
-    "base.walker.humanoid"
+    "base.humanoid"
   ]
 }

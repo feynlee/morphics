@@ -1,7 +1,7 @@
 {
-  "id": "base.walker.humanoid.orc",
+  "id": "base.humanoid.orc",
   "name": "Orc",
-  "parent": "base.walker.humanoid",
+  "parent": "base.humanoid",
   "status": "active",
   "examples": "Orc. Placeholder height, to confirm.",
   "height": {

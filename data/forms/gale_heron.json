@@ -3,7 +3,7 @@
   "name": "Gale Heron",
   "lore": "Very fast and mobile, fragile.",
   "rarity": "Rare",
-  "base": "base.flyer.wader.medium",
+  "base": "base.wader",
   "base_stats": {
     "speed": 11,
     "power": 8,
@@ -16,7 +16,6 @@
     "skill.gale_heron.storm_lift"
   ],
   "passives": [],
-  "model": "",
   "default_skin": "skin.gale_heron.default",
   "unlock": {
     "type": "earn",
@@ -47,5 +46,6 @@
     }
   },
   "starter": false,
-  "tree_start": "node.scout_2"
+  "tree_start": "node.scout_2",
+  "sprite_set": ""
 }

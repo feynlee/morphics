@@ -1,6 +1,6 @@
 {
   "id": "skin.raptor.default",
-  "base": "base.walker.raptor.medium",
+  "base": "base.raptor",
   "name": "Raptor",
   "look": {
     "material_instance": "",

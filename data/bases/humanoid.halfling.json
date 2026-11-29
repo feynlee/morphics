@@ -1,7 +1,7 @@
 {
-  "id": "base.walker.humanoid.halfling",
+  "id": "base.humanoid.halfling",
   "name": "Halfling",
-  "parent": "base.walker.humanoid",
+  "parent": "base.humanoid",
   "status": "active",
   "examples": "Halfling. Placeholder height, to confirm.",
   "height": {

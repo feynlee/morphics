@@ -1,12 +1,10 @@
 {
-  "id": "base.flyer.wader",
+  "id": "base.wader",
   "name": "Wader",
-  "parent": "base.flyer",
   "status": "planned",
   "examples": "Heron, crane",
-  "rig": "rig.flyer.wader",
-  "mesh": "mesh.flyer.wader",
-  "skeleton": "",
+  "sprite_rig": "sprite_rig.wader",
+  "sprite_set": "sprite_set.wader",
   "gait": "Tall wading steps on long legs. Slow takeoff.",
   "required_animations": [
     "idle",
@@ -22,5 +20,7 @@
     "hit",
     "death"
   ],
-  "spectrum": "yellow"
+  "spectrum": "yellow",
+  "description": "",
+  "footprint": "standard"
 }

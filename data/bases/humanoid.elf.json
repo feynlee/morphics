@@ -1,7 +1,7 @@
 {
-  "id": "base.walker.humanoid.elf",
+  "id": "base.humanoid.elf",
   "name": "Elf",
-  "parent": "base.walker.humanoid",
+  "parent": "base.humanoid",
   "status": "active",
   "examples": "Elf.",
   "height": {

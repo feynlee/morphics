@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Morphics Body Type (a node in the tree: top category > subcategory > size)",
+  "title": "Morphics Body Type (a body type, or a base type under it)",
   "type": "object",
   "required": [
     "id",
@@ -11,7 +11,7 @@
     "id": {
       "type": "string",
       "pattern": "^base\\.[a-z0-9_]+(\\.[a-z0-9_]+)*$",
-      "description": "A child id is its parent's id plus one more segment. Top categories are base.walker, base.swimmer, base.flyer."
+      "description": "A body type is base.<name>. A base type adds one segment to its body type's id."
     },
     "name": {
       "type": "string"
@@ -24,7 +24,7 @@
     },
     "parent": {
       "type": "string",
-      "description": "Parent base id. Absent on a top category."
+      "description": "Parent body type id. Absent on a body type."
     },
     "status": {
       "enum": [
@@ -32,21 +32,17 @@
         "planned"
       ]
     },
-    "skeleton": {
-      "type": "string",
-      "description": "Unreal asset path. Set on a subcategory only. Sizes inherit it."
-    },
     "required_animations": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "string"
       },
-      "description": "Set on a subcategory only. Sizes inherit it."
+      "description": "Set on a body type only. Base types inherit it."
     },
     "proportion_notes": {
       "type": "string",
-      "description": "Optional. How this size differs from its subcategory."
+      "description": "Optional. How this base type differs from its body type."
     },
     "animation_overrides": {
       "type": "array",
@@ -54,25 +50,15 @@
       "items": {
         "type": "string"
       },
-      "description": "Animations this size replaces. Every other animation is inherited from its subcategory. Names must be in the subcategory's required_animations."
+      "description": "Animations this base type replaces. Every other animation is inherited from its body type. Names must be in the body type's required_animations."
     },
     "spectrum": {
       "type": "string",
-      "description": "Spectrum id (a color in data/spectrums.json). Set on a subcategory only. Sizes inherit it. Several subcategories may share one color."
-    },
-    "rig": {
-      "type": "string",
-      "pattern": "^rig\\.[a-z0-9_]+(\\.[a-z0-9_]+)*$",
-      "description": "Rig id. Set on a subcategory only. Sizes inherit it. It is the skeleton contract for retargeting."
-    },
-    "mesh": {
-      "type": "string",
-      "pattern": "^mesh\\.[a-z0-9_]+(\\.[a-z0-9_]+)*$",
-      "description": "Base mesh id. Set on a subcategory only. Skins attach to this mesh."
+      "description": "Spectrum id (a color in data/spectrums.json). Set on a body type only. Base types inherit it. Several body types may share one color."
     },
     "gait": {
       "type": "string",
-      "description": "The gait set of this subcategory. Set on a subcategory only."
+      "description": "The gait set of this body type. Set on a body type only."
     },
     "height": {
       "type": "object",
@@ -84,7 +70,7 @@
         "min_m",
         "max_m"
       ],
-      "description": "Optional. Set on a size. The real height range, in meters, that the size represents. Hitboxes and skins are checked against it.",
+      "description": "Optional. Set on a base type. The real height range, in meters, that the base type represents. Hitboxes and skins are checked against it.",
       "properties": {
         "basis": {
           "enum": [
@@ -118,6 +104,39 @@
           "exclusiveMinimum": 0
         }
       }
+    },
+    "sprite_rig": {
+      "type": "string",
+      "pattern": "^sprite_rig\\.[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+      "description": "Sprite rig id: the shared frame layout and animation timing. Set on a body type only. Base types inherit it."
+    },
+    "sprite_set": {
+      "type": "string",
+      "pattern": "^sprite_set\\.[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+      "description": "Base sprite set id. Set on a body type only. Skins recolor this set."
+    },
+    "footprint": {
+      "enum": [
+        "standard",
+        "tall",
+        "long",
+        "large",
+        "massive"
+      ],
+      "description": "Footprint class (section 1b). Set on every leaf node."
+    },
+    "footprint_by_tag": {
+      "type": "object",
+      "additionalProperties": {
+        "enum": [
+          "standard",
+          "tall",
+          "long",
+          "large",
+          "massive"
+        ]
+      },
+      "description": "Optional, on a body type. A form with the tag uses that footprint class instead (for example small: standard)."
     }
   }
 }

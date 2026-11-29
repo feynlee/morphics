@@ -1,12 +1,10 @@
 {
-  "id": "base.walker.shelled",
+  "id": "base.shelled",
   "name": "Shelled",
-  "parent": "base.walker",
   "status": "active",
   "examples": "Tortoise, turtle",
-  "rig": "rig.walker.shelled",
-  "mesh": "mesh.walker.shelled",
-  "skeleton": "",
+  "sprite_rig": "sprite_rig.shelled",
+  "sprite_set": "sprite_set.shelled",
   "gait": "Slow walk, no real run. Head and limbs pull in.",
   "required_animations": [
     "idle",
@@ -22,5 +20,7 @@
     "hit",
     "death"
   ],
-  "spectrum": "green"
+  "spectrum": "green",
+  "description": "",
+  "footprint": "large"
 }

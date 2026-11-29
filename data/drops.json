@@ -1,7 +1,7 @@
 [
   {
     "source": "wild_enemy",
-    "match": "subcategory_color",
+    "match": "body_type_color",
     "spectrum": "red",
     "chance": 0.03,
     "amount_min": 1,
@@ -9,7 +9,7 @@
   },
   {
     "source": "wild_enemy",
-    "match": "subcategory_color",
+    "match": "body_type_color",
     "spectrum": "green",
     "chance": 0.03,
     "amount_min": 1,
@@ -17,7 +17,7 @@
   },
   {
     "source": "wild_enemy",
-    "match": "subcategory_color",
+    "match": "body_type_color",
     "spectrum": "yellow",
     "chance": 0.03,
     "amount_min": 1,
@@ -25,7 +25,7 @@
   },
   {
     "source": "wild_enemy",
-    "match": "subcategory_color",
+    "match": "body_type_color",
     "spectrum": "blue",
     "chance": 0.03,
     "amount_min": 1,

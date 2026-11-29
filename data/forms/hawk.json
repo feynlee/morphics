@@ -3,7 +3,7 @@
   "name": "Hawk",
   "lore": "A plain hawk. The starter winged creature.",
   "rarity": "Common",
-  "base": "base.flyer.flier.medium",
+  "base": "base.flier",
   "base_stats": {
     "speed": 10,
     "power": 7,
@@ -16,7 +16,6 @@
     "skill.hawk.swoop"
   ],
   "passives": [],
-  "model": "",
   "default_skin": "skin.hawk.default",
   "unlock": {
     "type": "earn",
@@ -47,5 +46,6 @@
     }
   },
   "starter": true,
-  "tree_start": "node.scout_1"
+  "tree_start": "node.scout_1",
+  "sprite_set": ""
 }

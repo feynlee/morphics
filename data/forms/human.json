@@ -3,7 +3,7 @@
   "name": "Human",
   "lore": "A plain, balanced traveler. The starter humanoid.",
   "rarity": "Common",
-  "base": "base.walker.humanoid.human",
+  "base": "base.humanoid.human",
   "base_stats": {
     "speed": 6,
     "power": 8,
@@ -16,7 +16,6 @@
     "skill.human.rally"
   ],
   "passives": [],
-  "model": "",
   "default_skin": "skin.human.default",
   "unlock": {
     "type": "earn",
@@ -47,5 +46,6 @@
     }
   },
   "starter": true,
-  "tree_start": "node.origin"
+  "tree_start": "node.origin",
+  "sprite_set": ""
 }

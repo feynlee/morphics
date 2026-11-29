@@ -3,7 +3,7 @@
   "name": "Orc",
   "lore": "Draft. Heavy hitter with lots of health, slow. Look, skills, and presets are still to be designed with Ziyue.",
   "rarity": "Common",
-  "base": "base.walker.humanoid.orc",
+  "base": "base.humanoid.orc",
   "base_stats": {
     "speed": 5,
     "power": 10,
@@ -16,7 +16,6 @@
     "skill.human.rally"
   ],
   "passives": [],
-  "model": "",
   "default_skin": "skin.orc.default",
   "unlock": {
     "type": "earn",
@@ -47,5 +46,6 @@
     }
   },
   "starter": false,
-  "tree_start": "node.origin"
+  "tree_start": "node.origin",
+  "sprite_set": ""
 }

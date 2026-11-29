@@ -3,7 +3,7 @@
   "name": "Dwarf",
   "lore": "Draft. Tough and slow, hard to move. Look, skills, and presets are still to be designed with Ziyue.",
   "rarity": "Common",
-  "base": "base.walker.humanoid.dwarf",
+  "base": "base.humanoid.dwarf",
   "base_stats": {
     "speed": 4,
     "power": 7,
@@ -16,7 +16,6 @@
     "skill.human.rally"
   ],
   "passives": [],
-  "model": "",
   "default_skin": "skin.dwarf.default",
   "unlock": {
     "type": "earn",
@@ -53,5 +52,6 @@
       "tag": "short",
       "approved_by": "Ziyue Li"
     }
-  ]
+  ],
+  "sprite_set": ""
 }

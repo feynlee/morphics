@@ -3,7 +3,7 @@
   "name": "Halfling",
   "lore": "Draft. Nimble and hard to catch, light damage. Look, skills, and presets are still to be designed with Ziyue.",
   "rarity": "Common",
-  "base": "base.walker.humanoid.halfling",
+  "base": "base.humanoid.halfling",
   "base_stats": {
     "speed": 9,
     "power": 6,
@@ -16,7 +16,6 @@
     "skill.human.rally"
   ],
   "passives": [],
-  "model": "",
   "default_skin": "skin.halfling.default",
   "unlock": {
     "type": "earn",
@@ -53,5 +52,6 @@
       "tag": "short",
       "approved_by": "Ziyue Li"
     }
-  ]
+  ],
+  "sprite_set": ""
 }

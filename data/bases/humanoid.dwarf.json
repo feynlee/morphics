@@ -1,7 +1,7 @@
 {
-  "id": "base.walker.humanoid.dwarf",
+  "id": "base.humanoid.dwarf",
   "name": "Dwarf",
-  "parent": "base.walker.humanoid",
+  "parent": "base.humanoid",
   "status": "active",
   "examples": "Dwarf. Placeholder height, to confirm.",
   "height": {

@@ -3,7 +3,7 @@
   "name": "Stone Tortoise",
   "lore": "Slow, very tough, low damage.",
   "rarity": "Common",
-  "base": "base.walker.shelled.large",
+  "base": "base.shelled",
   "base_stats": {
     "speed": 4,
     "power": 6,
@@ -16,7 +16,6 @@
     "skill.stone_tortoise.mountain_wall"
   ],
   "passives": [],
-  "model": "",
   "default_skin": "skin.stone_tortoise.default",
   "unlock": {
     "type": "earn",
@@ -47,5 +46,6 @@
     }
   },
   "starter": false,
-  "tree_start": "node.guard_1"
+  "tree_start": "node.guard_1",
+  "sprite_set": ""
 }

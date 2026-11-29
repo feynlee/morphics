@@ -4,8 +4,6 @@ A top-down 2D Windows game (Godot 4, sold on Steam) where players become differe
 Each form has its own look, skills, and abilities.
 
 - Design: `docs/DESIGN.md`
-- Engine and Steam plan: `docs/ENGINE_AND_STEAM.md` (the Steam parts still apply)
-- Old M1 plan: `docs/M1_PLAN.md` (superseded by `docs/DESIGN.md` section 8)
 - Style samples: `art/style_samples/`
 
 ## Game data

@@ -1,12 +1,10 @@
 {
-  "id": "base.walker.tyrant",
+  "id": "base.tyrant",
   "name": "Tyrant",
-  "parent": "base.walker",
   "status": "planned",
   "examples": "Rex type",
-  "rig": "rig.walker.tyrant",
-  "mesh": "mesh.walker.tyrant",
-  "skeleton": "",
+  "sprite_rig": "sprite_rig.tyrant",
+  "sprite_set": "sprite_set.tyrant",
   "gait": "Two-legged heavy stride, short charge.",
   "required_animations": [
     "idle",
@@ -22,5 +20,7 @@
     "hit",
     "death"
   ],
-  "spectrum": "green"
+  "spectrum": "green",
+  "description": "",
+  "footprint": "massive"
 }

@@ -79,10 +79,6 @@
         "type": "string"
       }
     },
-    "model": {
-      "type": "string",
-      "description": "Unreal asset path. Empty in M1."
-    },
     "default_skin": {
       "type": "string",
       "description": "Skin id for the form's default look. Must be made for the form's base."
@@ -191,7 +187,7 @@
     "base": {
       "type": "string",
       "pattern": "^base\\.[a-z0-9_]+(\\.[a-z0-9_]+)*$",
-      "description": "A node in the body-type tree. Usually a subcategory. Sets skeleton and shared animations."
+      "description": "A body type (base.<name>) or a base type under it (base.humanoid.human). Sets the sprite rig and shared animations."
     },
     "extra_animations": {
       "type": "array",
@@ -267,6 +263,10 @@
           }
         }
       }
+    },
+    "sprite_set": {
+      "type": "string",
+      "description": "Neutral id of the form's sprite set. Empty until the art exists."
     }
   }
 }

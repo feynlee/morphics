@@ -1,6 +1,6 @@
 {
   "id": "skin.hawk.default",
-  "base": "base.flyer.flier.medium",
+  "base": "base.flier",
   "name": "Hawk",
   "look": {
     "material_instance": "",

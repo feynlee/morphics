@@ -3,7 +3,7 @@
   "name": "Gnome",
   "lore": "Draft. Clever and quick, hits above its size. Look, skills, and presets are still to be designed with Ziyue.",
   "rarity": "Common",
-  "base": "base.walker.humanoid.gnome",
+  "base": "base.humanoid.gnome",
   "base_stats": {
     "speed": 7,
     "power": 8,
@@ -16,7 +16,6 @@
     "skill.human.rally"
   ],
   "passives": [],
-  "model": "",
   "default_skin": "skin.gnome.default",
   "unlock": {
     "type": "earn",
@@ -53,5 +52,6 @@
       "tag": "short",
       "approved_by": "Ziyue Li"
     }
-  ]
+  ],
+  "sprite_set": ""
 }

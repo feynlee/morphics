@@ -3,7 +3,7 @@
   "name": "Wolf",
   "lore": "A plain wolf. The starter beast.",
   "rarity": "Common",
-  "base": "base.walker.canine.medium",
+  "base": "base.beast",
   "base_stats": {
     "speed": 8,
     "power": 9,
@@ -16,7 +16,6 @@
     "skill.wolf.rend"
   ],
   "passives": [],
-  "model": "",
   "default_skin": "skin.wolf.default",
   "unlock": {
     "type": "earn",
@@ -52,5 +51,6 @@
     {
       "tag": "canine"
     }
-  ]
+  ],
+  "sprite_set": ""
 }

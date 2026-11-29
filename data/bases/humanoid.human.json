@@ -1,7 +1,7 @@
 {
-  "id": "base.walker.humanoid.human",
+  "id": "base.humanoid.human",
   "name": "Human",
-  "parent": "base.walker.humanoid",
+  "parent": "base.humanoid",
   "status": "active",
   "examples": "Human. The plain humanoid.",
   "height": {

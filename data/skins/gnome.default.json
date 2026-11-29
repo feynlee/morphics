@@ -1,6 +1,6 @@
 {
   "id": "skin.gnome.default",
-  "base": "base.walker.humanoid.gnome",
+  "base": "base.humanoid.gnome",
   "name": "Gnome",
   "look": {
     "material_instance": "",

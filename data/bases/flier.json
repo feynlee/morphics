@@ -1,12 +1,10 @@
 {
-  "id": "base.flyer.flier",
+  "id": "base.flier",
   "name": "Flier",
-  "parent": "base.flyer",
   "status": "planned",
   "examples": "Hawk, eagle, roc, dragon (for now)",
-  "rig": "rig.flyer.flier",
-  "mesh": "mesh.flyer.flier",
-  "skeleton": "",
+  "sprite_rig": "sprite_rig.flier",
+  "sprite_set": "sprite_set.flier",
   "gait": "Flap, glide and dive. Short legs for perching.",
   "required_animations": [
     "idle",
@@ -23,5 +21,9 @@
     "death"
   ],
   "spectrum": "yellow",
-  "description": "A winged creature that usually stands and walks on two legs. It has two wings."
+  "description": "A winged creature that usually stands and walks on two legs. It has two wings.",
+  "footprint": "standard",
+  "footprint_by_tag": {
+    "large": "large"
+  }
 }
