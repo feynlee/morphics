@@ -2,7 +2,7 @@
 
 Status: v0.70 is a **direction change**: top-down 2D, Godot 4, peer-hosted multiplayer. It was agreed in the project chat and is waiting for Ziyue's final review in this PR. Sections 3 to 7 keep their rules except where a 3D term is replaced. Later sections may still change.
 All mechanics, names, and art are original.
-See also: `ENGINE_AND_STEAM.md` (Unreal and Steam plan, **superseded in part**: the engine and 3D parts no longer apply; the Steam parts still apply) and `ART_PIPELINE.md` (3D pipeline, **superseded** until a 2D sprite pipeline is written).
+See also: `ENGINE_AND_STEAM.md` (Unreal and Steam plan, **superseded in part**: the engine and 3D parts no longer apply; the Steam parts still apply) and the old 3D art pipeline (`ART_PIPELINE.md`, now **removed** along with the Unreal project, the 3D Wolf, Hawk and Human rigs, and the forest test level; they stay in git history on PR #1's branch). A 2D sprite pipeline is a follow-up.
 
 ### What changed in v0.70
 | Topic | Before (v0.60) | Now (v0.70) |
@@ -89,7 +89,7 @@ Assumed (to confirm):
 - Why: a later move to Unity should mostly be a code rewrite, not a data rewrite. Designers and tools (including AI tools) edit JSON without opening an editor.
 - Check: a new engine adapter must load all of `data/` with no change to the JSON.
 
-**Impact on existing files (follow-up work, not part of this change).** The repo still holds the Unreal scaffold: `Morphics.uproject`, `Source/`, `Content/`, and `tools/build_datatable.py`. Some JSON still has Unreal values (the `model` path, Niagara effect ids). A later task removes or replaces them with neutral ids and a Godot project. The data fields `rig`, `mesh`, `skeleton` on body types keep their names for now and are read as **sprite rig, base sprite set, and frame layout**. Rename them when the data is migrated.
+**Impact on existing files (follow-up work, not part of this change).** The Unreal scaffold (`Morphics.uproject`, `Source/`, `Content/`, `tools/build_datatable.py`) and the 3D art were removed in this PR. Some JSON still has Unreal values (the `model` path, Niagara effect ids). A later task replaces them with neutral ids and adds a Godot project. The data fields `rig`, `mesh`, `skeleton` on body types keep their names for now and are read as **sprite rig, base sprite set, and frame layout**. Rename them when the data is migrated.
 
 ## 2c. Camera, morphing, and skins in 2D
 - **Camera:** top-down, fixed angle, whole-number zoom. The camera follows the player in the overworld and fits the room in a small dungeon room.
@@ -685,7 +685,7 @@ Milestone note: the market is built in M3. M1 has no market.
 - Forms and skins are engine-neutral JSON data plus 2D art assets (sprite sheets and palettes).
 - **Forms are made together**: Ziyue sets the idea, and Claude drafts the form (role, stats, skills, lore, look brief) as JSON. The validator checks it. Ziyue approves.
 - **Goal: as many forms as possible at launch.** Plan a form "factory": a template, a stat budget per role, and a checklist per form (design, JSON, sprite set, animations, VFX, skin palette, test).
-- **Art pipeline is the main production task.** `ART_PIPELINE.md` describes the old 3D plan and is superseded. A 2D sprite pipeline doc is a follow-up (open question, section 9). Claude makes the 2D art, so the pipeline must be scriptable and repeatable (for example: generate frames, check the palette, pack sprite sheets).
+- **Art pipeline is the main production task.** The old 3D plan (`ART_PIPELINE.md`) was removed. A 2D sprite pipeline doc is a follow-up. Claude makes the 2D art, so the pipeline must be scriptable and repeatable (for example: generate frames, check the palette, pack sprite sheets).
 - Set a per-form budget early (frame size 64 to 96 px, frames per animation, colors per skin, animation count). Art and animation are the bottleneck, not design or data. 2D sprites are cheaper than 3D models, and a palette-swap skin is far cheaper than a new mesh.
 - Reuse where it is cheap and still reads as different: shared frame layouts per body type, shared animation timing, palette-swap skin variants.
 - New content can ship as DLC or store items, without a full game update where possible.
