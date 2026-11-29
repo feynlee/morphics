@@ -39,8 +39,8 @@ CENTER = {
     "pelvis": (0, 0, 0.97, 0.185, 0.130),
     "waist": (0, 0, 1.12, 0.165, 0.120),
     "chest": (0, 0, 1.30, 0.205, 0.140),
-    "neck": (0, 0.01, 1.48, 0.070, 0.070),
-    "chin": (0, 0.03, 1.57, 0.120, 0.120),
+    "neck": (0, 0.0, 1.47, 0.062, 0.064),
+    "chin": (0, 0.03, 1.57, 0.110, 0.110),
     "head": (0, 0.02, 1.69, 0.170, 0.165),
     "crown": (0, 0.01, 1.80, 0.125, 0.125),
 }
@@ -73,7 +73,7 @@ BODY_TRIS = L.tri_count(body)
 EYE_X, EYE_Z = 0.072, Z(1.71)
 eye = L.surface(body, EYE_X, EYE_Z)
 nose_pt = L.surface(body, 0.0, Z(1.655))
-mouth = L.surface(body, 0.0, Z(1.60))
+mouth = L.surface(body, 0.0, Z(1.615))
 cheek = L.surface(body, 0.105, Z(1.65))
 assert eye and nose_pt and mouth and cheek, "face surface not found"
 
@@ -81,6 +81,8 @@ assert eye and nose_pt and mouth and cheek, "face surface not found"
 from mathutils import Vector
 parts = [
     L.sphere("Nose", (0, nose_pt[1] - 0.004, nose_pt[2]), (0.030, 0.032, 0.030), seg=10, rings=6),
+    L.sphere("Jaw", (0, 0.035, Z(1.575)), (0.122, 0.112, 0.072), seg=16, rings=8),
+    L.sphere("Chin", (0, 0.125, Z(1.560)), (0.052, 0.042, 0.040), seg=10, rings=6),
     L.sphere("Ear_L", (0.165, 0.02, Z(1.69)), (0.030, 0.042, 0.056), seg=10, rings=6),
     L.sphere("Ear_R", (-0.165, 0.02, Z(1.69)), (0.030, 0.042, 0.056), seg=10, rings=6),
     L.sphere("Hair", (0, -0.015, Z(1.785)), (0.182, 0.190, 0.140), seg=18, rings=10),

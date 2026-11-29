@@ -5,6 +5,7 @@
     "feather": "#D1752F",
     "feather_shade": "#9C4A22",
     "cream": "#FFECBC",
+    "cream_shade": "#D9C08A",
     "gold": "#FFCC38",
     "dark": "#5C3826"
   },
@@ -16,6 +17,7 @@
       "feather": "#7E8FB8",
       "feather_shade": "#566590",
       "cream": "#FFECBC",
+      "cream_shade": "#D9C08A",
       "gold": "#FFCC38",
       "dark": "#2C3558"
     }

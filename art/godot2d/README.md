@@ -41,3 +41,10 @@ Shading is two tones per main color (base and shade). Slot count is tunable in `
 - Not opened in Godot yet (not installed in the build container). The `.tres` follows the Godot 4 text format.
 - These are auto-generated from 3D and are not hand-polished. Hawk wing poses were tightened for the top-down view (see Framing).
 - No overlay sprites, skill or morph frames, and no palette-swap shader yet.
+
+## Pixel-art style (v2)
+- Sprites are native pixels: one art pixel is one frame pixel (96 px frame, standard footprint). No upscaling.
+- Each pixel gets one palette slot by majority vote over the high-res render. Shading is two flat tones (slot and its shade slot). A 1 px outline uses slot 1.
+- The human has 11 slots and the hawk has 7. Check the "up to 12" limit before you add more.
+- The human head now has a jaw and a chin. The neck is thinner.
+- Variants of the base human reuse the same sheet layout and clips. A variant is a new palette (and gear), plus its own stats in data.

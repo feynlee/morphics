@@ -9,6 +9,7 @@
     "cape": "#E0354A",
     "cape_shade": "#A82336",
     "steel": "#C9D2E0",
+    "steel_shade": "#8E9BB5",
     "dark": "#3B3350",
     "gold": "#FFD04A"
   },
@@ -24,6 +25,7 @@
       "cape": "#9A5AD6",
       "cape_shade": "#6E3AA0",
       "steel": "#C9D2E0",
+      "steel_shade": "#8E9BB5",
       "dark": "#3B3350",
       "gold": "#FF9A3C"
     }

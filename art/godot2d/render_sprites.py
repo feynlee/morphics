@@ -19,12 +19,13 @@ import os
 import sys
 
 import bpy
+import numpy as np
 from mathutils import Vector
 from PIL import Image, ImageFilter, ImageChops
 
 FRAME = 96            # standard footprint frame (design doc: 64 to 96 px)
 VF = 192              # virtual frame (px) used to measure every pose; the final crop is fitted to all poses
-SS = 3                # render at 3x the virtual frame, then reduce
+SS = 2                # render at 2x the virtual frame, then reduce with class voting
 ELEV = math.radians(55)   # camera looks down at 55 degrees (top-down from above and in front)
 FORMS = {
     # ppm: pixels per meter. ch: world height the camera centers on.
@@ -35,9 +36,15 @@ FORMS = {
 # Palette slots: name -> sRGB hex. Slot 0 is transparent. 'outline' is slot 1.
 PALETTES = {
     "wolf": {"outline": "#262030", "fur": "#99ADD9", "fur_shade": "#6477B0", "belly": "#F4F4FF", "eyes": "#F2B52E", "accent": "#F59CB0"},
-    "hawk": {"outline": "#2A1E1A", "feather": "#D1752F", "feather_shade": "#9C4A22", "cream": "#FFECBC", "gold": "#FFCC38", "dark": "#5C3826"},
+    "hawk": {"outline": "#2A1E1A", "feather": "#D1752F", "feather_shade": "#9C4A22", "cream": "#FFECBC", "cream_shade": "#D9C08A", "gold": "#FFCC38", "dark": "#5C3826"},
     "human": {"outline": "#1E1828", "skin": "#FFC79E", "skin_shade": "#E0A07C", "tunic": "#4D5F94", "tunic_shade": "#333F68",
-              "cape": "#E0354A", "cape_shade": "#A82336", "steel": "#C9D2E0", "dark": "#3B3350", "gold": "#FFD04A"},
+              "cape": "#E0354A", "cape_shade": "#A82336", "steel": "#C9D2E0", "steel_shade": "#8E9BB5", "dark": "#3B3350", "gold": "#FFD04A"},
+}
+# Flat two-tone shading: a palette slot -> the slot used where the surface faces away from the light.
+SHADE = {
+    "wolf": {"fur": "fur_shade", "belly": "fur", "accent": "fur_shade"},
+    "hawk": {"feather": "feather_shade", "cream": "cream_shade", "gold": "feather_shade"},
+    "human": {"skin": "skin_shade", "tunic": "tunic_shade", "cape": "cape_shade", "steel": "steel_shade", "gold": "skin_shade"},
 }
 ALT = {  # a sample skin: same slots, new colors (proves the palette swap)
     "wolf": {"fur": "#E58A4A", "fur_shade": "#B25526", "belly": "#FFE6C4", "accent": "#7A3B2A"},
@@ -79,17 +86,32 @@ arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
 parts = [arm] + [c for c in arm.children]
 
 sun = bpy.data.lights.new("Sun", "SUN")
-sun.energy = 1.25
 sun.angle = math.radians(20)
 so = bpy.data.objects.new("Sun", sun)
 scene.collection.objects.link(so)
 so.rotation_euler = (math.radians(40), math.radians(-25), math.radians(-20))   # light from upper left, front
 w = bpy.data.worlds.new("W")
 w.use_nodes = True
-w.node_tree.nodes["Background"].inputs["Color"].default_value = (0.8, 0.85, 1.0, 1)
-w.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.7
+w.node_tree.nodes["Background"].inputs["Color"].default_value = (1, 1, 1, 1)
 scene.world = w
 scene.view_settings.view_transform = "Standard"
+white = bpy.data.materials.new("ShadeWhite")
+white.use_nodes = True
+white.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.8, 0.8, 0.8, 1)
+white.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 1.0
+
+
+def set_pass(kind):
+    """albedo: even ambient light, real materials.  shade: white clay with the sun, for the two-tone split."""
+    if kind == "albedo":
+        sun.energy = 0.0
+        w.node_tree.nodes["Background"].inputs["Strength"].default_value = 1.0
+        bpy.context.view_layer.material_override = None
+    else:
+        sun.energy = 3.0
+        w.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.35
+        bpy.context.view_layer.material_override = white
+
 
 res = VF * SS
 # pivot: the creature turns around the center of its rest footprint, so every direction stays centered
@@ -119,35 +141,50 @@ dot = -cfg["ch"] * math.cos(ELEV)
 vorigin = (VF / 2, VF / 2 - dot * cfg["ppm"])      # feet pixel in the virtual frame
 
 
-def to_pixel(im):
-    """96 px RGBA crop -> hard edges, indexed to the palette, with a 1 px outline."""
-    px = im.load()
-    out = Image.new("P", (FRAME, FRAME), 0)
-    op = out.load()
-    mask = Image.new("L", (FRAME, FRAME), 0)
-    mp = mask.load()
+CLASS = [n for n in names if n != "outline"]           # classes found in the albedo pass
+CCOL = np.array([hexrgb(slots[n]) for n in CLASS], dtype=np.float32)
+SHADE_IDX = {CLASS.index(k): CLASS.index(v) for k, v in SHADE[form].items()}
+LUMW = np.array([0.30, 0.59, 0.11], dtype=np.float32)
+
+
+def arr(path):
+    return np.asarray(Image.open(path).convert("RGBA"), dtype=np.float32) / 255.0
+
+
+def to_pixel(alb, shd, thr):
+    """alb, shd: float RGBA arrays already cropped to the window (hi-res).  Returns a FRAME x FRAME indexed image.
+    Every pixel gets one class by majority vote over the hi-res pixels under it, then one of two tones."""
+    a = alb[..., 3]
+    rgb = np.where(a[..., None] > 0.01, alb[..., :3] / np.maximum(a[..., None], 1e-3), 0) * 255
+    d = ((rgb[:, :, None, :] - CCOL[None, None]) ** 2 * np.array([0.9, 1.0, 0.8])).sum(-1)
+    cls = d.argmin(-1)
+    lum = (shd[..., :3] * LUMW).sum(-1) / np.maximum(shd[..., 3], 1e-3)
+    dark = lum < thr
+    hi = alb.shape[0]
+    def down(m):
+        return np.asarray(Image.fromarray((m * 255).astype(np.uint8)).resize((FRAME, FRAME), Image.BOX), dtype=np.float32)
+    cov = down(a > 0.5)
+    votes = np.stack([down((cls == k) & (a > 0.5)) for k in range(len(CLASS))])
+    lab = votes.argmax(0)
+    dk = down(dark & (a > 0.5)) > 0.5 * np.maximum(cov, 1e-3)
+    alpha = cov >= 128                                         # more than half of the pixel is covered
+    labim = Image.fromarray(lab.astype(np.uint8)).filter(ImageFilter.ModeFilter(3))
+    lab = np.asarray(labim)
+    dkim = Image.fromarray((dk * 255).astype(np.uint8)).filter(ImageFilter.ModeFilter(3))
+    dk = np.asarray(dkim) > 127
+    out = np.zeros((FRAME, FRAME), dtype=np.uint8)
     for y in range(FRAME):
         for x in range(FRAME):
-            r, g, b, a = px[x, y]
-            if a < 128:
+            if not alpha[y, x]:
                 continue
-            r, g, b = (min(255, int(c * 255 / a)) for c in (r, g, b)) if a < 255 else (r, g, b)
-            best, bi = 1e9, 1
-            for i, (cr, cg, cb) in enumerate(cols):
-                if i == 0:
-                    continue                       # the outline slot is only used for the outline and dark detail
-                d = (r - cr) ** 2 * 0.9 + (g - cg) ** 2 + (b - cb) ** 2 * 0.8
-                if d < best:
-                    best, bi = d, i
-            op[x, y] = bi + 1   # PNG index = slot position + 1 (0 is transparent)
-            mp[x, y] = 255
-    grown = mask.filter(ImageFilter.MaxFilter(3))
-    ring = ImageChops.subtract(grown, mask).load()
-    for y in range(FRAME):
-        for x in range(FRAME):
-            if ring[x, y] > 0:
-                op[x, y] = 1
-    return out
+            k = int(lab[y, x])
+            if dk[y, x] and k in SHADE_IDX:
+                k = SHADE_IDX[k]
+            out[y, x] = names.index(CLASS[k]) + 1                  # PNG index = slot position + 1 (0 is transparent)
+    mask = Image.fromarray((alpha * 255).astype(np.uint8))
+    ring = np.asarray(ImageChops.subtract(mask.filter(ImageFilter.MaxFilter(3)), mask))
+    out[ring > 0] = 1                                              # 1 px outline in the outline slot
+    return Image.fromarray(out, "P")
 
 
 actions = [n for n in CLIPS if n in bpy.data.actions]
@@ -199,19 +236,25 @@ for name in actions:
                 dl = rb.head - rb.bone.head_local
                 wd = arm.matrix_world.to_3x3() @ dl
                 arm.location = base_loc - Vector((wd.x, wd.y, 0))
-            scene.render.filepath = tmp
-            bpy.ops.render.render(write_still=True)
-            rendered[(name, d, c)] = Image.open(tmp).convert("RGBA").resize((VF, VF), Image.BOX)
+            pair = []
+            for kind in ("albedo", "shade"):
+                set_pass(kind)
+                scene.cycles.samples = SAMPLES if kind == "shade" else max(4, SAMPLES // 2)
+                scene.render.filepath = tmp
+                bpy.ops.render.render(write_still=True)
+                pair.append(arr(tmp))
+            rendered[(name, d, c)] = tuple(pair)
     for d, src in MIRROR.items():
         for c in range(n):
-            rendered[(name, d, c)] = rendered[(name, src, c)].transpose(Image.FLIP_LEFT_RIGHT)
+            rendered[(name, d, c)] = tuple(x[:, ::-1].copy() for x in rendered[(name, src, c)])
     print("clip", name)
 # one crop for every frame of the form, so nothing is cut off and nothing jitters
 xs0, xs1, ys0, ys1 = VF, 0, VF, 0
-for im in rendered.values():
-    bb_ = im.split()[3].point(lambda v: 255 if v >= 128 else 0).getbbox()
-    if bb_:
-        xs0, ys0, xs1, ys1 = min(xs0, bb_[0]), min(ys0, bb_[1]), max(xs1, bb_[2]), max(ys1, bb_[3])
+for alb, shd in rendered.values():
+    ys, xs = np.nonzero(alb[..., 3] >= 0.5)
+    if len(xs):
+        xs0, ys0 = min(xs0, xs.min() / SS), min(ys0, ys.min() / SS)
+        xs1, ys1 = max(xs1, xs.max() / SS + 1), max(ys1, ys.max() / SS + 1)
 half = max(vorigin[0] - xs0, xs1 - vorigin[0])
 E = max(FRAME, 2 * half + 8, (ys1 - ys0) + 8)                  # window size in virtual pixels
 cx0, cy0 = vorigin[0] - E / 2, (ys0 + ys1) / 2 - E / 2
@@ -219,8 +262,19 @@ box = (round(cx0), round(cy0), round(cx0 + E), round(cy0 + E))
 EFF_PPM = cfg["ppm"] * FRAME / E
 origin = ((vorigin[0] - box[0]) * FRAME / E, (vorigin[1] - box[1]) * FRAME / E)
 print("fit", form, "window", E, "effective ppm", round(EFF_PPM, 1))
-for (name, d, c), im in list(rendered.items()):
-    rendered[(name, d, c)] = to_pixel(im.crop(box).resize((FRAME, FRAME), Image.BOX))
+# the two-tone threshold: a surface is "in shade" when it is darker than 72% of the lit level, same for every frame
+lits = np.concatenate([(sh[..., :3] * LUMW).sum(-1)[sh[..., 3] > 0.99][::37] for _, sh in rendered.values()])
+THR = 0.72 * float(np.percentile(lits, 90))
+PADN = VF * SS
+
+
+def crop(a):
+    a = np.pad(a, ((PADN, PADN), (PADN, PADN), (0, 0)))
+    return a[PADN + box[1] * SS:PADN + box[3] * SS, PADN + box[0] * SS:PADN + box[2] * SS]
+
+
+for key, (alb, shd) in list(rendered.items()):
+    rendered[key] = to_pixel(crop(alb), crop(shd), THR)
 for ri, (name, d) in enumerate(rows):
     for c in range(CLIPS[name][0]):
         sheet.paste(rendered[(name, d, c)], (c * FRAME, ri * FRAME))
@@ -251,6 +305,6 @@ open(os.path.join(OUT, f"{form}.tscn"), "w").write(
     f'animation = &"idle_down"\nautoplay = "idle_down"\noffset = Vector2({off[0]:.1f}, {off[1]:.1f})\n')
 json.dump({"form": form, "view": "top-down", "camera_elevation_deg": 55, "footprint": "standard", "frame_px": [FRAME, FRAME],
            "pixels_per_meter": EFF_PPM, "origin_px": list(origin), "directions": list(DIRS), "mirrored": MIRROR,
-           "colors": len(slots), "clips": {n: {"frames": CLIPS[n][0], "fps": CLIPS[n][1], "loop": CLIPS[n][2]} for n in actions}},
+           "colors": len(slots), "art_pixel_scale": 1, "style": "flat two-tone, 1 px outline", "clips": {n: {"frames": CLIPS[n][0], "fps": CLIPS[n][1], "loop": CLIPS[n][2]} for n in actions}},
           open(os.path.join(OUT, f"{form}_meta.json"), "w"), indent=2)
 print("done", form, sheet.size)
