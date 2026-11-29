@@ -54,6 +54,11 @@
     "kite",
     "support"
   ],
+  "player_presets": {
+    "enabled": true,
+    "max_per_form": 8,
+    "creator_in_m1": false
+  },
   "manual_override": "later",
   "note": "Battle map rules. Decided by Ziyue 2026-11-29: the map fills the screen, the player starts on the left, enemies on the right, and obstacles and interactable items sit in the middle. The 12 x 6 grid (12 long, 6 high) is confirmed by Ziyue 2026-11-29. Change numbers here, not in code."
 }

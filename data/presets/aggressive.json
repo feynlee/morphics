@@ -1,0 +1,31 @@
+{
+  "id": "preset.aggressive",
+  "name": "Aggressive",
+  "description": "Close in and use skills at once.",
+  "source": "built_in",
+  "target_priority": [
+    "nearest"
+  ],
+  "range": "close",
+  "retreat_hp_pct": null,
+  "use_interactables": true,
+  "skill_rules": [
+    {
+      "slot": "ultimate",
+      "when": "target_hp_above_pct",
+      "value": 50
+    },
+    {
+      "slot": "active_1",
+      "when": "always"
+    },
+    {
+      "slot": "active_2",
+      "when": "always"
+    },
+    {
+      "slot": "basic",
+      "when": "always"
+    }
+  ]
+}

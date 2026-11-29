@@ -1,0 +1,27 @@
+{
+  "id": "preset.kite",
+  "name": "Kite",
+  "description": "Keep distance and use ranged skills.",
+  "source": "built_in",
+  "target_priority": [
+    "weakest",
+    "nearest"
+  ],
+  "range": "far",
+  "retreat_hp_pct": null,
+  "use_interactables": true,
+  "skill_rules": [
+    {
+      "slot": "active_1",
+      "when": "enemy_in_range"
+    },
+    {
+      "slot": "active_2",
+      "when": "enemy_in_range"
+    },
+    {
+      "slot": "basic",
+      "when": "enemy_in_range"
+    }
+  ]
+}

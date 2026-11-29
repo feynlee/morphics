@@ -12,7 +12,8 @@
     "time_model",
     "sides",
     "interactables",
-    "boss_maps"
+    "boss_maps",
+    "player_presets"
   ],
   "$defs": {
     "zone": {
@@ -192,6 +193,28 @@
         "unique",
         "shared"
       ]
+    },
+    "player_presets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "max_per_form",
+        "creator_in_m1"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "max_per_form": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "creator_in_m1": {
+          "type": "boolean"
+        }
+      }
     }
   }
 }

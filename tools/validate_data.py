@@ -522,6 +522,23 @@ def main():
         if gen["obstacle_count"]["max"] + gen["interactable_count"]["max"] > mid_cells // 2:
             errors.append("data/battle_rules.json: too many obstacles and items for the middle zone (keep it at half the cells or less)")
 
+    preset_schema = json.loads((DATA / "schema" / "preset.schema.json").read_text())
+    preset_ids = set()
+    for pf in sorted((DATA / "presets").glob("*.json")):
+        pr = json.loads(pf.read_text())
+        for err in Draft202012Validator(preset_schema).iter_errors(pr):
+            errors.append(f"{pf.name}: {err.message}")
+        if pr.get("source") != "built_in":
+            errors.append(f"{pf.name}: files in data/presets are built-in templates (source built_in). Player presets live in the save.")
+        for rule in pr.get("skill_rules", []):
+            needs = rule.get("when", "").endswith("_pct")
+            if needs != ("value" in rule):
+                errors.append(f"{pf.name}: a skill rule needs a value if and only if its condition ends in _pct")
+        preset_ids.add(pr.get("id"))
+    listed = {"preset." + x for x in br.get("presets", [])}
+    if listed != preset_ids:
+        errors.append("data/battle_rules.json: the presets list must match the built-in files in data/presets")
+
     tree = json.loads((DATA / "skill_tree.json").read_text())
     tree_schema = json.loads((DATA / "schema" / "skill_tree.schema.json").read_text())
     for err in Draft202012Validator(tree_schema).iter_errors(tree):

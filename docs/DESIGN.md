@@ -207,8 +207,15 @@ Fights do not happen in the open world. They happen on a **battle map**.
 
 **3. Auto-battle with presets**
 - A battle is **automatic**. The form fights by itself, following a **style preset**.
-- **Each form has style presets** (data field `presets[]`). Starting set: `aggressive` (close in and use skills at once), `defensive` (hold position and guard), `kite` (keep distance and use ranged skills), `support` (heal and buff first). A form may offer only some of them, and a form may add its own.
+- **Each form has style presets** (data field `presets[]`, the built-in templates it offers). Starting set: `aggressive` (close in and use skills at once), `defensive` (hold position and guard), `kite` (keep distance and use ranged skills), `support` (heal and buff first). A form may offer only some of them, and a form may add its own.
 - A preset is data: a target priority, a range preference, and a skill-use order. It is not code.
+- **Player-made presets (decided by Ziyue, 2026-11-29): players make their own presets with a built-in preset creator in the game.** The built-in presets are **starting templates**: the player copies one and edits it, or starts from empty.
+  - **Same data format for built-in and player presets** (`data/schema/preset.schema.json`). The only difference is `source`: `built_in` (files in `data/presets/`) or `player` (stored in the player's save, with an optional `base_template`). The same validator and the same battle code run both.
+  - A preset is built from a **small set of rules**, so players cannot break the game: `target_priority` (up to 3 of nearest, weakest, strongest, lowest_hp, highest_hp), `range` (close, mid, far), `retreat_hp_pct` (or none), `use_interactables` (yes or no), and up to 6 `skill_rules`. A skill rule picks a **skill slot** (basic, active_1, active_2, ultimate) and a condition (always, enemy_in_range, self or target HP above or below a percent). Slots, not skill ids, so one preset can work on many forms.
+  - A form can limit which presets it accepts (`allowed_forms` on the preset, or the form's own `presets[]` list). A preset can never use a skill the form does not have, never ignore cooldowns or costs, and never change stats.
+  - Limits are data (`data/battle_rules.json`, `player_presets`): enabled, a maximum per form (8 for now), and whether the creator is in M1.
+  - **The creator UI is not in M1** (`creator_in_m1: false`). M1 uses the built-in templates only, so the data format and the battle code are ready. The creator is a small screen on top of the same format (pick a template, change the values, name it, save), so it can come soon after M1. If it turns out cheap while building the battle screen, it can move into M1.
+  - Preset editing is per player and part of the save, so it stays valid if multiplayer is added later. A shared or imported preset must pass the same validator.
 - **The player's choices during a fight:** pick or switch a preset at any time, and **morph** to another owned form (a swap of the whole character, with the 5 to 10 s cooldown from the morph rules in section 3). So form choice and preset choice are the player's tactics. There is no input lock.
 - **Manual override** (the player controls movement and skills directly) can come **later**. It is not in M1. The auto layer must not block it. `data/battle_rules.json` has `manual_override: later`.
 - Each preset and skill must still be fair: a preset never uses more than the form's skills, and a skill's cost and cooldown apply as normal.
@@ -223,7 +230,7 @@ Fights do not happen in the open world. They happen on a **battle map**.
 **6. Notes for later and for checking**
 - Time model (decided, Ziyue): battles run in **real time** with positions on the grid. Because battles are automatic, real time does not need fast input. `data/battle_rules.json` has `time_model: real_time`.
 - The command and event layer (section 2d) carries every battle action, so replays, tests, and later multiplayer stay possible.
-- In M1 the battle has one map style, 3 forms, 2 presets each (`aggressive` and `defensive`), and one enemy group of 1 to 4 enemies, and the three interactables.
+- In M1 the battle has one map style, 3 forms, 2 built-in presets each (no creator yet) (`aggressive` and `defensive`), and one enemy group of 1 to 4 enemies, and the three interactables.
 
 ## 3c. Earning a morph: bosses, components, Morphics
 Decided by Ziyue. Every earned morph is unlocked by crafting its **Morphic** and consuming it.

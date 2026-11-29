@@ -1,0 +1,27 @@
+{
+  "id": "preset.defensive",
+  "name": "Defensive",
+  "description": "Hold position and guard. Use skills when hurt.",
+  "source": "built_in",
+  "target_priority": [
+    "nearest"
+  ],
+  "range": "mid",
+  "retreat_hp_pct": 30,
+  "use_interactables": false,
+  "skill_rules": [
+    {
+      "slot": "active_2",
+      "when": "self_hp_below_pct",
+      "value": 60
+    },
+    {
+      "slot": "active_1",
+      "when": "enemy_in_range"
+    },
+    {
+      "slot": "basic",
+      "when": "enemy_in_range"
+    }
+  ]
+}

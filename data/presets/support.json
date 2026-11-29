@@ -1,0 +1,27 @@
+{
+  "id": "preset.support",
+  "name": "Support",
+  "description": "Heal and buff first, then attack.",
+  "source": "built_in",
+  "target_priority": [
+    "lowest_hp"
+  ],
+  "range": "mid",
+  "retreat_hp_pct": 25,
+  "use_interactables": true,
+  "skill_rules": [
+    {
+      "slot": "active_1",
+      "when": "self_hp_below_pct",
+      "value": 70
+    },
+    {
+      "slot": "active_2",
+      "when": "always"
+    },
+    {
+      "slot": "basic",
+      "when": "enemy_in_range"
+    }
+  ]
+}

@@ -114,6 +114,12 @@ def main():
                         lambda d: edit(d / "battle_rules.json", lambda m: m["generation"]["obstacle_count"].update({"max": 40}))))
     results.append(case("too many enemies for the start zone", "enemy start zone is too small",
                         lambda d: edit(d / "battle_rules.json", lambda m: m["sides"]["enemy"].update({"max": 20}))))
+    results.append(case("preset with a bad target priority", "is not one of",
+                        lambda d: edit(d / "presets" / "kite.json", lambda m: m.update({"target_priority": ["telepathy"]}))))
+    results.append(case("player preset in the built-in folder", "built-in templates",
+                        lambda d: edit(d / "presets" / "kite.json", lambda m: m.update({"source": "player"}))))
+    results.append(case("preset rule missing its value", "if and only if",
+                        lambda d: edit(d / "presets" / "defensive.json", lambda m: m["skill_rules"][0].pop("value"))))
     bad = results.count(False)
     print(f"{len(results) - bad} passed, {bad} failed")
     return 1 if bad else 0
