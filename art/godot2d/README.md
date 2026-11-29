@@ -10,8 +10,8 @@ Run from the repo root: `python3 -I art/godot2d/render_sprites.py human|wolf|haw
 ## Framing (no cut-off)
 Every frame of a form uses one crop and one scale. The script measures all poses first, then fits the crop to the largest one, so no frame touches the edge
 (checked: 0 of 450 frames per form). Sprites stay in place: root travel in attack and hit is cancelled, and the death fall is re-centered on the footprint.
-The cost is scale: the largest pose sets it. Effective pixels per meter: Human 46, Wolf 38, Hawk 57 (also in `<form>_meta.json`).
-The Hawk is small (about 24 px at idle) because its wing flare in attack and death is wide. A shorter wing flare would let it grow.
+The cost is scale: the largest pose sets it. Effective pixels per meter: Human 46, Wolf 38, Hawk 82 (also in `<form>_meta.json`).
+The Hawk keeps its wings close in run, attack, hit and death so the head stays visible from above and the sprite can be larger.
 
 ## Files per form
 - `<form>_sheet.png`: indexed PNG. Index 0 is transparent. One row per clip and direction, one column per frame.
@@ -39,5 +39,5 @@ Shading is two tones per main color (base and shade). Slot count is tunable in `
 
 ## Not done
 - Not opened in Godot yet (not installed in the build container). The `.tres` follows the Godot 4 text format.
-- These are auto-generated from 3D and are not hand-polished. The Hawk is small in its frame (see Framing).
+- These are auto-generated from 3D and are not hand-polished. Hawk wing poses were tightened for the top-down view (see Framing).
 - No overlay sprites, skill or morph frames, and no palette-swap shader yet.

@@ -43,8 +43,8 @@ P = {
     "spine": (0, -0.02, 0.40, 0.125, 0.125),
     "chest": (0, 0.08, 0.46, 0.135, 0.135),
     "neck": (0, 0.12, 0.53, 0.090, 0.090),
-    "head": (0, 0.16, 0.605, 0.120, 0.115),
-    "crown": (0, 0.155, 0.685, 0.085, 0.080),
+    "head": (0, 0.16, 0.605, 0.135, 0.130),
+    "crown": (0, 0.155, 0.69, 0.095, 0.090),
     "tail_1": (0, -0.24, 0.34, 0.055, 0.035),
     "tail_2": (0, -0.34, 0.32, 0.035, 0.022),
 }
@@ -89,7 +89,7 @@ def aim_cone(name, base, direction, length, r1, r2, verts=8, scale=(1, 1, 1)):
     return o
 
 
-beak = aim_cone("Beak", (0, BEAK_Y - 0.03, 0.595), (0, 0.9, -0.32), 0.115, 0.050, 0.008, verts=10)
+beak = aim_cone("Beak", (0, BEAK_Y - 0.03, 0.595), (0, 0.9, -0.32), 0.14, 0.058, 0.008, verts=10)
 parts.append(beak)
 for sd, s in (("L", 1), ("R", -1)):
     fx = s * 0.070
@@ -277,7 +277,7 @@ def run(t, P):
     fl = 0.25 * math.sin(ph * 2)
     pose(P, pitch=0.15 + 0.04 * math.sin(2 * ph), roll=0.08 * a, dz=-0.02 * abs(math.sin(ph)),
          head=(-0.1 + 0.1 * math.sin(2 * ph), 0, 0.1 * a), tail=(0.12, 0.1 * a),
-         wL={"f": 0.55, "a": 0}, wR={"f": 0.55, "a": 0},
+         wL={"f": 0.9, "a": 0}, wR={"f": 0.9, "a": 0},
          legL=(0.9 * a, -1.0 * lift(0), 0.5 * lift(0)), legR=(-0.9 * a, -1.0 * lift(math.pi), 0.5 * lift(math.pi)))
 
 
@@ -319,7 +319,7 @@ def attack(t, P):
     c = curve(t, [(0, 0), (0.30, -1), (0.46, 1), (0.62, 1), (1, 0)])
     f = max(c, 0.0)
     w = max(-c, 0.0)
-    wd = {"f": 1 - max(f, w), "a": 0.7 * w + 0.3 * f, "a2": 0.5 * w, "a3": 0.5 * w, "sweep": 0.1 * f}
+    wd = {"f": max(0.5, 1 - max(f, w)), "a": 0.3 * w + 0.1 * f, "a2": 0.2 * w, "a3": 0.2 * w, "sweep": 0.1 * f}   # wings stay beside the body so the head shows from above
     pose(P, root=(0, 0.20 * f, 0.08 * w + 0.05 * f), pitch=PERCH + 0.4 * w - 1.1 * f, dz=0,
          head=(-PERCH + 0.3 * w + 0.5 * f, 0, 0), tail=(-0.1 + 0.3 * f, 0), wL=wd, wR=dict(wd),
          legL=(1.5 * f - 0.3 * w, -0.4 * f, 0.4 * f), legR=(1.5 * f - 0.3 * w, -0.4 * f, 0.4 * f))
@@ -327,7 +327,7 @@ def attack(t, P):
 
 def hit(t, P):
     k = curve(t, [(0, 0), (0.22, 1), (0.55, 0.4), (1, 0)])
-    wd = {"f": 1 - 0.8 * k, "a": 0.5 * k, "a2": 0.4 * k, "a3": 0.5 * k, "sweep": 0.0}
+    wd = {"f": max(0.55, 1 - 0.8 * k), "a": 0.3 * k, "a2": 0.2 * k, "a3": 0.3 * k, "sweep": 0.0}
     pose(P, root=(0, -0.10 * k, 0.04 * k), pitch=PERCH + 0.5 * k, roll=0.15 * k, head=(-PERCH + 0.35 * k, 0, 0.3 * k),
          tail=(-0.1 + 0.4 * k, 0), wL=wd, wR=dict(wd), legL=(0.3 * k, 0, 0), legR=(0.3 * k, 0, 0))
 
@@ -335,9 +335,9 @@ def hit(t, P):
 def death(t, P):
     fall = curve(t, [(0.05, 0), (0.45, 1), (0.52, 0.94), (0.60, 1)])
     stagger = curve(t, [(0, 0), (0.15, 1), (0.45, 0)])
-    wd = {"f": 1 - fall * 0.9, "a": -0.35 * fall, "a2": -0.2 * fall, "a3": -0.3 * fall, "sweep": 0.1 * fall}
+    wd = {"f": max(0.6, 1 - fall * 0.9), "a": -0.2 * fall, "a2": -0.1 * fall, "a3": -0.15 * fall, "sweep": 0.1 * fall}
     pose(P, root=(0, -0.05 * fall, 0.15 * fall), root_rot=(0, 1.35 * fall, 0), pitch=PERCH + 0.4 * stagger - 0.3 * fall,
-         head=(-PERCH + 0.4 * stagger, 0, 0.5 * fall), tail=(-0.1, 0.2 * fall), wL=wd, wR=dict(wd, a=-0.5 * fall),
+         head=(-PERCH + 0.4 * stagger, 0, 0.5 * fall), tail=(-0.1, 0.2 * fall), wL=wd, wR=dict(wd, a=-0.3 * fall),
          legL=(0.9 * fall + 0.3 * stagger, -0.3 * fall, 0), legR=(1.0 * fall + 0.3 * stagger, -0.1 * fall, 0))
 
 
