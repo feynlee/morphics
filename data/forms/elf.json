@@ -3,6 +3,7 @@
   "name": "Elf",
   "lore": "Draft. Quick and precise, light on health. Look, skills, and presets are still to be designed with Ziyue.",
   "rarity": "Common",
+  "initiative": null,
   "base": "base.humanoid.elf",
   "skills": [
     "skill.human.basic",

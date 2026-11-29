@@ -3,6 +3,7 @@
   "name": "Hawk",
   "lore": "A plain hawk. The starter winged creature.",
   "rarity": "Common",
+  "initiative": null,
   "base": "base.flier",
   "skills": [
     "skill.hawk.basic",

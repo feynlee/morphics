@@ -3,6 +3,7 @@
   "name": "Wolf",
   "lore": "A plain wolf. The starter beast.",
   "rarity": "Common",
+  "initiative": null,
   "base": "base.beast",
   "skills": [
     "skill.wolf.basic",

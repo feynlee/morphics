@@ -1,8 +1,13 @@
 # Morphics
 
 ## Play the battle scene (M1 slice)
-A top-down 2D battle on a 12 x 6 map. You play the human. You can morph into a wolf or a hawk.
-One enemy (wolf, aggressive preset) fights you.
+A top-down 2D battle on a 12 x 6 map. You are the human. You can morph into a wolf or a hawk.
+One enemy (wolf, aggressive preset) fights you. A window opens first: Start, or Modify (the preset builder).
+
+The fight is turn based. Fighters act in initiative order, one turn each, in rounds. The fight plays
+by itself. It never waits for you. On its turn a unit moves toward the target of its next action only
+until the target is in range, then acts. Tiles per turn = floor(speed / 5). You can change the preset
+or morph during the fight. The change starts at your next turn.
 
 1. Install Godot 4.3 or newer (standard build, not .NET).
 2. Open the Godot project manager and import `project.godot` from this folder.
@@ -10,13 +15,11 @@ One enemy (wolf, aggressive preset) fights you.
 
 | Key | Action |
 |---|---|
-| W A S D or arrows | Move |
-| J or Space | Basic attack (hits the nearest enemy in range) |
-| K, L, I | Skill 1, skill 2, ultimate of the current form |
-| Q / F | Morph to the next / previous form (7 s cooldown, ring on the HUD) |
-| E | Use the nearest item (barrel, spring) |
-| 1 / 2 | Switch preset: aggressive / defensive |
-| T | Auto mode: you follow the chosen preset |
+| Enter / M (window) | Start / Modify |
+| Q / F | Queue a morph to the next / previous form (7 s cooldown, ring on the HUD) |
+| 1 - 4 | Queue a preset: aggressive, defensive, kite, support |
+| M (in the fight) | Open the preset builder. The fight goes on. |
+| G | Grid debug overlay |
 | R | New battle with a new seed |
 
 You can also set the seed: `godot --path . -- --seed=1234`.

@@ -3,6 +3,7 @@
   "name": "Prism Stag",
   "lore": "A pass-exclusive support form. Placeholder.",
   "rarity": "Epic",
+  "initiative": null,
   "base": "base.beast",
   "skills": [
     "skill.prism_stag.basic",

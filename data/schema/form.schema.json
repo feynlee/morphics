@@ -32,6 +32,14 @@
       ],
       "description": "Optional and unused. Roles are player-defined through the skill tree, so no form is assigned one."
     },
+    "initiative": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Placeholder. Turn order in a battle: highest first. null means not assigned yet. Ziyue will assign values (2026-11-29). See data/initiative.json."
+    },
     "rarity": {
       "enum": [
         "Common",

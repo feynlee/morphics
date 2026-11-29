@@ -75,3 +75,29 @@ func footprint_tiles(form_id: String) -> Vector2i:
 	var table: Dictionary = load_json("res://data/footprints.json").get("classes", {})
 	var wh: Array = table.get(cls, [1, 1])
 	return Vector2i(int(wh[0]), int(wh[1]))
+
+
+## Initiative of a form. Highest acts first. null (not assigned yet) counts as the unset value
+## from data/initiative.json.
+func initiative_of(form_id: String) -> int:
+	var rules_file: Dictionary = load_json("res://data/initiative.json")
+	var v: Variant = form(form_id).get("initiative", null)
+	if v == null:
+		return int(rules_file.get("unset_value", 0))
+	return int(v)
+
+
+func initiative_assigned(form_id: String) -> bool:
+	return form(form_id).get("initiative", null) != null
+
+
+## Tiles a unit can walk in one turn: floor(speed / speed_per_tile). Speed is a placeholder in
+## data/prototype/m1_battle.json. A mobile unit never has less than min_base_speed. A stationary
+## unit has stationary_tiles (0). The numbers come from data/battle_rules.json turn_model.movement.
+func move_tiles(form_id: String) -> int:
+	var mv: Dictionary = rules["turn_model"]["movement"]
+	var fdata: Dictionary = proto.get("forms", {}).get(form_id, {})
+	if bool(fdata.get("stationary", false)):
+		return int(mv["stationary_tiles"])
+	var speed: float = maxf(float(fdata.get("speed", mv["min_base_speed"])), float(mv["min_base_speed"]))
+	return int(floor(speed / float(mv["speed_per_tile"])))

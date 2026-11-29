@@ -25,8 +25,16 @@ var hud: Control
 var _blocked: Dictionary = {}           # Vector2i -> true (obstacles and solid interactables)
 var occupancy: GridOccupancy = GridOccupancy.new()   # one tile, one unit
 var debug_grid: bool = false
-var _msg_cd: float = 0.0
-var start_left: float = 0.0              # countdown before the fight starts
+var phase: String = "prebattle"           # prebattle, editor or fight
+var prebattle: PreBattleUI
+var editor: PresetEditor
+var round_no: int = 0                    # rounds started in this fight (a round: every living fighter acts once)
+var active: Fighter = null               # the fighter whose turn it is
+var pending_preset: Dictionary = {}      # the player's preset change, applied at the player's next turn
+var pending_morph: String = ""           # the player's morph change, applied at the player's next turn
+var _run_id: int = 0                     # changes on a new battle, so an old fight loop stops
+var _mid_fight_editor: bool = false
+var auto_run: bool = true                # false: tests start no fight loop and call take_turn by hand
 
 
 func _ready() -> void:
@@ -47,6 +55,17 @@ func _ready() -> void:
 	fx.name = "Fx"
 	fx.position = origin
 	add_child(fx)
+
+	prebattle = PreBattleUI.new()
+	prebattle.name = "PreBattle"
+	prebattle.start_pressed.connect(start_fight)
+	prebattle.modify_pressed.connect(open_editor)
+	add_child(prebattle)
+	editor = PresetEditor.new()
+	editor.name = "PresetEditor"
+	editor.applied.connect(_on_editor_applied)
+	editor.cancelled.connect(_on_editor_cancelled)
+	add_child(editor)
 
 	# The HUD bars sit behind the world, so a tall sprite in the top row is not cut off.
 	# The result banner sits above everything.
@@ -88,9 +107,13 @@ func new_battle(new_seed: int) -> void:
 	fighters.clear()
 	enemies.clear()
 	fx.clear()
-	_msg_cd = 0.0
 	occupancy.clear()
-	start_left = float(Data.proto.get("start_delay_s", 0))
+	_run_id += 1
+	round_no = 0
+	active = null
+	pending_preset = {}
+	pending_morph = ""
+	_mid_fight_editor = false
 	debug_grid = bool(Data.proto.get("debug", {}).get("grid_overlay_default", false))
 
 	var gen: Dictionary = MapGen.generate(Data.rules, Data.proto, seed_value)
@@ -118,7 +141,12 @@ func new_battle(new_seed: int) -> void:
 	_place_at_spawn(player, gen["player_spawn"], "player_start")
 	player.facing = Vector2.RIGHT
 	player.runner = PresetRunner.new(player, str(pdata["start_preset"]))
-	player.is_auto = str(pdata.get("start_mode", "manual")) == "auto"
+	# A preset saved in the builder is used for the next battle.
+	var saved: Dictionary = PlayerPresets.load_for(str(pdata["start_form"]))
+	if not saved.is_empty():
+		player.runner.preset = saved
+		player.preset_id = str(saved.get("id", ""))
+		player.runner.reset()
 	fighters.append(player)
 
 	# Enemies
@@ -132,9 +160,17 @@ func new_battle(new_seed: int) -> void:
 		_place_at_spawn(e, spawns[i], "enemy_start")
 		e.facing = Vector2.LEFT
 		e.runner = PresetRunner.new(e, str(ed["preset"]))
-		e.is_auto = true
 		enemies.append(e)
 		fighters.append(e)
+
+	editor.close()
+	if bool(Data.proto.get("prebattle", {}).get("enabled", true)):
+		phase = "prebattle"
+		prebattle.show_info(_prebattle_text())
+	else:
+		phase = "prebattle"
+		prebattle.visible = false
+		start_fight.call_deferred()
 
 
 ## Put a unit on the map. The whole footprint must fit inside the start zone columns
@@ -145,6 +181,86 @@ func _place_at_spawn(f: Fighter, spawn: Vector2i, zone_name: String) -> void:
 	var ay: int = clampi(spawn.y, 0, maxi(0, rows - f.size.y))
 	if not f.place(Vector2i(ax, ay)):
 		push_warning("Battle: no free tiles for %s at start" % f.form_id)
+
+
+# ------------------------------------------------------------------ initiative (data/initiative.json)
+
+## Fighters in turn order: highest initiative first. Ties: the player side, then spawn order.
+## Initiative values are not assigned yet (null in the form data), so for now every form is
+## equal and the tie-break decides. The order is read again at the start of every round.
+func turn_order() -> Array:
+	var list: Array = fighters.duplicate()
+	list.sort_custom(func(a: Fighter, b: Fighter) -> bool:
+		var ia: int = Data.initiative_of(a.form_id)
+		var ib: int = Data.initiative_of(b.form_id)
+		if ia != ib:
+			return ia > ib
+		if a.side != b.side:
+			return a.side == "player"
+		return fighters.find(a) < fighters.find(b))
+	return list
+
+
+func turn_order_text() -> String:
+	var parts: Array = []
+	for f in turn_order():
+		if f.dead:
+			continue
+		var v: String = str(Data.initiative_of(f.form_id)) if Data.initiative_assigned(f.form_id) else "?"
+		parts.append("%s (%s)" % [str(f.form.get("name", "")), v])
+	return " > ".join(parts)
+
+
+# ------------------------------------------------------------------ pre-battle window and preset builder
+
+func _prebattle_text() -> String:
+	var e: Fighter = enemies[0] if not enemies.is_empty() else null
+	var text: String = "Seed %d\nYou: %s, preset %s" % [seed_value, str(player.form.get("name", "")), str(player.runner.preset.get("name", ""))]
+	if e != null:
+		text += "\nEnemy: %s, preset %s" % [str(e.form.get("name", "")), str(e.runner.preset.get("name", ""))]
+	return text
+
+
+## Start: begin the fight (after the short countdown from data).
+func start_fight() -> void:
+	if phase == "fight":
+		return
+	phase = "fight"
+	prebattle.visible = false
+	editor.close()
+	if auto_run:
+		_fight_loop(_run_id)
+
+
+## Modify: open the preset builder for the player's form.
+func open_editor() -> void:
+	if phase != "prebattle":
+		return
+	phase = "editor"
+	prebattle.visible = false
+	editor.open(player.runner.preset, player.form_id)
+
+
+func _on_editor_applied(preset: Dictionary) -> void:
+	if _mid_fight_editor or phase == "fight":
+		_mid_fight_editor = false
+		pending_preset = preset
+		editor.close()
+		return
+	player.runner.preset = preset
+	player.preset_id = str(preset.get("id", ""))
+	player.runner.reset()
+	phase = "prebattle"
+	prebattle.show_info(_prebattle_text())
+
+
+func _on_editor_cancelled() -> void:
+	if _mid_fight_editor or phase == "fight":
+		_mid_fight_editor = false
+		editor.close()
+		return
+	phase = "prebattle"
+	prebattle.show_info(_prebattle_text())
 
 
 # ------------------------------------------------------------------ map helpers
@@ -462,66 +578,86 @@ func float_text(pos: Vector2, text: String, color: Color) -> void:
 
 # ------------------------------------------------------------------ loop and input
 
-func _physics_process(delta: float) -> void:
-	_msg_cd = maxf(0.0, _msg_cd - delta)
-	if over or player == null:
-		return
-	if start_left > 0.0:
-		start_left -= delta
-		return
-	if player.is_auto:
-		player.runner.tick(delta)
-	else:
-		_manual_input()
-	for e in enemies:
-		e.runner.tick(delta)
-	_check_end()
+## Walk one tile and wait for the step animation. Returns false when the step cannot start.
+## The tile is reserved at once, so no other unit can take it during the animation.
+func step_unit(f: Fighter, dir: Vector2i, anim_s: float = -1.0) -> bool:
+	if not f.try_start_step(dir, anim_s):
+		return false
+	while is_instance_valid(f) and f.stepping and not f.dead:
+		await get_tree().physics_frame
+	return true
 
 
-func _process(_delta: float) -> void:
-	queue_redraw()
+## Display pause only. It never changes a result.
+func _pause(seconds: float) -> void:
+	if seconds > 0.0:
+		await get_tree().create_timer(seconds).timeout
 
 
-func _manual_input() -> void:
-	var v: Vector2 = Vector2.ZERO
-	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
-		v.x -= 1.0
-	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
-		v.x += 1.0
-	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
-		v.y -= 1.0
-	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
-		v.y += 1.0
-	player.move_input = v
-	if Input.is_physical_key_pressed(KEY_J) or Input.is_physical_key_pressed(KEY_SPACE):
-		_manual_skill("basic_attack")
-	if Input.is_physical_key_pressed(KEY_K):
-		_manual_skill("skill_1")
-	if Input.is_physical_key_pressed(KEY_L):
-		_manual_skill("skill_2")
-	if Input.is_physical_key_pressed(KEY_I):
-		_manual_skill("ultimate")
+## The fight: rounds of turns in initiative order (data/battle_rules.json turn_model). It plays by
+## itself. It never waits for the player.
+func _fight_loop(id: int) -> void:
+	var tm: Dictionary = Data.proto["turn_model"]
+	while not over and id == _run_id:
+		round_no += 1
+		for f in turn_order():
+			if over or id != _run_id:
+				return
+			if f.dead:
+				continue
+			await take_turn(f)
+			if id != _run_id:
+				return
+			_check_end()
+			if over:
+				return
+			await _pause(float(tm["turn_gap_s"]))
+		if id != _run_id:
+			return
+		for f in fighters:
+			f.advance_clock(float(tm["seconds_per_round"]))
+		await _pause(float(tm["round_gap_s"]))
+	active = null
 
 
-func _manual_skill(slot: String) -> void:
-	var tgt: Dictionary = resolve_target(player, "nearest_enemy", 0.0)
-	var target: Fighter = tgt.get("fighter") as Fighter
-	# Only attacks aim at the nearest enemy. A dash goes the way the player is facing.
-	if player.slots.has(slot) and str(player.slots[slot].get("type", "")) != "attack":
-		target = null
-	if player.use_skill(slot, target):
-		return
-	if _msg_cd > 0.0 or not player.slots.has(slot) or not player.slot_ready(slot) or player.attack_t > 0.0:
-		return
-	var skill: Dictionary = player.slots[slot]
-	if str(skill.get("type", "")) == "attack":
-		_msg_cd = 0.6
-		float_text(player.position + Vector2(0, -60), str(Data.proto["combat"]["out_of_range_text"]), Color(0.9, 0.9, 0.9))
+## One turn of one fighter. The player's queued preset and morph changes apply first.
+func take_turn(f: Fighter) -> void:
+	active = f
+	f.acting = true
+	f.guard_t = 0.0        # a guard lasts until the fighter's next turn
+	if f == player:
+		apply_pending()
+	await f.runner.take_turn()
+	f.acting = false
+
+
+## Apply the player's queued changes (preset, morph). A morph waits until the morph cooldown is over.
+func apply_pending() -> void:
+	if not pending_preset.is_empty():
+		player.runner.preset = pending_preset
+		player.preset_id = str(pending_preset.get("id", ""))
+		player.runner.reset()
+		pending_preset = {}
+	if pending_morph != "":
+		if pending_morph == player.form_id:
+			pending_morph = ""
+		elif player.morph_ready():
+			var target: String = pending_morph
+			pending_morph = ""
+			player.try_morph(target)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key: InputEventKey = event as InputEventKey
 	if key == null or not key.pressed or key.echo:
+		return
+	if phase == "editor" or _mid_fight_editor:
+		return        # the builder handles its own input
+	if phase == "prebattle" and key.physical_keycode != KEY_R and key.physical_keycode != KEY_G:
+		if key.physical_keycode == KEY_ENTER or key.physical_keycode == KEY_KP_ENTER:
+			start_fight()
+		elif key.physical_keycode == KEY_M:
+			open_editor()
 		return
 	if key.physical_keycode == KEY_R:
 		new_battle(int(randi() % 1000000))
@@ -536,37 +672,33 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_morph_step(1)
 		KEY_F:
 			_morph_step(-1)
-		KEY_E:
-			var tgt: Dictionary = resolve_target(player, "nearest_interactable", 0.0)
-			if not use_interactable(player, tgt.get("interactable", {})):
-				float_text(player.position + Vector2(0, -60), "Nothing to use here", Color(0.9, 0.9, 0.9))
+		KEY_M:
+			if not _mid_fight_editor:
+				_mid_fight_editor = true
+				editor.open(player.runner.preset, player.form_id)
 		KEY_1:
-			_set_preset(0)
+			_queue_preset(0)
 		KEY_2:
-			_set_preset(1)
+			_queue_preset(1)
 		KEY_3:
-			_set_preset(2)
+			_queue_preset(2)
 		KEY_4:
-			_set_preset(3)
-		KEY_T:
-			player.is_auto = not player.is_auto
-			player.move_input = Vector2.ZERO
-			player.runner.reset()
+			_queue_preset(3)
 
 
-func _set_preset(i: int) -> void:
+## Queue a ready made preset. It starts at the player's next turn.
+func _queue_preset(i: int) -> void:
 	var list: Array = Data.proto["player"]["presets"]
 	if i < list.size() and player.preset_id != list[i]:
-		player.runner.set_preset(str(list[i]))
+		pending_preset = Data.preset(str(list[i])).duplicate(true)
 
 
+## Queue a morph to the next owned form. It starts at the player's next turn.
 func _morph_step(dir: int) -> void:
 	var owned: Array = Data.proto["player"]["owned_forms"]
-	var i: int = owned.find(player.form_id)
-	var next_id: String = str(owned[posmod(i + dir, owned.size())])
-	if not player.try_morph(next_id):
-		if player.morph_cd > 0.0:
-			float_text(player.position + Vector2(0, -60), "Morph in %.1fs" % player.morph_cd, Color(0.9, 0.9, 0.9))
+	var base: String = pending_morph if pending_morph != "" else player.form_id
+	var i: int = owned.find(base)
+	pending_morph = str(owned[posmod(i + dir, owned.size())])
 
 
 func _check_end() -> void:
@@ -576,10 +708,6 @@ func _check_end() -> void:
 	elif alive_enemies_of(player).is_empty():
 		over = true
 		result = "VICTORY"
-	if over:
-		player.move_input = Vector2.ZERO
-		for e in enemies:
-			e.move_input = Vector2.ZERO
 
 
 # ------------------------------------------------------------------ drawing (terrain only)

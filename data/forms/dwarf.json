@@ -3,6 +3,7 @@
   "name": "Dwarf",
   "lore": "Draft. Tough and slow, hard to move. Look, skills, and presets are still to be designed with Ziyue.",
   "rarity": "Common",
+  "initiative": null,
   "base": "base.humanoid.dwarf",
   "skills": [
     "skill.human.basic",

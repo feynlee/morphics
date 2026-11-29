@@ -3,6 +3,7 @@
   "name": "Ember Fox",
   "lore": "Fast, hits hard, low defense.",
   "rarity": "Common",
+  "initiative": null,
   "base": "base.beast",
   "skills": [
     "skill.ember_fox.basic",

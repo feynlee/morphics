@@ -3,6 +3,7 @@
   "name": "Raptor",
   "lore": "A plain raptor. The starter bipedal dinosaur.",
   "rarity": "Common",
+  "initiative": null,
   "base": "base.raptor",
   "skills": [
     "skill.raptor.basic",

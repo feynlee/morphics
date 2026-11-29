@@ -45,7 +45,6 @@ func _draw() -> void:
 
 	# Skill slots of the current form
 	var x: float = 300.0
-	var keys: Dictionary = {"basic_attack": "J", "skill_1": "K", "skill_2": "L", "ultimate": "I"}
 	for slot in ["basic_attack", "skill_1", "skill_2", "ultimate"]:
 		if not p.slots.has(slot):
 			continue
@@ -56,20 +55,29 @@ func _draw() -> void:
 		draw_rect(Rect2(x, 12, 104, 38), Color(1, 1, 1, 0.2), false, 1.0)
 		if cd > 0.0:
 			draw_rect(Rect2(x, 12, 104.0 * clampf(cd / total, 0.0, 1.0), 38), Color(0, 0, 0, 0.55))
-		_text(Vector2(x + 5, 27), "%s  %s" % [keys[slot], str(skill.get("name", ""))], 11)
-		_text(Vector2(x + 5, 44), "ready" if cd <= 0.0 else "%.1fs" % cd, 11, Color(0.6, 1, 0.6) if cd <= 0.0 else Color(1, 0.75, 0.4))
+		_text(Vector2(x + 5, 27), str(skill.get("name", "")), 11)
+		_text(Vector2(x + 5, 44), "ready" if cd <= 0.0 else "%.0f s" % ceilf(cd), 11, Color(0.6, 1, 0.6) if cd <= 0.0 else Color(1, 0.75, 0.4))
 		x += 108.0
 
 	# Preset and mode
 	var pname: String = str(p.runner.preset.get("name", "")) if p.runner != null else ""
-	var mode: String = "AUTO (T: take control)" if p.is_auto else "MANUAL (T: auto)"
+	var mode: String = "Round %d" % battle.round_no
+	if battle.active != null:
+		mode += "   Turn: %s" % str(battle.active.form.get("name", ""))
 	var names: Array = []
 	var list: Array = Data.proto["player"]["presets"]
 	for i in range(list.size()):
 		names.append("%d %s" % [i + 1, str(Data.preset(list[i]).get("name", ""))])
 	_text(Vector2(300, 62), "Preset: %s   %s" % [pname, mode], 11, Color(0.8, 0.9, 1.0))
 	_text(Vector2(300, 74), "[%s]" % ", ".join(names), 10, Color(0.8, 0.9, 1.0, 0.6))
-	if p.is_auto and p.runner != null:
+	var queued: String = ""
+	if not battle.pending_preset.is_empty():
+		queued += "preset %s  " % str(battle.pending_preset.get("name", ""))
+	if battle.pending_morph != "":
+		queued += "morph %s  " % str(Data.form(battle.pending_morph).get("name", ""))
+	if queued != "":
+		_text(Vector2(8, 50), "Next turn: " + queued, 10, Color(1, 0.9, 0.5))
+	if p.runner != null:
 		_text(Vector2(8, 62), "Action: " + p.runner.current_label(), 10, Color(1, 1, 1, 0.7))
 	if not battle.enemies.is_empty():
 		var e: Fighter = battle.enemies[0]
@@ -78,14 +86,13 @@ func _draw() -> void:
 
 	# Footer
 	var controls: Dictionary = Data.proto.get("controls", {})
-	_text(Vector2(8, view.y - 30), "Move: %s   Use: %s   Morph: %s" % [controls.get("move", ""), controls.get("use", ""), controls.get("morph", "")], 11, Color(1, 1, 1, 0.6))
+	_text(Vector2(8, view.y - 30), "Morph: %s   Preset: %s   Builder: %s" % [controls.get("morph", ""), controls.get("preset", ""), controls.get("builder", "")], 11, Color(1, 1, 1, 0.6))
+	_text(Vector2(view.x - 250, view.y - 30), "Order: " + battle.turn_order_text(), 11, Color(1, 1, 1, 0.6))
 	_text(Vector2(8, view.y - 14), "Seed %d   R: new battle   G: grid debug overlay" % battle.seed_value, 11, Color(1, 1, 1, 0.6))
 
 
 
 func _banner(view: Vector2) -> void:
-	if battle.start_left > 0.0:
-		draw_string(ThemeDB.fallback_font, Vector2(0, view.y / 2.0 + 10), "Get ready  %d" % int(ceilf(battle.start_left)), HORIZONTAL_ALIGNMENT_CENTER, view.x, 32, Color(1, 1, 1, 0.9))
 	if battle.over:
 		draw_rect(Rect2(0, view.y / 2.0 - 40, view.x, 80), Color(0, 0, 0, 0.7))
 		var win: bool = battle.result == "VICTORY"

@@ -3,6 +3,7 @@
   "name": "Gale Heron",
   "lore": "Very fast and mobile, fragile.",
   "rarity": "Rare",
+  "initiative": null,
   "base": "base.wader",
   "skills": [
     "skill.gale_heron.basic",

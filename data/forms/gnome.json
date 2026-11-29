@@ -3,6 +3,7 @@
   "name": "Gnome",
   "lore": "Draft. Clever and quick, hits above its size. Look, skills, and presets are still to be designed with Ziyue.",
   "rarity": "Common",
+  "initiative": null,
   "base": "base.humanoid.gnome",
   "skills": [
     "skill.human.basic",

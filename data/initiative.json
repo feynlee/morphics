@@ -1,0 +1,12 @@
+{
+  "status": "placeholder",
+  "note": "Initiative is not assigned yet (Ziyue, 2026-11-29: values come later). Forms hold an 'initiative' field, null for now. Turn order comes from it, highest first.",
+  "order": "highest_first",
+  "unset_value": 0,
+  "tie_break": [
+    "player_side_first",
+    "spawn_order"
+  ],
+  "applies_to": "The turn order of each round: every living fighter acts once per round, in this order. The order is read again at the start of every round. It also decides who takes a contested tile (the first to act reserves it).",
+  "model_decision": "DECIDED (Ziyue, 2026-11-29): initiative replaces real time. data/battle_rules.json has time_model: initiative and a turn_model block."
+}

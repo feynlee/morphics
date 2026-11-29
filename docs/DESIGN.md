@@ -225,7 +225,8 @@ Fights do not happen in the open world. They happen on a **battle map**.
 - A small fixed grid makes the art, the camera, and the AI simple. It fits the 2D top-down style and the 64 px base.
 
 **6. Notes for later and for checking**
-- Time model (decided, Ziyue): battles run in **real time** with positions on the grid. Because battles are automatic, real time does not need fast input. `data/battle_rules.json` has `time_model: real_time`.
+- Time model (**decided by Ziyue, 2026-11-29: initiative replaces real time**): the battle runs in **rounds of turns**. Fighters act one at a time in **initiative order** (highest first). A round is every living fighter acting once. **The battle plays by itself and never stops for the player.** The player may change the preset or morph during the fight. The change starts at the **start of the player's next turn**, and a morph still waits for the morph cooldown. `data/battle_rules.json` has `time_model: initiative` and a `turn_model` block. Positions stay on the grid and **one tile holds one unit** (a unit that moves reserves its new tiles, so two units never share a tile).
+- **Movement per turn comes from speed (decided by Ziyue, 2026-11-29).** Every **5 points of speed add one tile** of movement each turn (tiles = floor(speed / 5)). **No mobile unit has a base speed below 5.** A stationary unit or object has no movement. **On its turn a unit moves as close as it needs to the target of its next action, then performs the action** (move then act). If the target is too far to reach this turn, the unit walks as close as it can and the same action goes on next turn. The rule is data: `turn_model.movement` in `data/battle_rules.json` (`speed_per_tile: 5`, `min_base_speed: 5`). Speed is not designed yet, so the speeds in `data/prototype/m1_battle.json` (human 10, wolf 15, hawk 15, others the minimum 5) are placeholders.
 - The command and event layer (section 2d) carries every battle action, so replays, tests, and later multiplayer stay possible.
 - In M1 the battle has one map style, 3 forms, 2 built-in presets each (no creator yet) (`aggressive` and `defensive`), and one enemy group of 1 to 4 enemies, and the three interactables.
 
@@ -858,7 +859,7 @@ Decided questions were removed. v0.70 answered the questions in the first list. 
 
 **New: battle system questions (section 3d)**
 1. ~~Grid reading~~ **Decided (Ziyue, 2026-11-29): 12 long by 6 high.**
-2. ~~Real time or turn-based~~ **Decided: real time.**
+2. ~~Real time or turn-based~~ **Decided (Ziyue, 2026-11-29): initiative turns replace real time.** The battle plays by itself. See section 3d, part 6.
 3. ~~Fighters per side~~ **Decided:** 1 on the left (the player's form, helper slots reserved for later), 1 to 4 enemies on the right.
 4. ~~First interactables~~ **Decided:** explosive barrel, healing spring, pit trap.
 5. ~~Boss maps~~ **Decided:** bosses can have unique maps.

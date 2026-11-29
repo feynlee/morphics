@@ -3,6 +3,7 @@
   "name": "Halfling",
   "lore": "Draft. Nimble and hard to catch, light damage. Look, skills, and presets are still to be designed with Ziyue.",
   "rarity": "Common",
+  "initiative": null,
   "base": "base.humanoid.halfling",
   "skills": [
     "skill.human.basic",

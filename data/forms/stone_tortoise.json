@@ -3,6 +3,7 @@
   "name": "Stone Tortoise",
   "lore": "Slow, very tough, low damage.",
   "rarity": "Common",
+  "initiative": null,
   "base": "base.shelled",
   "skills": [
     "skill.stone_tortoise.basic",

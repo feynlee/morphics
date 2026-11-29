@@ -3,6 +3,7 @@
   "name": "Orc",
   "lore": "Draft. Heavy hitter with lots of health, slow. Look, skills, and presets are still to be designed with Ziyue.",
   "rarity": "Common",
+  "initiative": null,
   "base": "base.humanoid.orc",
   "skills": [
     "skill.human.basic",

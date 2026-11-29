@@ -10,6 +10,7 @@
     "presets",
     "manual_override",
     "time_model",
+    "turn_model",
     "sides",
     "interactables",
     "boss_maps",
@@ -143,9 +144,75 @@
     },
     "time_model": {
       "enum": [
-        "real_time",
-        "turn_based"
+        "initiative"
       ]
+    },
+    "turn_model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order",
+        "actions_per_turn",
+        "plays_automatically",
+        "player_changes_apply",
+        "movement"
+      ],
+      "properties": {
+        "order": {
+          "enum": [
+            "initiative_highest_first"
+          ]
+        },
+        "actions_per_turn": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "plays_automatically": {
+          "type": "boolean"
+        },
+        "player_changes_apply": {
+          "enum": [
+            "at_players_next_turn"
+          ]
+        },
+        "movement": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "speed_per_tile",
+            "min_base_speed",
+            "stationary_tiles",
+            "turn_order"
+          ],
+          "properties": {
+            "speed_per_tile": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "min_base_speed": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "stationary_tiles": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 0
+            },
+            "turn_order": {
+              "enum": [
+                "move_then_act"
+              ]
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
     },
     "sides": {
       "type": "object",
@@ -203,7 +270,7 @@
         "creator_in_m1",
         "max_actions_per_loop",
         "default_on_blocked",
-        "max_wait_s"
+        "max_wait_turns"
       ],
       "properties": {
         "enabled": {
@@ -228,10 +295,10 @@
             "wait"
           ]
         },
-        "max_wait_s": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "maximum": 60
+        "max_wait_turns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
         }
       }
     }

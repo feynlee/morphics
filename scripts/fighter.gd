@@ -8,7 +8,6 @@ signal died(fighter: Fighter)
 
 var battle: Node = null
 var side: String = "player"
-var is_auto: bool = false
 
 var form_id: String = ""
 var form: Dictionary = {}
@@ -20,26 +19,24 @@ var spirit: float = 0.0
 var spirit_regen: float = 0.0
 
 var facing: Vector2 = Vector2.DOWN
-var move_input: Vector2 = Vector2.ZERO
 var cell: Vector2i = Vector2i.ZERO      # top left tile of the footprint
 var size: Vector2i = Vector2i.ONE       # footprint in tiles (wide x tall), from the form's base
 var _pending_morph: String = ""
-var step_time_s: float = 0.3
 var stepping: bool = false
 var step_to: Vector2i = Vector2i.ZERO   # the top left tile of the footprint after the step
 var _step_from_pos: Vector2 = Vector2.ZERO
 var _step_t: float = 0.0
-var _step_dur: float = 0.3
-var _last_axis: int = 0                 # 0 = horizontal, 1 = vertical (for diagonal input)
+var _step_dur: float = 0.2
 
-var cooldowns: Dictionary = {}      # skill id -> seconds left. Keeps running while the form is off.
+var cooldowns: Dictionary = {}      # skill id -> game seconds left. Each round removes seconds_per_round. Keeps running while the form is off.
 var morph_cd: float = 0.0
 var morph_cd_total: float = 7.0
 var buffs: Array = []               # {stat, value, t}
-var guard_t: float = 0.0
+var guard_t: float = 0.0            # > 0 while guarding. Ends when the fighter's next turn starts.
 var attack_t: float = 0.0
 var hurt_t: float = 0.0
-var dash_cells: int = 0
+var dash_cells: int = 0             # tiles left to dash this turn
+var acting: bool = false            # true while this fighter takes its turn
 var dead: bool = false
 
 var runner: PresetRunner = null
@@ -73,7 +70,6 @@ func set_form(id: String) -> void:
 	form = Data.form(id)
 	var fdata: Dictionary = Data.proto.get("forms", {}).get(id, {})
 	size = Data.footprint_tiles(id)
-	step_time_s = float(fdata.get("step_time_s", Data.proto["movement"]["step_time_s"]))
 	slots.clear()
 	var slot_names: Array = Data.proto["combat"]["skill_slots"]
 	var skill_ids: Array = form.get("skills", [])
@@ -105,29 +101,31 @@ func _make_sprite(scene_path: String) -> void:
 
 # ---------------------------------------------------------------- per frame
 
+## Display only: step animation, hit flash and clip timers run in real time. Rules (cooldowns,
+## Spirit, buffs) run in advance_clock(), once per round.
 func _physics_process(delta: float) -> void:
-	if battle == null or battle.over:
-		_update_anim()
-		return
-	for sid in cooldowns.keys():
-		cooldowns[sid] = maxf(0.0, float(cooldowns[sid]) - delta)
-	morph_cd = maxf(0.0, morph_cd - delta)
-	guard_t = maxf(0.0, guard_t - delta)
 	attack_t = maxf(0.0, attack_t - delta)
 	hurt_t = maxf(0.0, hurt_t - delta)
 	_override_t = maxf(0.0, _override_t - delta)
-	for b in buffs:
-		b["t"] = float(b["t"]) - delta
-	buffs = buffs.filter(func(b: Dictionary) -> bool: return float(b["t"]) > 0.0)
-	if not dead:
-		spirit = minf(max_spirit, spirit + spirit_regen * delta)
-
 	_moving = false
 	if not dead:
 		_move_tick(delta)
 		_moving = stepping
 	_update_anim()
 	queue_redraw()
+
+
+## End of a round: cooldowns, the morph cooldown, buffs and Spirit move on by "seconds" game seconds.
+func advance_clock(seconds: float) -> void:
+	if dead:
+		return
+	for sid in cooldowns.keys():
+		cooldowns[sid] = maxf(0.0, float(cooldowns[sid]) - seconds)
+	morph_cd = maxf(0.0, morph_cd - seconds)
+	for b in buffs:
+		b["t"] = float(b["t"]) - seconds
+	buffs = buffs.filter(func(b: Dictionary) -> bool: return float(b["t"]) > 0.0)
+	spirit = minf(max_spirit, spirit + spirit_regen * seconds)
 
 
 # ---------------------------------------------------------------- grid movement
@@ -177,7 +175,7 @@ func try_start_step(dir: Vector2i, duration: float = -1.0) -> bool:
 	step_to = target
 	_step_from_pos = position
 	_step_t = 0.0
-	_step_dur = duration if duration > 0.0 else step_time_s
+	_step_dur = maxf(duration, 0.001) if duration > 0.0 else float(Data.proto["turn_model"]["step_anim_s"])
 	facing = Vector2(dir)
 	_last_axis = 0 if dir.x != 0 else 1
 	return true
@@ -205,43 +203,18 @@ func _move_tick(delta: float) -> void:
 			var pending: String = _pending_morph
 			_pending_morph = ""
 			_do_morph(pending)
-	if attack_t > 0.0:
-		return
-	if dash_cells > 0:
+
+
+## Walk dash_cells tiles along the facing direction, one tile at a time (a move skill).
+func run_dash() -> void:
+	while dash_cells > 0 and not dead:
 		var along: Vector2i = Vector2i(signi(roundi(facing.x)), 0)
 		if absf(facing.y) > absf(facing.x):
 			along = Vector2i(0, signi(roundi(facing.y)))
-		if along != Vector2i.ZERO and try_start_step(along, float(Data.proto["movement"]["dash_step_time_s"])):
-			dash_cells -= 1
-		else:
-			dash_cells = 0
-		return
-	for dir in _step_dirs(move_input):
-		if try_start_step(dir):
-			return
-
-
-## Tile directions to try for an input vector, best first. Never diagonal.
-func _step_dirs(v: Vector2) -> Array:
-	var out: Array = []
-	var ax: float = absf(v.x)
-	var ay: float = absf(v.y)
-	if ax < 0.05 and ay < 0.05:
-		return out
-	var h: Vector2i = Vector2i(1 if v.x > 0.0 else -1, 0)
-	var vt: Vector2i = Vector2i(0, 1 if v.y > 0.0 else -1)
-	var first_horizontal: bool = ax > ay
-	if is_equal_approx(ax, ay):
-		first_horizontal = _last_axis == 1     # alternate axes on a diagonal
-	if first_horizontal:
-		out.append(h)
-		if ay > 0.3:
-			out.append(vt)
-	else:
-		out.append(vt)
-		if ax > 0.3:
-			out.append(h)
-	return out
+		dash_cells -= 1
+		if along == Vector2i.ZERO or not await battle.step_unit(self, along, float(Data.proto["turn_model"]["dash_step_anim_s"])):
+			break
+	dash_cells = 0
 
 
 func release_tiles() -> void:
@@ -309,7 +282,6 @@ func take_damage(amount: float, _source: Fighter = null) -> void:
 	if hp <= 0.0:
 		dead = true
 		release_tiles()
-		move_input = Vector2.ZERO
 		_cur_anim = ""
 		died.emit(self)
 	else:
@@ -324,7 +296,7 @@ func heal(amount: float) -> void:
 
 
 func start_guard() -> void:
-	guard_t = float(Data.proto["combat"]["guard"]["duration_s"])
+	guard_t = 1.0
 
 
 # ---------------------------------------------------------------- skills
@@ -349,7 +321,7 @@ func slot_ready(slot: String) -> bool:
 
 ## Use the skill in a slot. Returns false when it cannot run now (cooldown, cost, range).
 func use_skill(slot: String, target: Fighter) -> bool:
-	if dead or attack_t > 0.0 or not slots.has(slot):
+	if dead or not slots.has(slot):
 		return false
 	var skill: Dictionary = slots[slot]
 	if not slot_ready(slot):
@@ -366,24 +338,14 @@ func use_skill(slot: String, target: Fighter) -> bool:
 		var to: Vector2 = target.position - position
 		if to.length() > 1.0:
 			facing = to.normalized()
-	var lock: float = float(Data.proto["combat"]["attack_lock_s"])
+	var lock: float = float(Data.proto["turn_model"]["action_anim_s"])
 	if stype == "attack":
 		attack_t = lock
 		_play_once(str(Data.proto["combat"]["attack_anim"]), lock)
-		var delay: float = float(Data.proto["combat"]["hit_delay_s"])
-		get_tree().create_timer(delay).timeout.connect(_resolve_attack.bind(skill, target))
+		_apply_effects(skill, target)
 	else:
 		_apply_effects(skill, target)
 	return true
-
-
-func _resolve_attack(skill: Dictionary, target: Fighter) -> void:
-	if dead or battle.over or not is_instance_valid(target) or target.dead:
-		return
-	# A little slack, so a target that stepped back a few pixels is still hit.
-	if battle.unit_dist(self, target) > skill_range_px(skill) * 1.3:
-		return
-	_apply_effects(skill, target)
 
 
 func _apply_effects(skill: Dictionary, target: Fighter) -> void:

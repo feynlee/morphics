@@ -3,6 +3,7 @@
   "name": "Human",
   "lore": "A plain, balanced traveler. The starter humanoid.",
   "rarity": "Common",
+  "initiative": null,
   "base": "base.humanoid.human",
   "skills": [
     "skill.human.basic",

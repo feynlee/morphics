@@ -17,8 +17,7 @@
     ],
     "health": 100,
     "spirit": 50,
-    "spirit_regen_per_s": 2,
-    "start_mode": "manual"
+    "spirit_regen_per_s": 2
   },
   "enemies": [
     {
@@ -32,16 +31,20 @@
   "forms": {
     "form.human": {
       "scene": "res://sprites/human/human.tscn",
-      "sprite_scale": 1.0
+      "sprite_scale": 1.0,
+      "speed": 10
     },
     "form.wolf": {
       "scene": "res://sprites/wolf/wolf.tscn",
-      "sprite_scale": 1.0
+      "sprite_scale": 1.0,
+      "speed": 15
     },
     "form.hawk": {
       "scene": "res://sprites/hawk/hawk.tscn",
-      "sprite_scale": 1.0
-    }
+      "sprite_scale": 1.0,
+      "speed": 15
+    },
+    "_speed_note": "PLACEHOLDER speeds. Speed is not designed yet. A form with no speed here uses min_base_speed. Set 'stationary': true for a unit that cannot move."
   },
   "combat": {
     "skill_slots": [
@@ -57,7 +60,6 @@
       "summon": 0
     },
     "range_tiles_by_skill": {},
-    "hit_delay_s": 0.2,
     "attack_anim": "attack_basic",
     "push_tiles_per_amount": 0.3,
     "status_effects": {
@@ -69,24 +71,21 @@
     },
     "guard": {
       "damage_mult": 0.5,
-      "duration_s": 0.8,
-      "cooldown_s": 0
+      "note": "Guard halves damage until the fighter's next turn starts."
     },
     "morph_effect_s": 0.4,
     "hurt_flash_s": 0.15,
-    "attack_lock_s": 0.45,
     "out_of_range_text": "Out of range",
     "death_remove_s": 0
   },
   "ai": {
     "arrive_tiles": 1.1,
-    "action_timeout_s": 4,
-    "hold_s": 0.6,
     "range_tiles_by_preset_range": {
       "close": 1.2,
       "mid": 3.0,
       "far": 5.0
-    }
+    },
+    "action_timeout_turns": 4
   },
   "obstacles": [
     {
@@ -143,29 +142,50 @@
   },
   "use_range_tiles": 1.3,
   "controls": {
-    "move": "WASD or arrow keys",
-    "basic_attack": "J or Space",
-    "skill_1": "K",
-    "skill_2": "L",
-    "ultimate": "I",
     "morph": "Q (next form) or F (previous form)",
-    "use": "E",
     "preset": "1 aggressive, 2 defensive, 3 kite, 4 support",
-    "auto": "T (the player follows the chosen preset)",
     "restart": "R (new seed)",
-    "grid": "G (debug overlay: tile coordinates, held tiles)"
+    "grid": "G (debug overlay: tile coordinates, held tiles)",
+    "builder": "M (open the preset builder; the fight goes on)",
+    "note": "The battle plays by itself. These keys queue a change. It starts at the player's next turn."
   },
   "movement": {
-    "note": "Grid movement. A unit steps one tile in step_time_s. It holds the target tile from the start of the step and frees the old tile at the end. Placeholder numbers.",
-    "step_time_s": 0.3,
-    "dash_step_time_s": 0.08
+    "note": "Grid movement. On its turn a unit walks up to floor(speed / speed_per_tile) tiles toward the target of its next action, then acts. A unit holds the target tile from the start of the step and frees the old tile when it arrives."
   },
   "debug": {
     "grid_overlay_key": "G",
     "grid_overlay_default": false
   },
   "sprites_note": "sprite_scale multiplies the sprite. Camera angle and pixels per meter are in sprites/<form>/<form>_meta.json (render settings). Placeholder 1.0 until the art is checked in game.",
-  "start_delay_s": 3,
-  "start_delay_note": "Seconds before the fight starts, so the player is not hit while the window opens. Placeholder.",
-  "default_preset": "preset.aggressive"
+  "default_preset": "preset.aggressive",
+  "prebattle": {
+    "enabled": true,
+    "title": "Battle ready",
+    "start_label": "Start",
+    "modify_label": "Modify preset"
+  },
+  "preset_extras": {
+    "note": "PROPOSED, not decided by Ziyue. Extra preset settings asked for in the preset builder. Saved player presets only (user://player_presets.json). They are not in data/presets and not in preset.schema.json yet.",
+    "target_priorities": {
+      "max": 3,
+      "target_side": "enemy",
+      "token": "@priority",
+      "note": "An action whose target is the priority token tries the priority list in order. The first target that resolves and is allowed for the option wins."
+    },
+    "retreat": {
+      "target": "own_start_zone",
+      "default_hp_below_pct": 30,
+      "note": "When Health falls below the setting, the fighter walks to the target once per battle, then the action loop goes on.",
+      "timeout_turns": 6
+    }
+  },
+  "turn_model": {
+    "note": "PLACEHOLDER numbers for the initiative turn model (data/battle_rules.json turn_model). Not decided by Ziyue. Tiles per turn come from speed (data/battle_rules.json turn_model.movement). seconds_per_round: game seconds one round adds. Cooldowns, Spirit regeneration and buff lengths in this file are in game seconds, so one round ends that many seconds of them. step_anim_s, dash_step_anim_s, turn_gap_s and round_gap_s are only display pauses so a player can follow the fight. They do not change any result.",
+    "seconds_per_round": 1.0,
+    "step_anim_s": 0.18,
+    "dash_step_anim_s": 0.08,
+    "turn_gap_s": 0.3,
+    "round_gap_s": 0.2,
+    "action_anim_s": 0.45
+  }
 }

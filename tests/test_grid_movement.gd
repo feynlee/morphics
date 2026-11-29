@@ -20,6 +20,8 @@ func _check(cond: bool, label: String) -> void:
 func _ready() -> void:
 	# add_child on the root fails while the root is still setting up its children.
 	await get_tree().process_frame
+	PlayerPresets.path = "user://test_presets.json"
+	PlayerPresets.delete_file()
 	_test_occupancy()
 	await _test_battle()
 	print("%d checks, %d failed" % [_checks, _fails])
@@ -60,7 +62,7 @@ func _test_battle() -> void:
 	get_tree().root.add_child(b)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	b.set_physics_process(false)     # no preset ticks and no key input, only the units' own step timers
+	b.auto_run = false               # no fight loop, only the units' own step animation
 	b.new_battle(7)
 	b.obstacles.clear()
 	b.interactables.clear()
@@ -128,21 +130,22 @@ func _test_battle() -> void:
 
 	# Input path: synthetic key events go through the same function as real keys.
 	b.new_battle(11)
-	b.start_left = 0.0
-	b.set_physics_process(false)
-	_check(not b.player.is_auto, "the player starts in manual mode, not auto")
+	b.start_fight()
 	var before: bool = b.debug_grid
 	b._unhandled_key_input(_key(KEY_G))
 	_check(b.debug_grid != before, "key G toggles the grid debug overlay")
 	_check(b.player.form_id == "form.human" and b.player.size == Vector2i(1, 2), "the player starts as the tall human")
 	b._unhandled_key_input(_key(KEY_Q))
-	_check(b.player.form_id == "form.wolf" and b.player.size == Vector2i(2, 1), "key Q morphs the human into the long wolf")
+	_check(b.player.form_id == "form.human" and b.pending_morph == "form.wolf", "key Q queues the morph, it does not start at once")
+	b.apply_pending()
+	_check(b.player.form_id == "form.wolf" and b.player.size == Vector2i(2, 1), "the queued morph starts at the player's next turn: the long wolf")
 	_check(b.occupancy.held_cells().size() == 4, "after the morph the player holds 2 tiles (+2 enemy tiles)")
 	_check(b.player.morph_cd > 6.0, "the morph cooldown starts at about 7 s (from data/morph_rules.json)")
 	b._unhandled_key_input(_key(KEY_Q))
-	_check(b.player.form_id == "form.wolf", "a second morph during the cooldown is refused")
+	b.apply_pending()
+	_check(b.player.form_id == "form.wolf" and b.pending_morph != "", "a morph during the cooldown waits in the queue")
 	b.player.morph_cd = 0.0
-	b._unhandled_key_input(_key(KEY_Q))
+	b.apply_pending()
 	_check(b.player.form_id == "form.hawk" and b.player.size == Vector2i(1, 1), "morph to the 1x1 hawk when the cooldown is over")
 	b.queue_free()
 
