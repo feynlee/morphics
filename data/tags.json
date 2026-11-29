@@ -28,6 +28,12 @@
       "needs_approval": false
     },
     {
+      "id": "short",
+      "group": "body_class",
+      "description": "Body group: a short body. Carried by dwarf, gnome, and halfling (Ziyue, 2026-11-29).",
+      "needs_approval": false
+    },
+    {
       "id": "hands",
       "group": "body_part",
       "description": "Hands that can hold things.",

@@ -288,6 +288,7 @@ Fights do not happen in the open world. They happen on a **battle map**.
 - A form can use an ability only if its tags satisfy the ability's requirements. The validator rejects a skill whose ability the form's tags do not allow.
 - So some humanoids can bite or claw (give the form the `jaws` or `claws` tag), and a beast can carry the `caster` tag for a special spell. Example in the data: `healing_howl` (a howl that heals) requires `caster` and `voice_howl`. No body type allows it by default, so a beast form would need an approved `caster` tag.
 - **Approval:** a tag that changes what a body can do (`needs_approval` in `data/tags.json`) can be added to a form only with `approved_by: "Ziyue Li"`. Claude never adds an approved tag on its own. A form theme tag such as `elemental` (Ember Fox has it) needs no approval in the draft.
+- **Body-group tag `short` (decided by Ziyue, 2026-11-29):** dwarf, gnome, and halfling carry the tag `short` (as `extra_tags` on the form). It is a body-group tag, like `humanoid`, and abilities or skills can require it later. The tag name stays open like all tag names.
 - The per-body-type "can use" and "cannot use" lists below are the **result** of the tags. The validator checks that the lists match the tags, so they cannot drift.
 - **Tag names are open.** Ziyue will decide the names later. The list in `data/tags.json` is a placeholder. Renaming a tag is a data change.
 
@@ -464,9 +465,9 @@ All humanoids share one body type (`base.walker.humanoid`, Red) and one rig and 
 | Human | `form.human` | medium (`...humanoid.medium`) | tall 1x2 | Base form, plain starter, proof of concept |
 | Elf | `form.elf` | medium | tall 1x2 | Variant of the Human |
 | Orc | `form.orc` | large (`...humanoid.large`) | tall 1x2 | Variant of the Human |
-| Dwarf | `form.dwarf` | short (`...humanoid.short`) | standard 1x1 | Variant of the Human |
-| Gnome | `form.gnome` | short | standard 1x1 | Variant of the Human |
-| Halfling | `form.halfling` | short | standard 1x1 | Variant of the Human |
+| Dwarf | `form.dwarf` | short (`...humanoid.short`) | standard 1x1 | Variant of the Human, tag `short` |
+| Gnome | `form.gnome` | short | standard 1x1 | Variant of the Human, tag `short` |
+| Halfling | `form.halfling` | short | standard 1x1 | Variant of the Human, tag `short` |
 
 - **Deferred:** **ogre** (and giant) are taken out of the first set for now. The large humanoid size is kept for the orc. They can come back later on that size. A note is in `data/bases/walker.humanoid.large.json`.
 - The five variants are **placeholders**: they reuse the Human's stats and skills so the data is complete and valid. Their looks, stats, skills, and presets are to be designed with Ziyue. Their earn recipes, bosses, and loot tables are placeholders too (same as the Human's pattern).

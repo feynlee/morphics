@@ -50,5 +50,11 @@
   },
   "starter": false,
   "tree_start": "node.origin",
-  "variant_of": "form.human"
+  "variant_of": "form.human",
+  "extra_tags": [
+    {
+      "tag": "short",
+      "approved_by": "Ziyue Li"
+    }
+  ]
 }
