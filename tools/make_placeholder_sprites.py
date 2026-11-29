@@ -6,6 +6,9 @@ in the build container. This script reads each form's `<form>_frames.tres`,
 finds every frame region, and draws a simple hard-pixel figure there.
 The frame layout stays the same, so the real sheets can replace these files.
 
+The sheets go to sprites/_placeholder/. They are fallbacks. Copy one to
+sprites/<form>/<form>_sheet.png only when the real sheet is missing.
+
 Run from the repo root: python3 -I tools/make_placeholder_sprites.py
 """
 import json
@@ -182,7 +185,9 @@ def build(form):
         else:
             draw_beast(dr, feet, d, clip, int(idx), pal, form)
         img.paste(tile, (x, y))
-    img.save(os.path.join(base, f"{form}_sheet.png"))
+    out_dir = os.path.join(ROOT, "sprites", "_placeholder")
+    os.makedirs(out_dir, exist_ok=True)
+    img.save(os.path.join(out_dir, f"{form}_sheet.png"))
     print(form, img.size, len(regs), "frames")
 
 

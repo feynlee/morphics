@@ -28,13 +28,16 @@
   ],
   "forms": {
     "form.human": {
-      "scene": "res://sprites/human/human.tscn"
+      "scene": "res://sprites/human/human.tscn",
+      "sprite_scale": 1.0
     },
     "form.wolf": {
-      "scene": "res://sprites/wolf/wolf.tscn"
+      "scene": "res://sprites/wolf/wolf.tscn",
+      "sprite_scale": 1.0
     },
     "form.hawk": {
-      "scene": "res://sprites/hawk/hawk.tscn"
+      "scene": "res://sprites/hawk/hawk.tscn",
+      "sprite_scale": 1.0
     }
   },
   "combat": {
@@ -157,5 +160,6 @@
   "debug": {
     "grid_overlay_key": "G",
     "grid_overlay_default": false
-  }
+  },
+  "sprites_note": "sprite_scale multiplies the sprite. Camera angle and pixels per meter are in sprites/<form>/<form>_meta.json (render settings). Placeholder 1.0 until the art is checked in game."
 }

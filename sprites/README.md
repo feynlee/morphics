@@ -1,9 +1,13 @@
 # Sprites for the battle scene
 
 The `.tres` and `.tscn` files come from `art/godot2d` on PR #1 (animation names `<clip>_<direction>`).
-The `*_sheet.png` files here are **placeholders**. The real sheets are Git LFS files and could not be
-fetched in the build container. `tools/make_placeholder_sprites.py` draws simple figures into the same
-frame layout, so a real sheet is a drop-in replacement.
+The frames files read `res://sprites/<form>/<form>_sheet.png`.
 
-To use the real art: copy `art/godot2d/<form>/<form>_sheet.png` from PR #1 over the file here.
-Placeholder PNGs in this folder are kept out of LFS (see `.gitattributes`).
+- The **real** sheets are Git LFS files on PR #1 (`art/godot2d/<form>/<form>_sheet.png`).
+  Copy them to `sprites/<form>/<form>_sheet.png`. PNGs in `sprites/` are kept out of LFS (see `.gitattributes`).
+- `sprites/_placeholder/<form>_sheet.png` are stand-in sheets drawn by `tools/make_placeholder_sprites.py`
+  in the same frame layout. They are **fallbacks only**. If a real sheet is missing, copy the stand-in
+  to `sprites/<form>/<form>_sheet.png`.
+
+Per form: human 64 x 128 (tall 1x2, 30 degree camera), wolf and hawk 96 x 96 (45 degree camera).
+Each form has a `sprite_scale` in `data/prototype/m1_battle.json`.

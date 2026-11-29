@@ -93,6 +93,8 @@ func _make_sprite(scene_path: String) -> void:
 	var packed: PackedScene = load(scene_path)
 	sprite = packed.instantiate() as AnimatedSprite2D
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var sc: float = float(Data.proto.get("forms", {}).get(form_id, {}).get("sprite_scale", 1.0))
+	sprite.scale = Vector2(sc, sc)
 	add_child(sprite)
 	var frames: SpriteFrames = sprite.sprite_frames
 	if frames != null and frames.has_animation("idle_down"):
