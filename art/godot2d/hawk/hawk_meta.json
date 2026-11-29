@@ -1,0 +1,65 @@
+{
+  "form": "hawk",
+  "view": "top-down",
+  "camera_elevation_deg": 45,
+  "footprint": "standard",
+  "frame_px": [
+    96,
+    96
+  ],
+  "pixels_per_meter": 79.872,
+  "origin_px": [
+    47.616,
+    69.25716722192502
+  ],
+  "directions": [
+    "down",
+    "down_right",
+    "right",
+    "up_right",
+    "up",
+    "up_left",
+    "left",
+    "down_left"
+  ],
+  "mirrored": {
+    "up_left": "up_right",
+    "left": "right",
+    "down_left": "down_right"
+  },
+  "colors": 7,
+  "art_pixel_scale": 1,
+  "style": "flat two-tone, 1 px outline",
+  "clips": {
+    "idle": {
+      "frames": 4,
+      "fps": 3,
+      "loop": true
+    },
+    "walk": {
+      "frames": 6,
+      "fps": 10,
+      "loop": true
+    },
+    "run": {
+      "frames": 6,
+      "fps": 12,
+      "loop": true
+    },
+    "attack_basic": {
+      "frames": 6,
+      "fps": 12,
+      "loop": false
+    },
+    "hit": {
+      "frames": 3,
+      "fps": 10,
+      "loop": false
+    },
+    "death": {
+      "frames": 6,
+      "fps": 8,
+      "loop": false
+    }
+  }
+}

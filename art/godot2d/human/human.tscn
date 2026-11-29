@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="SpriteFrames" path="res://sprites/human/human_frames.tres" id="1"]
+
+[node name="Human" type="AnimatedSprite2D"]
+texture_filter = 1
+sprite_frames = ExtResource("1")
+animation = &"idle_down"
+autoplay = "idle_down"
+offset = Vector2(0.0, -32.3)
