@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Battle map and auto-battle rules",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["grid", "zones", "generation", "presets", "manual_override"],
+  "$defs": {
+    "zone": {
+      "type": "object", "additionalProperties": false, "required": ["col_min", "col_max"],
+      "properties": { "col_min": { "type": "integer", "minimum": 0 }, "col_max": { "type": "integer", "minimum": 0 } }
+    },
+    "range": {
+      "type": "object", "additionalProperties": false, "required": ["min", "max"],
+      "properties": { "min": { "type": "integer", "minimum": 0 }, "max": { "type": "integer", "minimum": 0 } }
+    }
+  },
+  "properties": {
+    "grid": {
+      "type": "object", "additionalProperties": false, "required": ["cols", "rows", "tile_px"],
+      "properties": {
+        "cols": { "type": "integer", "minimum": 4 },
+        "rows": { "type": "integer", "minimum": 2 },
+        "tile_px": { "type": "integer", "minimum": 16 }
+      }
+    },
+    "zones": {
+      "type": "object", "additionalProperties": false, "required": ["player_start", "enemy_start", "middle"],
+      "properties": {
+        "player_start": { "$ref": "#/$defs/zone" },
+        "enemy_start": { "$ref": "#/$defs/zone" },
+        "middle": { "$ref": "#/$defs/zone" }
+      }
+    },
+    "generation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["seed", "obstacle_count", "interactable_count", "keep_path_open"],
+      "properties": {
+        "seed": { "enum": ["per_battle"] },
+        "obstacle_count": { "$ref": "#/$defs/range" },
+        "interactable_count": { "$ref": "#/$defs/range" },
+        "keep_path_open": { "type": "boolean" }
+      }
+    },
+    "presets": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
+    "manual_override": { "enum": ["later", "on", "off"] },
+    "note": { "type": "string" }
+  }
+}

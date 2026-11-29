@@ -498,6 +498,24 @@ def main():
     if mr.get("input_lock_s", 0) != 0:
         errors.append("data/morph_rules.json: a morph must not lock input (seamless morph, input_lock_s is 0)")
 
+    br = json.loads((DATA / "battle_rules.json").read_text())
+    br_schema = json.loads((DATA / "schema" / "battle_rules.schema.json").read_text())
+    for err in Draft202012Validator(br_schema).iter_errors(br):
+        errors.append(f"data/battle_rules.json: {err.message}")
+    if not errors:
+        g, z, gen = br["grid"], br["zones"], br["generation"]
+        for name, zone in z.items():
+            if zone["col_min"] > zone["col_max"] or zone["col_max"] >= g["cols"]:
+                errors.append(f"data/battle_rules.json: zone {name} is outside the grid or reversed")
+        if not z["player_start"]["col_max"] < z["middle"]["col_min"] <= z["middle"]["col_max"] < z["enemy_start"]["col_min"]:
+            errors.append("data/battle_rules.json: zones must run left to right: player start, middle, enemy start, with no overlap")
+        mid_cells = (z["middle"]["col_max"] - z["middle"]["col_min"] + 1) * g["rows"]
+        for key in ("obstacle_count", "interactable_count"):
+            if gen[key]["min"] > gen[key]["max"]:
+                errors.append(f"data/battle_rules.json: {key}.min is above max")
+        if gen["obstacle_count"]["max"] + gen["interactable_count"]["max"] > mid_cells // 2:
+            errors.append("data/battle_rules.json: too many obstacles and items for the middle zone (keep it at half the cells or less)")
+
     tree = json.loads((DATA / "skill_tree.json").read_text())
     tree_schema = json.loads((DATA / "schema" / "skill_tree.schema.json").read_text())
     for err in Draft202012Validator(tree_schema).iter_errors(tree):

@@ -170,7 +170,7 @@ Open questions for Ziyue:
 
 ## 3. Core loop
 1. Explore the overworld, and pick a mission or enter a dungeon. Choose a starting form.
-2. Fight and explore. Collect crafting drops and loot. A dungeon ends in a boss (section 3c).
+2. Explore. Touching an enemy starts a **battle** on a full-screen battle map (section 3d). Collect crafting drops and loot. A dungeon ends in a boss battle (section 3c).
 3. **Morph** between owned forms at any time. A morph has no time limit. A short cooldown after a morph stops swap spam (see the morph rules below).
 4. Finish the mission. Get rewards: form XP, materials, gear. Spectrums drop from wild enemies, not from missions.
 5. Spend rewards in the Hub: level up forms, unlock skills, equip skins, craft or buy forms.
@@ -187,6 +187,42 @@ The "morph" action is still the key moment. It must feel fast and good to watch.
 - No time limit on a form (section 3a). The cooldown only limits how fast the player can swap.
 - Tuning note: the cooldown is a balance and feel number. Test 5, 7, and 10 seconds in the prototype (M1) and pick by play. Any change to the range needs Ziyue.
 - Cooldown is per player and runs in game time, so it works the same if multiplayer is added later.
+
+## 3d. Battle system (decided by Ziyue, 2026-11-29)
+Fights do not happen in the open world. They happen on a **battle map**.
+
+**1. Battle start**
+- Starting a fight from the overworld or from a dungeon (for example by touching an enemy or a boss) opens a **battle map that fills the whole screen**. A short transition plays. When the battle ends, the player returns to the same place on the overworld or in the dungeon.
+- A dungeon boss uses the same system. A boss may use a special map (set in data), but it follows the same rules.
+
+**2. Battle map**
+- The map is a tile grid. **Reading of "6/12" (to confirm with Ziyue): 12 columns by 6 rows**, because the player starts on the left and the enemy on the right, so the long side runs left to right. At the 64 px base tile (section 1b) the map is 768 x 384 px, shown at a whole-number zoom (at 1080p, 2x = 1536 x 768, with a free strip for the battle UI). The other readings (6 x 12 tall, or either 6 or 12 columns) are listed in section 9.
+- **Players start on the left** (columns 0 and 1). **Enemies start on the right** (columns 10 and 11).
+- **The middle holds auto-generated obstacles and interactable environment items** (columns 3 to 8). Obstacles block movement (rocks, logs, walls). Interactables can be used or triggered for an effect (for example an explosive barrel, a healing spring, a pit trap, a lever). Names and designs are original, and their effects are data.
+- The generator uses a **seed per battle**. It keeps at least one open path between the two sides, so the battle can never be blocked.
+- Large footprints (section 1b) occupy several tiles, so a 3x3 form needs open space. The generator and the start zones must leave room for the largest enemy.
+- The terrain look (grass, cave, snow) comes from the area the battle started in.
+- **All grid size and placement rules are data, not code:** `data/battle_rules.json` (columns, rows, tile size, the start zones, the middle zone, obstacle and item counts, and the preset ids). The validator checks that the zones do not overlap and run left to right, that the counts are valid, and that the middle zone is not overfilled.
+
+**3. Auto-battle with presets**
+- A battle is **automatic**. The form fights by itself, following a **style preset**.
+- **Each form has style presets** (data field `presets[]`). Starting set: `aggressive` (close in and use skills at once), `defensive` (hold position and guard), `kite` (keep distance and use ranged skills), `support` (heal and buff first). A form may offer only some of them, and a form may add its own.
+- A preset is data: a target priority, a range preference, and a skill-use order. It is not code.
+- **The player's choices during a fight:** pick or switch a preset at any time, and **morph** to another owned form (a swap of the whole character, with the 5 to 10 s cooldown from the morph rules in section 3). So form choice and preset choice are the player's tactics. There is no input lock.
+- **Manual override** (the player controls movement and skills directly) can come **later**. It is not in M1. The auto layer must not block it. `data/battle_rules.json` has `manual_override: later`.
+- Each preset and skill must still be fair: a preset never uses more than the form's skills, and a skill's cost and cooldown apply as normal.
+
+**4. Rewards and drops**
+- Drops, Spectrums, and boss loot follow the existing rules (sections 3c and 6c). Spectrums drop from wild enemy battles. Boss components drop from boss battles.
+
+**5. Why this design (notes)**
+- Auto-battle with presets fits a collection game: the player builds a roster of forms and picks the right one and the right style for each fight. It makes forms and morphing matter, which is what sells.
+- A small fixed grid makes the art, the camera, and the AI simple. It fits the 2D top-down style and the 64 px base.
+
+**6. Notes for later and for checking**
+- Time model (proposal, to confirm): battles run in **real time** with positions on the grid, because the morph cooldown is in seconds. A turn-based version is another option.
+- The command and event layer (section 2d) carries every battle action, so replays, tests, and later multiplayer stay possible.
+- In M1 the battle has one map style, 3 forms, 2 presets each (`aggressive` and `defensive`), and one enemy group.
 
 ## 3c. Earning a morph: bosses, components, Morphics
 Decided by Ziyue. Every earned morph is unlocked by crafting its **Morphic** and consuming it.
@@ -258,6 +294,7 @@ This lets us add forms without code changes.
 |---|---|
 | id | Stable unique key |
 | name, lore | Display text |
+| presets[] | Auto-battle style presets the form offers (see section 3d). Data only. |
 | role | Tank, Striker, Support, Scout, Controller. **Placeholder** until the skill tree is defined (section 4c). |
 | base | Body type: a node in the body-type tree (see section 4b). Sets the sprite rig and shared animations. |
 | extra_animations[] | Optional form-specific animations on top of the base set |
@@ -685,7 +722,7 @@ Milestone note: the market is built in M3. M1 has no market.
 
 ## 8. Milestones
 1. **M0 Design agreed** (this doc, v0.70).
-2. **M1 Prototype**: one room or one overworld area, 3 forms (placeholder sprites), the morph action (a sprite swap with a short transition, no timer). **Single player**, with the networking hooks from section 2d. **No store.** No Steam login and no network play in M1.
+2. **M1 Prototype**: one room or one overworld area, 3 forms (placeholder sprites), the morph action (a sprite swap with a short transition, 5 to 10 s cooldown, no input lock), and **one full-screen battle map with auto-battle and 2 presets** (section 3d). **Single player**, with the networking hooks from section 2d. **No store.** No Steam login and no network play in M1.
 3. **M2 Vertical slice**: hub, progression, form mastery, 6 forms, 2 skins each, Steam login, the JSON loader and data migration to neutral ids.
 4. **M3 Store**: Prism bundles on Steam, form and skin purchase, preview, and ownership through the Steam Inventory Service (section 6).
 5. **M4 Content scale-up**: the form factory, seasonal structure, many forms.
@@ -719,6 +756,13 @@ Decided questions were removed. v0.70 answered the questions in the first list. 
 4. **Can we make the art ourselves? Yes, with limits.**
    - Claude can generate sprites, palettes, frames, and sprite sheets with scripts (the samples above are an example), and can check them (colors, frame size, silhouette). This is repeatable and cheap, and it suits Option A. For hero forms the quality bar is a judgment call: Ziyue should review the first form (the Wolf) and decide if the look is good enough. If not, hire or license art for hero forms, and keep scripts for the many palette-swap skins.
    - Free tools for editing by hand: **LibreSprite** (free Aseprite fork) or **Aseprite** (about USD 20, the standard tool), **Pixelorama** (free, built with Godot), **Krita** (free, for painted art), **Tiled** (free tile map editor, Godot reads it), and **Godot itself** for palette-swap shaders and animation. AI image generators are not recommended for sprite sheets: they do not keep the same character and frame layout across frames, and the license rules are unclear.
+
+**New: battle system questions (section 3d)**
+1. **Grid reading.** I read "6/12" as **12 columns by 6 rows**. Is that right, or do you mean 6 columns, or 12 by 12, or something else? (Default: 12 x 6.)
+2. **Real time or turn-based?** Default: real time on the grid, because the morph cooldown is in seconds.
+3. **How many fighters per side?** One form per player and a group of enemies? Several party members? (Default: the player's one active form against 1 to 4 enemies.)
+4. **Interactable items:** which ones first? (Default: explosive barrel, healing spring, pit trap.)
+5. **Boss maps:** may bosses use a bigger or special map? (Default: yes, set in data.)
 
 **Other open questions**
 

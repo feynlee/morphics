@@ -108,6 +108,10 @@ def main():
                         lambda d: edit(d / "morph_rules.json", lambda m: m["cooldown_s"].update({"max": 20, "default": 7}))))
     results.append(case("morph input lock", "must not lock input",
                         lambda d: edit(d / "morph_rules.json", lambda m: m.update({"input_lock_s": 0.5}))))
+    results.append(case("battle zones overlap", "zones must run left to right",
+                        lambda d: edit(d / "battle_rules.json", lambda m: m["zones"]["middle"].update({"col_min": 1}))))
+    results.append(case("battle map too crowded", "too many obstacles",
+                        lambda d: edit(d / "battle_rules.json", lambda m: m["generation"]["obstacle_count"].update({"max": 40}))))
     bad = results.count(False)
     print(f"{len(results) - bad} passed, {bad} failed")
     return 1 if bad else 0
