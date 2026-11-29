@@ -11,11 +11,14 @@
     "start_preset": "preset.aggressive",
     "presets": [
       "preset.aggressive",
-      "preset.defensive"
+      "preset.defensive",
+      "preset.kite",
+      "preset.support"
     ],
     "health": 100,
     "spirit": 50,
-    "spirit_regen_per_s": 2
+    "spirit_regen_per_s": 2,
+    "start_mode": "manual"
   },
   "enemies": [
     {
@@ -147,7 +150,7 @@
     "ultimate": "I",
     "morph": "Q (next form) or F (previous form)",
     "use": "E",
-    "preset": "1 = aggressive, 2 = defensive",
+    "preset": "1 aggressive, 2 defensive, 3 kite, 4 support",
     "auto": "T (the player follows the chosen preset)",
     "restart": "R (new seed)",
     "grid": "G (debug overlay: tile coordinates, held tiles)"
@@ -163,5 +166,6 @@
   },
   "sprites_note": "sprite_scale multiplies the sprite. Camera angle and pixels per meter are in sprites/<form>/<form>_meta.json (render settings). Placeholder 1.0 until the art is checked in game.",
   "start_delay_s": 3,
-  "start_delay_note": "Seconds before the fight starts, so the player is not hit while the window opens. Placeholder."
+  "start_delay_note": "Seconds before the fight starts, so the player is not hit while the window opens. Placeholder.",
+  "default_preset": "preset.aggressive"
 }

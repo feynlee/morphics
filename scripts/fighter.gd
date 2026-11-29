@@ -356,8 +356,8 @@ func use_skill(slot: String, target: Fighter) -> bool:
 		return false
 	var stype: String = str(skill.get("type", ""))
 	if stype == "attack":
-		if target == null or target.dead:
-			return false
+		if target == null or target.dead or target.side == side:
+			return false        # an attack only hits the other side
 		if battle.unit_dist(self, target) > skill_range_px(skill):
 			return false
 	spirit -= float(skill.get("cost", 0))
@@ -445,7 +445,7 @@ func _do_morph(new_form: String) -> bool:
 	position = battle.foot_pos(cell, size)
 	# Morph rules: current action cancelled, loop restarts. Health, Spirit, statuses stay.
 	if runner != null:
-		runner.reset()
+		runner.on_form_changed()
 	dash_cells = 0
 	attack_t = 0.0
 	_play_effect()

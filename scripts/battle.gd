@@ -118,7 +118,7 @@ func new_battle(new_seed: int) -> void:
 	_place_at_spawn(player, gen["player_spawn"], "player_start")
 	player.facing = Vector2.RIGHT
 	player.runner = PresetRunner.new(player, str(pdata["start_preset"]))
-	player.is_auto = false
+	player.is_auto = str(pdata.get("start_mode", "manual")) == "auto"
 	fighters.append(player)
 
 	# Enemies
@@ -544,6 +544,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_set_preset(0)
 		KEY_2:
 			_set_preset(1)
+		KEY_3:
+			_set_preset(2)
+		KEY_4:
+			_set_preset(3)
 		KEY_T:
 			player.is_auto = not player.is_auto
 			player.move_input = Vector2.ZERO

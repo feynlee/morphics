@@ -25,6 +25,34 @@ func set_preset(preset_id: String) -> void:
 	reset()
 
 
+## A preset can limit the forms that may use it (allowed_forms).
+func accepts(form_id: String) -> bool:
+	var allowed: Array = preset.get("allowed_forms", [])
+	return allowed.is_empty() or allowed.has(form_id)
+
+
+## After a morph (data/morph_ability_rules.json): the current action is cancelled, the loop
+## restarts, and a preset the new form cannot use is replaced by the default preset.
+func on_form_changed() -> void:
+	if not accepts(fighter.form_id):
+		set_preset(str(Data.proto.get("default_preset", "preset.aggressive")))
+	else:
+		reset()
+
+
+## Short text of the current action, for the HUD.
+func current_label() -> String:
+	var rules: Array = preset.get("rules", [])
+	var n: int = mini(rules.size(), int(Data.rules["player_presets"]["max_actions_per_loop"]))
+	if n == 0:
+		return ""
+	var act: Dictionary = rules[idx % n]
+	var text: String = "%d/%d %s" % [idx % n + 1, n, str(act.get("option", ""))]
+	if act.has("target"):
+		text += " > " + str(act["target"])
+	return text
+
+
 ## Cancel the current action and start the loop again (also used after a morph).
 func reset() -> void:
 	idx = 0
@@ -56,6 +84,10 @@ func tick(delta: float) -> void:
 		tries += 1
 		var act: Dictionary = rules[idx]
 		var res: String = _run(act, delta)
+		if res == "skip":
+			# The form cannot use this action at all (no such skill). Skip it, never wait.
+			_advance()
+			continue
 		if res == "running":
 			action_time += delta
 			return
@@ -74,7 +106,7 @@ func tick(delta: float) -> void:
 
 # ------------------------------------------------------------------ one action
 
-## Returns "done", "running" or "blocked".
+## Returns "done", "running", "blocked" (on_blocked applies) or "skip" (the form cannot use it).
 func _run(act: Dictionary, delta: float) -> String:
 	var f: Fighter = fighter
 	var option: String = str(act.get("option", ""))
@@ -82,6 +114,8 @@ func _run(act: Dictionary, delta: float) -> String:
 	if odef.is_empty():
 		push_warning("PresetRunner: unknown option '%s'" % option)
 		return "blocked"
+	if option in Data.proto["combat"]["skill_slots"] and not f.slots.has(option):
+		return "skip"
 	var range_px: float = _option_range_px(option)
 
 	var tgt: Dictionary = {}

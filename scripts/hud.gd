@@ -62,8 +62,19 @@ func _draw() -> void:
 
 	# Preset and mode
 	var pname: String = str(p.runner.preset.get("name", "")) if p.runner != null else ""
-	var mode: String = "AUTO (T to take control)" if p.is_auto else "MANUAL (T for auto)"
-	_text(Vector2(300, 66), "Preset: %s  [1 Aggressive, 2 Defensive]   %s" % [pname, mode], 11, Color(0.8, 0.9, 1.0))
+	var mode: String = "AUTO (T: take control)" if p.is_auto else "MANUAL (T: auto)"
+	var names: Array = []
+	var list: Array = Data.proto["player"]["presets"]
+	for i in range(list.size()):
+		names.append("%d %s" % [i + 1, str(Data.preset(list[i]).get("name", ""))])
+	_text(Vector2(300, 62), "Preset: %s   %s" % [pname, mode], 11, Color(0.8, 0.9, 1.0))
+	_text(Vector2(300, 74), "[%s]" % ", ".join(names), 10, Color(0.8, 0.9, 1.0, 0.6))
+	if p.is_auto and p.runner != null:
+		_text(Vector2(8, 62), "Action: " + p.runner.current_label(), 10, Color(1, 1, 1, 0.7))
+	if not battle.enemies.is_empty():
+		var e: Fighter = battle.enemies[0]
+		var ename: String = str(e.runner.preset.get("name", "")) if e.runner != null else ""
+		_text(Vector2(8, 74), "Enemy %s: %s" % [ename, e.runner.current_label()], 10, Color(1, 0.7, 0.7, 0.8))
 
 	# Footer
 	var controls: Dictionary = Data.proto.get("controls", {})
