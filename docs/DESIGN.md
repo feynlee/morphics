@@ -400,7 +400,7 @@ This lets us add forms without code changes.
 | unlock | Unlock rule (see section 6) |
 | rarity | Common, Rare, Epic, Legendary (sets cosmetic tier, NOT power tier) |
 
-**No skins (Ziyue, 2026-11-29).** There is no skin layer in the data. A visual variation is a **new form with its own model**, under a base (the variant system in this section, which is parked). Rarity sets the cosmetic tier of a form, not its power. Palette and outfit options are art-side settings only.
+**No skins (Ziyue, 2026-11-29).** There is no skin layer in the data. A variation is a **new form (a variant) with its own model and its own way of playing**, under a base (the variant system in this section, which is parked). Rarity sets the cosmetic tier of a form, not its power. Palette and outfit options are art-side settings only.
 
 A **Skill** has: id, type (attack, buff, move, summon), cooldown, cost, effect list, and VFX id.
 Effects use a small shared set of building blocks (damage, heal, push, status, spawn).
@@ -419,6 +419,7 @@ A JSON schema checks every data file in CI before import.
 **Rule:** a **variant** is a form with `variant_of` set to its parent form (the base form, or another variant). It stays on the **same base type node**, so it **inherits the body, size, hitbox, and animations**, and it **overrides the look, stats, move set, and presets**.
 - **Inherited, cannot be overridden** (`inherits` in `data/variant_rules.json`): `base` (the node: body, size, and footprint), `sprite_set` (the sprite set and animations), and `hitbox`. A variant is always the same size and body as its base form, so shared animations fit.
 - **Can be overridden** (`may_override`): name, lore, role, rarity, `base_stats`, `skills` (the move set), `extra_animations` (signature moves added on top of the shared set), `extra_tags`, `passives`, `presets`, `sprite_set` (the model, the look), unlock, starter, limited, market override, and skill-tree start.
+- **Every variant plays differently (Ziyue, 2026-11-29).** A variant has its own look into how it plays, in skills, stats, or other gameplay traits. **A variant is never only a cosmetic change.** The validator requires at least one change from the parent in `gameplay_fields` (`skills`, `presets`, `passives`, `base_stats`, `extra_tags`, `extra_animations`) and gives an error for a look-only variant. Because of this, a look-only form is not sold.
 - A variant **must have its own model** (`must_differ: sprite_set`). This is how a visual variation works now that skins are gone.
 - **Depth:** variants can sit under variants. `max_depth` in `data/variant_rules.json` (3 for now, a proposal, tunable) limits how many levels of variants sit under a base form. The validator rejects loops and chains that are too deep.
 - **Races are not variants of each other.** Human, elf, orc, dwarf, gnome, and halfling are separate base types. A human wizard is a variant of the Human. An elf wizard is a variant of the Elf. They share the humanoid rig, but each has its own size and base form.
@@ -666,7 +667,7 @@ Confirmed by Ziyue:
 | Variants (the new morphs we sell) | **Earn them in play** through the same grind (boss components and Spectrums), OR **buy them in the store with Prisms to skip the grind** (decided, Ziyue, 2026-11-29) |
 | Form XP and skill upgrades | Earned in play only (never bought) |
 
-**What we sell (decided by Ziyue, 2026-11-29): variants.** A variant (section 4) is a new morph with its own model, a visual variation of a base form. Variants are the paid and the earned unit: there are no skins. A player gets a variant by earning it in game, or by buying it in the store with Prisms to skip the grind. Both ways give the same item. Steam Inventory covers **Prisms and bought variants** (see Ownership below). There is no separate cosmetic product. Variants are still parked until the base types are agreed (section 4), so no variant exists in the data yet.
+**What we sell (decided by Ziyue, 2026-11-29): variants.** A variant (section 4) is a new morph with its own model and its own way of playing, a variation of a base form. It is never only a cosmetic change. Variants are the paid and the earned unit: there are no skins. A player gets a variant by earning it in game, or by buying it in the store with Prisms to skip the grind. Both ways give the same item. Steam Inventory covers **Prisms and bought variants** (see Ownership below). There is no separate cosmetic product. Variants are still parked until the base types are agreed (section 4), so no variant exists in the data yet.
 
 Skip farming (decided): **there is always an option to skip farming, and it is done with Prisms in the market.** Every morph in the game can be bought with Prisms to bypass farming. Spectrums never skip farming.
 - Every `earn` unlock has a `skip` price (the validator requires it).
@@ -828,8 +829,7 @@ Decided questions were removed. v0.70 answered the questions in the first list. 
 1. **Decided (Ziyue, 2026-11-29):** variants are the new morphs we sell. A player earns a variant in play, or buys it with Prisms to skip the grind. Skins are removed. Paid and earned variants are equal in power.
 2. Variants are still parked until the base types are agreed. **When should variant work start**, and who sets the first variants (a human wizard, a human fighter were your examples)?
 3. Does a variant use the **same earn recipe shape** as other morphs (a boss, components, Spectrums), or a lighter one?
-4. Is **anything cosmetic sold apart from a variant** (a title, an outfit, a color option)? Until you say yes, nothing is.
-5. Should a variant that only changes the look cost less than a variant with new skills? (Prices are deferred anyway.)
+4. Is **anything cosmetic sold apart from a variant** (a title, an outfit, a color option)? Until you say yes, nothing is. A look-only variant is not allowed.
 
 **Humanoid base types (draft, waiting for Ziyue)**
 1. Are the six base types right, and is the order of work right (Human first)?

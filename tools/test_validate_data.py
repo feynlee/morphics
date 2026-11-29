@@ -135,12 +135,15 @@ def main():
     def add_variant(d, **kw):
         form = json.loads((d / "forms" / "human.json").read_text())
         form.update({"id": "form.test_variant", "name": "Test Variant", "variant_of": "form.human", "starter": False,
-                     "unlock": {"type": "free"}, "sprite_set": "sprite_set.test_variant"})
+                     "unlock": {"type": "free"}, "sprite_set": "sprite_set.test_variant",
+                     "passives": ["passive.test"]})
         form.pop("limited", None)
         form.update(kw)
         (d / "forms" / "test_variant.json").write_text(json.dumps(form, indent=2) + "\n")
     results.append(case("variant with the same sprite set as its base", "its own sprite_set",
                         lambda d: add_variant(d, variant_of="form.human", sprite_set="")))
+    results.append(case("variant that only changes the look", "must play differently",
+                        lambda d: add_variant(d, passives=json.loads((d / "forms" / "human.json").read_text())["passives"])))
     results.append(case("variant of an unknown form", "unknown form form.nobody",
                         lambda d: add_variant(d, variant_of="form.nobody")))
     results.append(case("variant on a different body type", "same body type node",
@@ -153,7 +156,7 @@ def main():
             fid = f"form.chain{i}"
             form = json.loads((d / "forms" / "human.json").read_text())
             form.update({"id": fid, "name": f"Chain{i}", "variant_of": parent, "starter": False,
-                         "unlock": {"type": "free"}, "sprite_set": f"sprite_set.chain{i}"})
+                         "unlock": {"type": "free"}, "sprite_set": f"sprite_set.chain{i}", "passives": [f"passive.chain{i}"]})
             form.pop("limited", None)
             (d / "forms" / f"chain{i}.json").write_text(json.dumps(form, indent=2) + "\n")
             parent = fid

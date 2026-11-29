@@ -1,5 +1,5 @@
 {
-  "note": "PARKED (Ziyue, 2026-11-29): no variants for now. Set the base types first. No variant forms are in the data. The rules below are kept so they are ready later. Variant model. Decided by Ziyue 2026-11-29: three levels. (1) A body type: the subcategory (for example humanoid). (2) A base type: a body type node under it with its own size (human, elf, orc, dwarf, gnome, halfling), with its base form (the plain form). (3) Variants of a base form (human wizard, human fighter), and variants of variants (dual-wielding fighter, dark wizard). A variant is a form with variant_of set to its parent form's id (the base form or another variant). Everything is on the SAME body type node as the base form, so a variant inherits its body, size, and animations. Different races are NOT variants of each other: each is its own base type. max_depth is how many variant levels may sit under a base form (a proposal, tunable). Variant names and lists are open for Ziyue to fill in. Skins are gone (Ziyue, 2026-11-29): a visual variation is its own form (its own model, `sprite_set`) under a base, which is what a variant is. Variants are what the studio sells (Ziyue, 2026-11-29): a player earns a variant in play (an earn unlock with a craft recipe) or buys it with Prisms to skip the grind (the skip price). A paid variant is equal in power to an earned one.",
+  "note": "PARKED (Ziyue, 2026-11-29): no variants for now. Set the base types first. No variant forms are in the data. The rules below are kept so they are ready later. Variant model. Decided by Ziyue 2026-11-29: three levels. (1) A body type: the subcategory (for example humanoid). (2) A base type: a body type node under it with its own size (human, elf, orc, dwarf, gnome, halfling), with its base form (the plain form). (3) Variants of a base form (human wizard, human fighter), and variants of variants (dual-wielding fighter, dark wizard). A variant is a form with variant_of set to its parent form's id (the base form or another variant). Everything is on the SAME body type node as the base form, so a variant inherits its body, size, and animations. Different races are NOT variants of each other: each is its own base type. max_depth is how many variant levels may sit under a base form (a proposal, tunable). Variant names and lists are open for Ziyue to fill in. Skins are gone (Ziyue, 2026-11-29): a visual variation is its own form (its own model, `sprite_set`) under a base, which is what a variant is. Variants are what the studio sells (Ziyue, 2026-11-29): a player earns a variant in play (an earn unlock with a craft recipe) or buys it with Prisms to skip the grind (the skip price). A paid variant is equal in power to an earned one. Every variant plays differently (Ziyue, 2026-11-29): it must change at least one field in gameplay_fields (skills, presets, passives, stats, tags, or animations). A variant is never only a cosmetic change.",
   "inherits": [
     "base",
     "hitbox"
@@ -27,5 +27,13 @@
   ],
   "same_body_type_node": true,
   "max_depth": 3,
-  "status": "parked"
+  "status": "parked",
+  "gameplay_fields": [
+    "skills",
+    "presets",
+    "passives",
+    "base_stats",
+    "extra_tags",
+    "extra_animations"
+  ]
 }

@@ -50,6 +50,7 @@ Needs the `jsonschema` package. Cross checks:
   and approval by Ziyue Li (a limited morph is not sold in the market unless Ziyue says so)
 - a form's base exists
 - a form's skills exist
+- a variant changes at least one gameplay field from its parent (skills, presets, passives, stats, tags, animations), never only the look
 - there are no skins (Ziyue, 2026-11-29): each visual variation is its own form with its own sprite_set
 Exit code 0 means OK. Exit code 1 means errors.
 """
@@ -596,6 +597,8 @@ def main():
             for key in vr["must_differ"]:
                 if form.get(key) == parent.get(key):
                     errors.append(f"{fid}: a variant must have its own {key}, different from {parent_id}")
+            if not any(form.get(key) != parent.get(key) for key in vr["gameplay_fields"]):
+                errors.append(f"{fid}: a variant must play differently from {parent_id}. Change at least one of {', '.join(vr['gameplay_fields'])}. A variant is never only a cosmetic change")
             for key in form:
                 if key not in vr["may_override"] and key not in vr["inherits"] and key not in ("id", "variant_of"):
                     errors.append(f"{fid}: a variant cannot set {key} (see data/variant_rules.json)")
