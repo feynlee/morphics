@@ -38,13 +38,13 @@ PALETTES = {
     "wolf": {"outline": "#262030", "fur": "#99ADD9", "fur_shade": "#6477B0", "belly": "#F4F4FF", "eyes": "#F2B52E", "accent": "#F59CB0"},
     "hawk": {"outline": "#2A1E1A", "feather": "#D1752F", "feather_shade": "#9C4A22", "cream": "#FFECBC", "cream_shade": "#D9C08A", "gold": "#FFCC38", "dark": "#5C3826"},
     "human": {"outline": "#1E1828", "skin": "#FFC79E", "skin_shade": "#E0A07C", "tunic": "#4D5F94", "tunic_shade": "#333F68",
-              "cape": "#E0354A", "cape_shade": "#A82336", "steel": "#C9D2E0", "steel_shade": "#8E9BB5", "dark": "#3B3350", "gold": "#FFD04A"},
+              "cape": "#E0354A", "cape_shade": "#A82336", "steel": "#C9D2E0", "steel_shade": "#8E9BB5", "dark": "#3B3350", "gold": "#FFD04A", "boots": "#7A5236"},
 }
 # Flat two-tone shading: a palette slot -> the slot used where the surface faces away from the light.
 SHADE = {
     "wolf": {"fur": "fur_shade", "belly": "fur", "accent": "fur_shade"},
     "hawk": {"feather": "feather_shade", "cream": "cream_shade"},
-    "human": {"skin": "skin_shade", "tunic": "tunic_shade", "cape": "cape_shade", "steel": "steel_shade", "gold": "skin_shade"},
+    "human": {"skin": "skin_shade", "tunic": "tunic_shade", "cape": "cape_shade", "steel": "steel_shade", "gold": "skin_shade", "boots": "dark"},
 }
 ALT = {  # a sample skin: same slots, new colors (proves the palette swap)
     "wolf": {"fur": "#E58A4A", "fur_shade": "#B25526", "belly": "#FFE6C4", "accent": "#7A3B2A"},
@@ -147,8 +147,8 @@ CLASS = list(names)                                    # classes found in the al
 CCOL = np.array([hexrgb(slots[n]) for n in CLASS], dtype=np.float32)
 SHADE_IDX = {CLASS.index(k): CLASS.index(v) for k, v in SHADE[form].items()}
 # Small features (eyes, nose, beak tip) get extra weight in the vote so they do not vanish when the render shrinks to the art grid.
-FEATURE = {"wolf": ["eyes", "outline"], "hawk": ["gold", "dark", "outline"], "human": ["outline", "gold"]}
-FEATW = 2.2
+FEATURE = {"wolf": ["eyes", "outline"], "hawk": ["gold", "dark", "outline"], "human": ["outline", "gold", "skin_shade"]}
+FEATW = 3.6
 LUMW = np.array([0.30, 0.59, 0.11], dtype=np.float32)
 
 
@@ -180,6 +180,7 @@ def to_pixel(alb, shd, thr):
     alpha = cov >= 128                                         # more than half of the pixel is covered
     labim = Image.fromarray(lab.astype(np.uint8)).filter(ImageFilter.ModeFilter(3))
     lab = np.asarray(labim)
+    keep = (votes[CLASS.index("outline")] / FEATW > 0.30) & alpha & np.isin(lab, [CLASS.index(c) for c in CLASS if c.startswith("skin")])      # thin dark details on skin (mouth, pupils) must survive the smoothing
     dkim = Image.fromarray((dk * 255).astype(np.uint8)).filter(ImageFilter.ModeFilter(3))
     dk = np.asarray(dkim) > 127
     out = np.zeros((FH, FW), dtype=np.uint8)
@@ -188,6 +189,8 @@ def to_pixel(alb, shd, thr):
             if not alpha[y, x]:
                 continue
             k = int(lab[y, x])
+            if keep[y, x]:
+                k = CLASS.index("outline")
             if (dk[y, x] or ed[y, x]) and k in SHADE_IDX:
                 k = SHADE_IDX[k]
             out[y, x] = names.index(CLASS[k]) + 1                  # PNG index = slot position + 1 (0 is transparent)
@@ -254,6 +257,8 @@ for name in actions:
                 bpy.ops.render.render(write_still=True)
                 pair.append(arr(tmp))
             rendered[(name, d, c)] = tuple(pair)
+            if os.environ.get('DUMP') and name == 'idle' and d == 'down' and c == 0:
+                Image.fromarray((pair[0] * 255).astype(np.uint8)).save('/tmp/claude-0/alb.png'); Image.fromarray((pair[1] * 255).astype(np.uint8)).save('/tmp/claude-0/shd.png')
     for d, src in MIRROR.items():
         for c in range(n):
             rendered[(name, d, c)] = tuple(x[:, ::-1].copy() for x in rendered[(name, src, c)])

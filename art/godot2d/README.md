@@ -66,3 +66,9 @@ The renderer boosts small features (eyes, beak) and draws inner contour lines so
 - Elf and orc are tall 1x2 too and reuse this layout. Dwarf, gnome and halfling stay 1x1 (96 x 96).
 - `HUMAN_W=96` renders a wider frame if you need one.
 - Preview: `human_tall_preview.png` (white box = the 64 x 128 frame).
+
+## Human head, hands and feet
+- The head is 1.3 times bigger (`HEAD_SCALE` in `build_human.py`) so the face reads in a 64 x 128 frame. It has eyes, nose, ears, jaw and chin, and a mouth.
+- Hands are bigger and have thumbs. Boots are longer with a toe cap. The boots use their own palette slot (`boots`, brown). The human palette now has 12 slots, which is the limit.
+- The renderer keeps thin dark details (pupils, mouth) on skin from being smoothed away, and gives the nose and eyes extra weight.
+- In a 12 px head the mouth is still only 1 to 2 px, so it is faint. A larger head or a 96 px frame would help.

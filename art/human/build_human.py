@@ -27,6 +27,18 @@ def Z(z):
     return z * 0.7527 if z <= 0.93 else z - 0.23
 
 
+HK = float(os.environ.get("HEAD_SCALE", "1.3"))   # chibi head: scale of everything above the neck, so the face reads in a small sprite
+
+
+def HZ(z):
+    """z of a head point (raw z, before the chibi warp) after the head is scaled about the neck base."""
+    return Z(1.50) + (Z(z) - Z(1.50)) * HK
+
+
+def HY(y):
+    return 0.02 + (y - 0.02) * HK
+
+
 LEG = 0.84 * 0.7527   # thigh + shin length, used by the crouch math
 
 
@@ -42,7 +54,7 @@ OUTFIT = {
     "colors": {   # linear RGB
         "skin": (1.0, 0.78, 0.62), "skin_shade": (0.94, 0.66, 0.52), "hair": (0.23, 0.20, 0.31),
         "steel": (0.79, 0.82, 0.88), "cape": (0.88, 0.21, 0.29), "tunic": (0.29, 0.35, 0.55),
-        "belt": (1.0, 0.82, 0.29), "trousers": (0.27, 0.27, 0.36), "boots": (0.23, 0.20, 0.31),
+        "belt": (1.0, 0.82, 0.29), "trousers": (0.27, 0.27, 0.36), "boots": (0.195, 0.085, 0.037),
     },
 }
 PIECE = OUTFIT["pieces"]
@@ -65,17 +77,20 @@ SIDE = {
     "shoulder": (0.20, 0.0, 1.38, 0.080, 0.080),
     "elbow": (0.40, 0.0, 1.20, 0.063, 0.063),
     "wrist": (0.55, 0.02, 1.03, 0.055, 0.055),
-    "hand": (0.61, 0.04, 0.95, 0.075, 0.060),
+    "hand": (0.60, 0.05, 0.93, 0.100, 0.088),
     "hip": (0.12, 0.0, 0.93, 0.105, 0.105),
     "knee": (0.12, 0.02, 0.52, 0.088, 0.088),
     "ankle": (0.12, -0.01, 0.12, 0.072, 0.072),
-    "foot": (0.12, 0.06, 0.06, 0.078, 0.10),
-    "toe": (0.12, 0.16, 0.05, 0.072, 0.055),
+    "foot": (0.12, 0.06, 0.06, 0.090, 0.115),
+    "toe": (0.12, 0.19, 0.05, 0.088, 0.066),
 }
 P = {k: (v[0], v[1], Z(v[2]), v[3], v[4]) for k, v in CENTER.items()}
 for k, v in SIDE.items():
     P["L_" + k] = (v[0], v[1], Z(v[2]), v[3], v[4])
     P["R_" + k] = (-v[0], v[1], Z(v[2]), v[3], v[4])
+for _k in ("chin", "head", "crown"):
+    _v = CENTER[_k]
+    P[_k] = (_v[0], HY(_v[1]), HZ(_v[2]), _v[3] * HK, _v[4] * HK)
 E = [("pelvis", "waist"), ("waist", "chest"), ("chest", "neck"), ("neck", "chin"), ("chin", "head"), ("head", "crown")]
 for s in "LR":
     E += [("chest", f"{s}_shoulder"), (f"{s}_shoulder", f"{s}_elbow"), (f"{s}_elbow", f"{s}_wrist"),
@@ -87,23 +102,25 @@ L.clean_and_decimate(body, TARGET_TRIS)
 BODY_TRIS = L.tri_count(body)
 
 # ---------------------------------------------------------------- face features placed on the real surface
-EYE_X, EYE_Z = 0.072, Z(1.71)
+EYE_X, EYE_Z = 0.078 * HK, HZ(1.705)
 eye = L.surface(body, EYE_X, EYE_Z)
-nose_pt = L.surface(body, 0.0, Z(1.655))
-mouth = L.surface(body, 0.0, Z(1.615))
-cheek = L.surface(body, 0.105, Z(1.65))
+nose_pt = L.surface(body, 0.0, HZ(1.660))
+mouth = L.surface(body, 0.0, HZ(1.628))
+cheek = L.surface(body, 0.105 * HK, HZ(1.65))
 assert eye and nose_pt and mouth and cheek, "face surface not found"
 
 # ---------------------------------------------------------------- parts (nose, ears, hair)
 from mathutils import Vector
 parts = [
-    L.sphere("Nose", (0, nose_pt[1] - 0.004, nose_pt[2]), (0.030, 0.032, 0.030), seg=10, rings=6),
-    L.sphere("Jaw", (0, 0.035, Z(1.575)), (0.122, 0.112, 0.072), seg=16, rings=8),
-    L.sphere("Chin", (0, 0.125, Z(1.560)), (0.052, 0.042, 0.040), seg=10, rings=6),
-    L.sphere("Ear_L", (0.165, 0.02, Z(1.69)), (0.030, 0.042, 0.056), seg=10, rings=6),
-    L.sphere("Ear_R", (-0.165, 0.02, Z(1.69)), (0.030, 0.042, 0.056), seg=10, rings=6),
-    L.sphere("Hair", (0, -0.015, Z(1.785)), (0.182, 0.190, 0.140), seg=18, rings=10),
+    L.sphere("Nose", (0, nose_pt[1] - 0.004, nose_pt[2]), (0.040 * HK, 0.044 * HK, 0.040 * HK), seg=10, rings=6),
+    L.sphere("Jaw", (0, HY(0.035), HZ(1.545)), (0.122 * HK, 0.112 * HK, 0.062 * HK), seg=16, rings=8),
+    L.sphere("Chin", (0, HY(0.125), HZ(1.530)), (0.052 * HK, 0.042 * HK, 0.040 * HK), seg=10, rings=6),
+    L.sphere("Ear_L", (0.165 * HK, 0.02, HZ(1.69)), (0.036 * HK, 0.052 * HK, 0.068 * HK), seg=10, rings=6),
+    L.sphere("Ear_R", (-0.165 * HK, 0.02, HZ(1.69)), (0.036 * HK, 0.052 * HK, 0.068 * HK), seg=10, rings=6),
+    L.sphere("Hair", (0, HY(-0.015), HZ(1.785)), (0.182 * HK, 0.190 * HK, 0.140 * HK), seg=18, rings=10),
 ]
+for _sx in (1, -1):   # thumbs
+    parts.append(L.sphere("Thumb_" + ("L" if _sx > 0 else "R"), (_sx * 0.585, 0.11, Z(0.975)), (0.028, 0.048, 0.028), seg=8, rings=5))
 if PIECE["shoulder_armor"]:
     parts += [L.sphere("Pauldron_L", (0.215, 0.0, Z(1.43)), (0.115, 0.10, 0.075), seg=12, rings=8),
               L.sphere("Pauldron_R", (-0.215, 0.0, Z(1.43)), (0.115, 0.10, 0.075), seg=12, rings=8)]
@@ -113,9 +130,9 @@ for i, (bx, by, dx, dy, dz, ln) in enumerate(((0.0, -0.02, 0, -0.35, 0.94, 0.17)
                                                 (-0.05, -0.10, -0.20, -0.80, 0.55, 0.19), (0.0, -0.13, 0, -0.95, 0.20, 0.21),
                                                 (0.12, -0.08, 0.7, -0.6, 0.35, 0.15), (-0.12, -0.08, -0.7, -0.6, 0.35, 0.15))) if PIECE["spiky_hair"] else ():
     d = Vector((dx, dy, dz)).normalized()
-    ln *= 0.85
-    c = Vector((bx, by, Z(1.785) + 0.04)) + d * ln / 2
-    parts.append(L.cone(f"Spike_{i}", tuple(c), 0.040, 0.006, ln, rot=tuple(Vector((0, 0, 1)).rotation_difference(d).to_euler()), verts=7))
+    ln *= 0.85 * HK
+    c = Vector((bx * HK, HY(by), HZ(1.785) + 0.04 * HK)) + d * ln / 2
+    parts.append(L.cone(f"Spike_{i}", tuple(c), 0.040 * HK, 0.006, ln, rot=tuple(Vector((0, 0, 1)).rotation_difference(d).to_euler()), verts=7))
 # cape: a flat panel hanging from the shoulders (follows only the spine and pelvis)
 if PIECE["cape"]:
     parts.append(L.leaf("Cape", (0, -0.14, Z(1.43)), (0, -0.10, -1), 0.78, 0.52, normal=(0, 1, 0), thick=0.02, curve=-0.30, segs=7))
@@ -128,7 +145,7 @@ for o in parts:
     elif o.name == "Cape":
         L.paint(o, lambda x, y, z: CAPE)
     else:
-        L.paint(o, lambda x, y, z: SKIN_SH if o.name.startswith("Ear") else SKIN)
+        L.paint(o, lambda x, y, z: SKIN_SH if o.name.startswith(("Ear", "Nose")) else SKIN)
 
 # ---------------------------------------------------------------- default (plain) paint: traveler clothes
 TUNIC, SASH, TROUSER, BOOT = (lin(COL[k]) for k in ("tunic", "belt", "trousers", "boots"))
@@ -148,13 +165,12 @@ TRIS = L.tri_count(body)
 print("TRIANGLES", TRIS)
 
 features = [
-    (eye, 0.0420, 0.0385, lin((1.0, 1.0, 0.98)), True),                                      # eye white
-    ((eye[0], eye[1], eye[2] - 0.002), 0.0320, 0.0290, lin((0.25, 0.60, 0.35)), True),        # iris
-    ((eye[0], eye[1], eye[2] - 0.003), 0.0180, 0.0160, lin((0.05, 0.05, 0.08)), True),        # pupil
-    ((eye[0] + 0.009, eye[1] + 0.002, eye[2] + 0.011), 0.0105, 0.0085, (1, 1, 1), True),      # highlight
-    ((cheek[0], cheek[1], cheek[2]), 0.040, 0.030, lin((1.0, 0.60, 0.52)), True),             # blush
-    ((0.010, mouth[1], mouth[2]), 0.0120, 0.0090, lin((0.70, 0.20, 0.18)), True),             # mouth
-    ((0.028, mouth[1], mouth[2] + 0.005), 0.0100, 0.0075, lin((0.70, 0.20, 0.18)), True),
+    (eye, 0.0440 * HK, 0.0400 * HK, lin((1.0, 1.0, 0.98)), True),                                      # eye white
+    ((eye[0], eye[1], eye[2] - 0.002), 0.0370 * HK, 0.0335 * HK, lin((0.06, 0.12, 0.09)), True),        # iris
+    ((eye[0], eye[1], eye[2] - 0.003), 0.0220 * HK, 0.0200 * HK, lin((0.03, 0.03, 0.05)), True),        # pupil
+    ((eye[0] + 0.009, eye[1] + 0.002, eye[2] + 0.011), 0.0105 * HK, 0.0085 * HK, (1, 1, 1), True),      # highlight
+    ((cheek[0], cheek[1], cheek[2]), 0.040 * HK, 0.030 * HK, lin((1.0, 0.60, 0.52)), True),             # blush
+    ((0.0, mouth[1], mouth[2]), 0.0420 * HK, 0.0260 * HK, lin((0.05, 0.015, 0.02)), True),             # mouth
 ]
 W = 0.006
 BODY = ("y", -0.145, -0.135)            # the cape hangs behind y = -0.14, so body zones skip it
@@ -166,8 +182,8 @@ zones = [
     *([(STEEL, [("ax", 0.12, 0.13), ("ax", 0.34, 0.33), ("z", Z(1.35), Z(1.36)), ("z", Z(1.52), Z(1.51)), BODY])] if PIECE["shoulder_armor"] else []),   # shoulder armor
     (SASH, [("z", Z(0.895), Z(0.90)), ("z", Z(0.97), Z(0.965)), ("ax", 0.26, 0.25), BODY]),
     *([(CAPE, [("z", Z(1.45), Z(1.455)), ("z", Z(1.53), Z(1.525)), ("ax", 0.15, 0.14)])] if PIECE["scarf"] else []),   # scarf
-    *([(STEEL, [("ax", 0.47, 0.475), ("ax", 0.58, 0.575), ("z", Z(1.12), Z(1.10)), ("z", Z(0.94), Z(0.96))])] if PIECE["bracers"] else []),   # bracers
-    *([(CAPE, [("z", Z(1.735), Z(1.74)), ("z", Z(1.775), Z(1.77))])] if PIECE["headband"] else []),   # headband
+    *([(STEEL, [("ax", 0.45, 0.455), ("ax", 0.53, 0.525), ("z", Z(1.12), Z(1.10)), ("z", Z(0.94), Z(0.96))])] if PIECE["bracers"] else []),   # bracers
+    *([(CAPE, [("z", HZ(1.775), HZ(1.78)), ("z", HZ(1.815), HZ(1.81))])] if PIECE["headband"] else []),   # headband
 ]
 paint_mat = L.paint_material("HumanPaint", features, zones=zones)
 base_path, norm_path = L.bake_and_finish(body, paint_mat, OUT, "human", size=TEX)
@@ -311,7 +327,7 @@ if "--render" in sys.argv or "--sheet" in sys.argv:
     scene.frame_set(1)
 if "--render" in sys.argv:
     views = {"front34": ((3.0, 4.0, 1.2), (0, 0, 0.8), 70), "side": ((5.0, 0.1, 0.9), (0, 0, 0.8), 70),
-             "back34": ((-2.6, -3.6, 1.3), (0, 0, 0.8), 70), "head": ((0.9, 1.7, Z(1.8)), (0, 0.02, Z(1.69)), 100)}
+             "back34": ((-2.6, -3.6, 1.3), (0, 0, 0.8), 70), "head": ((0.7, 2.4, HZ(1.8)), (0, 0.02, HZ(1.65)), 70)}
     for name, (loc, tgt, lens) in views.items():
         L.render_still(os.path.join(OUT, f"human_{name}.png"), L.camera(loc, tgt, name, lens), samples=int(os.environ.get("SAMPLES", "32")))
         print("rendered", name)

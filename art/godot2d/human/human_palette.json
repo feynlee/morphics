@@ -11,7 +11,8 @@
     "steel": "#C9D2E0",
     "steel_shade": "#8E9BB5",
     "dark": "#3B3350",
-    "gold": "#FFD04A"
+    "gold": "#FFD04A",
+    "boots": "#7A5236"
   },
   "note": "A skin is a file with the same slot names and new colors. Slot order is the PNG palette order (index 0 is transparent).",
   "sample_skin": {
@@ -27,7 +28,8 @@
       "steel": "#C9D2E0",
       "steel_shade": "#8E9BB5",
       "dark": "#3B3350",
-      "gold": "#FF9A3C"
+      "gold": "#FF9A3C",
+      "boots": "#7A5236"
     }
   }
 }

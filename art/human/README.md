@@ -12,3 +12,5 @@ Sprites: `python3 -I art/godot2d/render_sprites.py human`. Keep the human palett
 Sprite frame: 64 x 128 px, tall 1 x 2 tiles. See `art/godot2d/README.md`.
 
 No named variants exist yet. Variants are parked.
+
+Head scale: `HEAD_SCALE=1.3` (default). Hands have thumbs. Boots are brown with a toe cap.

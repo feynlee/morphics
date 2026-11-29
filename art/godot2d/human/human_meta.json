@@ -7,10 +7,10 @@
     64,
     128
   ],
-  "pixels_per_meter": 46.3768115942029,
+  "pixels_per_meter": 44.44444444444444,
   "origin_px": [
     32.0,
-    95.82459281850932
+    96.27634589551587
   ],
   "directions": [
     "down",
@@ -27,8 +27,8 @@
     "left": "right",
     "down_left": "down_right"
   },
-  "death_pixels_per_meter": 34.224598930481285,
-  "colors": 11,
+  "death_pixels_per_meter": 32.1608040201005,
+  "colors": 12,
   "art_pixel_scale": 1,
   "style": "flat two-tone, 1 px outline",
   "clips": {
