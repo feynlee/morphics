@@ -2,7 +2,6 @@
   "id": "form.hawk",
   "name": "Hawk",
   "lore": "A plain hawk. The starter winged creature.",
-  "role": "Scout",
   "rarity": "Common",
   "base": "base.flyer.flier.medium",
   "base_stats": {

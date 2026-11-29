@@ -406,7 +406,7 @@ This lets us add forms without code changes.
 | id | Stable unique key |
 | name, lore | Display text |
 | presets[] | Auto-battle style presets the form offers (see section 3d). Data only. |
-| role | Optional. Tank, Striker, Support, Scout, Controller. **Placeholder** until the skill tree is defined (section 4c). The humanoid base types have no role: the player picks a role through the skill tree. |
+| role | Optional and unused. **No form is assigned a role.** The player defines a role through the skill tree (section 4c). |
 | base | Body type: a node in the body-type tree (see section 4b). Sets the sprite rig and shared animations. |
 | extra_animations[] | Optional form-specific animations on top of the base set |
 | base_stats | Speed, power, defense. **Not health or energy:** those are player-level pools. |

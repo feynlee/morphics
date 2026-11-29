@@ -2,7 +2,6 @@
   "id": "form.stone_tortoise",
   "name": "Stone Tortoise",
   "lore": "Slow, very tough, low damage.",
-  "role": "Tank",
   "rarity": "Common",
   "base": "base.walker.shelled.large",
   "base_stats": {

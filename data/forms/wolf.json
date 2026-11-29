@@ -2,7 +2,6 @@
   "id": "form.wolf",
   "name": "Wolf",
   "lore": "A plain wolf. The starter beast.",
-  "role": "Striker",
   "rarity": "Common",
   "base": "base.walker.canine.medium",
   "base_stats": {

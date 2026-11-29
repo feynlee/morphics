@@ -2,7 +2,6 @@
   "id": "form.prism_stag",
   "name": "Prism Stag",
   "lore": "A pass-exclusive support form. Placeholder.",
-  "role": "Support",
   "rarity": "Epic",
   "base": "base.walker.hoofed.medium",
   "base_stats": {

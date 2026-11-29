@@ -2,7 +2,6 @@
   "id": "form.gale_heron",
   "name": "Gale Heron",
   "lore": "Very fast and mobile, fragile.",
-  "role": "Scout",
   "rarity": "Rare",
   "base": "base.flyer.wader.medium",
   "base_stats": {

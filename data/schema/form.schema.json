@@ -31,7 +31,7 @@
         "Scout",
         "Controller"
       ],
-      "description": "Optional. Humanoid base types have no role: the player picks a role through the skill tree."
+      "description": "Optional and unused. Roles are player-defined through the skill tree, so no form is assigned one."
     },
     "rarity": {
       "enum": [

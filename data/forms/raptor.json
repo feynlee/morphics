@@ -2,7 +2,6 @@
   "id": "form.raptor",
   "name": "Raptor",
   "lore": "A plain raptor. The starter bipedal dinosaur.",
-  "role": "Striker",
   "rarity": "Common",
   "base": "base.walker.raptor.medium",
   "base_stats": {
