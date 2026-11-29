@@ -202,11 +202,12 @@ func _test_extras() -> void:
 	await r.take_turn()
 	_check(p.cell.x < 6, "retreat: below the Health setting the fighter heads for the start zone")
 	p.hp = 90.0
+	var held_cell: Vector2i = p.cell
 	r = PresetRunner.new(p, "preset.aggressive")
 	r.preset = {"id": "preset.test", "name": "Test", "range": "close", "retreat": {"enabled": true, "hp_below_pct": 50}, "rules": [{"option": "hold_position", "when": "always"}]}
 	r.reset()
 	await r.take_turn()
-	_check(p.cell == Vector2i(6, 2), "retreat: above the Health setting the fighter does not retreat")
+	_check(p.cell == held_cell, "retreat: above the Health setting the fighter does not retreat")
 
 	p.release_tiles()
 	b.occupancy.clear()

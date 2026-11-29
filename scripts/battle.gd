@@ -102,7 +102,11 @@ func new_battle(new_seed: int) -> void:
 	result = ""
 	for f in fighters:
 		if is_instance_valid(f):
-			f.queue_free()
+			# An old fight loop may still be inside a step of this fighter. Mark it dead so that
+			# loop stops, and free the node a little later.
+			f.dead = true
+			f.visible = false
+			get_tree().create_timer(2.0).timeout.connect(f.queue_free)
 	fighters.clear()
 	enemies.clear()
 	fx.clear()

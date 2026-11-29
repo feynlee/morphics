@@ -294,6 +294,10 @@ func _test_morph_lock() -> void:
 			b._morph_step(1)
 			b._morph_step(1)
 			b._morph_step(1)
+			var waited: int = 0
+			while b.player.stepping and waited < 60:      # a morph during a step waits for the step to end
+				await get_tree().physics_frame
+				waited += 1
 			_check(b.player.form_id == "form.wolf", "in a fight: three morph presses in one round give one morph")
 			break
 	Engine.time_scale = 1.0
@@ -322,7 +326,10 @@ func _test_movement_and_acting() -> void:
 
 	# Move then act. The hawk has 15 speed (3 tiles) and a basic attack with a range of 1.5 tiles
 	# (data/prototype/m1_battle.json). It moves only until the target is in range, then it stops.
-	var attack: Array = [{"option": "basic_attack", "target": "nearest_enemy", "when": "always"}]
+	var attack: Array = [
+		{"option": "basic_attack", "target": "nearest_enemy", "when": "always"},
+		{"option": "hold_position", "when": "always"},
+	]
 	var reach_px: float = 0.0
 
 	# Full budget: the target is 4 tiles away. The hawk needs all 3 tiles to get in range, then attacks.
@@ -336,13 +343,13 @@ func _test_movement_and_acting() -> void:
 	_check(w[1].hp < hp0, "move then act: the attack lands in the same turn as the walk")
 	_check(ra.idx == 1, "move then act: the action is done, the loop moves on")
 
-	# Early stop: the target is 3 tiles away. The hawk is in range after 1 tile and stops there,
-	# although 2 tiles of movement are left.
+	# Early stop: the target is 3 tiles away. The hawk is in range (1.5 tiles) after 2 tiles and stops
+	# there, although 1 tile of movement is left.
 	w = _setup("form.hawk", Vector2i(0, 2), "form.hawk", Vector2i(3, 2))
 	ra = _runner(w[0], attack)
 	hp0 = w[1].hp
 	await ra.take_turn()
-	_check(w[0].cell.x == 1, "early stop: the hawk stops after 1 tile, as soon as the target is in range (cell %d)" % w[0].cell.x)
+	_check(w[0].cell.x == 2, "early stop: the hawk stops after 2 of its 3 tiles, as soon as the target is in range (cell %d)" % w[0].cell.x)
 	_check(w[1].hp < hp0, "early stop: the hawk attacks after the short walk")
 
 	# Already in range: no movement at all.
