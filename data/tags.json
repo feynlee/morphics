@@ -16,18 +16,6 @@
       "needs_approval": false
     },
     {
-      "id": "bird",
-      "group": "body_class",
-      "description": "Body class: a bird body.",
-      "needs_approval": false
-    },
-    {
-      "id": "swimmer",
-      "group": "body_class",
-      "description": "Body class: a swimmer body.",
-      "needs_approval": false
-    },
-    {
       "id": "short",
       "group": "body_class",
       "description": "Body group: a short body. Carried by dwarf, gnome, and halfling (Ziyue, 2026-11-29).",
@@ -82,18 +70,6 @@
       "needs_approval": true
     },
     {
-      "id": "talons",
-      "group": "body_part",
-      "description": "Talons for gripping and striking.",
-      "needs_approval": true
-    },
-    {
-      "id": "beak",
-      "group": "body_part",
-      "description": "A beak.",
-      "needs_approval": true
-    },
-    {
       "id": "horns",
       "group": "body_part",
       "description": "Horns or antlers.",
@@ -109,18 +85,6 @@
       "id": "tail",
       "group": "body_part",
       "description": "A strong tail.",
-      "needs_approval": true
-    },
-    {
-      "id": "wings",
-      "group": "body_part",
-      "description": "Wings that can fly.",
-      "needs_approval": true
-    },
-    {
-      "id": "fins",
-      "group": "body_part",
-      "description": "Fins or flippers.",
       "needs_approval": true
     },
     {
@@ -187,12 +151,6 @@
         "horns",
         "agile"
       ]
-    },
-    {
-      "id": "large",
-      "group": "body_class",
-      "description": "Body group: a large body. Moves a shark or flier to the large footprint (2x2). Name to confirm with Ziyue.",
-      "needs_approval": false
     }
   ]
 }

@@ -1,0 +1,1088 @@
+{
+  "status": "deferred",
+  "note": "DEFERRED (Ziyue, 2026-11-29): this iteration has no swimmers and no flyers. These records were taken out of the active data so the validator does not check them and the game does not load them. They are kept here, not deleted, so they can come back by moving each record back into its data file.",
+  "bases": [
+    {
+      "id": "base.flier",
+      "name": "Flier",
+      "status": "planned",
+      "examples": "Hawk, eagle, roc, dragon (for now)",
+      "sprite_rig": "sprite_rig.flier",
+      "sprite_set": "sprite_set.flier",
+      "gait": "Flap, glide and dive. Short legs for perching.",
+      "required_animations": [
+        "idle",
+        "walk",
+        "run",
+        "jump",
+        "attack_basic",
+        "skill_1",
+        "skill_2",
+        "ultimate",
+        "morph_in",
+        "morph_out",
+        "hit",
+        "death"
+      ],
+      "spectrum": "yellow",
+      "description": "A winged creature that usually stands and walks on two legs. It has two wings.",
+      "footprint": "standard",
+      "footprint_by_tag": {
+        "large": "large"
+      }
+    },
+    {
+      "id": "base.wader",
+      "name": "Wader",
+      "status": "planned",
+      "examples": "Heron, crane",
+      "sprite_rig": "sprite_rig.wader",
+      "sprite_set": "sprite_set.wader",
+      "gait": "Tall wading steps on long legs. Slow takeoff.",
+      "required_animations": [
+        "idle",
+        "walk",
+        "run",
+        "jump",
+        "attack_basic",
+        "skill_1",
+        "skill_2",
+        "ultimate",
+        "morph_in",
+        "morph_out",
+        "hit",
+        "death"
+      ],
+      "spectrum": "yellow",
+      "description": "",
+      "footprint": "standard"
+    },
+    {
+      "id": "base.shark",
+      "name": "Shark",
+      "status": "planned",
+      "examples": "Reef shark, great white, hammerhead",
+      "sprite_rig": "sprite_rig.shark",
+      "sprite_set": "sprite_set.shark",
+      "gait": "Side-to-side tail sweep, constant forward swimming, turns by banking.",
+      "required_animations": [
+        "idle",
+        "walk",
+        "run",
+        "jump",
+        "attack_basic",
+        "skill_1",
+        "skill_2",
+        "ultimate",
+        "morph_in",
+        "morph_out",
+        "hit",
+        "death"
+      ],
+      "spectrum": "blue",
+      "description": "The first swimmer body type (Ziyue).",
+      "footprint": "long",
+      "footprint_by_tag": {
+        "large": "large"
+      }
+    }
+  ],
+  "forms": [
+    {
+      "id": "form.hawk",
+      "name": "Hawk",
+      "lore": "A plain hawk. The starter winged creature.",
+      "rarity": "Common",
+      "base": "base.flier",
+      "skills": [
+        "skill.hawk.basic",
+        "skill.hawk.dive",
+        "skill.hawk.screech",
+        "skill.hawk.swoop"
+      ],
+      "passives": [],
+      "unlock": {
+        "type": "earn",
+        "craft": {
+          "morphic": "Hawk Morphic",
+          "source_boss": "boss.hawk",
+          "components": [
+            {
+              "item": "item.hawk.feather",
+              "count": 3
+            },
+            {
+              "item": "item.hawk.talon",
+              "count": 1
+            },
+            {
+              "item": "item.hawk.essence",
+              "count": 1
+            }
+          ],
+          "spectrum": {
+            "id": "yellow",
+            "amount": 50
+          }
+        },
+        "skip": {
+          "prisms": "deferred"
+        }
+      },
+      "starter": true,
+      "tree_start": "node.scout_1",
+      "sprite_set": ""
+    },
+    {
+      "id": "form.gale_heron",
+      "name": "Gale Heron",
+      "lore": "Very fast and mobile, fragile.",
+      "rarity": "Rare",
+      "base": "base.wader",
+      "skills": [
+        "skill.gale_heron.basic",
+        "skill.gale_heron.wind_glide",
+        "skill.gale_heron.feather_volley",
+        "skill.gale_heron.storm_lift"
+      ],
+      "passives": [],
+      "unlock": {
+        "type": "earn",
+        "craft": {
+          "morphic": "Gale Heron Morphic",
+          "source_boss": "boss.gale_heron",
+          "components": [
+            {
+              "item": "item.gale_heron.plume",
+              "count": 3
+            },
+            {
+              "item": "item.gale_heron.beak",
+              "count": 1
+            },
+            {
+              "item": "item.gale_heron.essence",
+              "count": 1
+            }
+          ],
+          "spectrum": {
+            "id": "yellow",
+            "amount": 80
+          }
+        },
+        "skip": {
+          "prisms": "deferred"
+        }
+      },
+      "starter": false,
+      "tree_start": "node.scout_2",
+      "sprite_set": ""
+    }
+  ],
+  "skills": [
+    {
+      "id": "skill.hawk.screech",
+      "name": "Screech",
+      "type": "buff",
+      "cooldown": 12,
+      "cost": 0,
+      "effects": [
+        {
+          "kind": "status",
+          "amount": 4
+        }
+      ],
+      "vfx": ""
+    },
+    {
+      "id": "skill.hawk.dive",
+      "name": "Dive",
+      "type": "move",
+      "cooldown": 5,
+      "cost": 0,
+      "effects": [
+        {
+          "kind": "push",
+          "amount": 8
+        }
+      ],
+      "vfx": ""
+    },
+    {
+      "id": "skill.hawk.basic",
+      "name": "Talon Strike",
+      "type": "attack",
+      "cooldown": 0.6,
+      "cost": 0,
+      "effects": [
+        {
+          "kind": "damage",
+          "amount": 7
+        }
+      ],
+      "vfx": ""
+    },
+    {
+      "id": "skill.hawk.swoop",
+      "name": "Swoop",
+      "type": "attack",
+      "cooldown": 34,
+      "cost": 0,
+      "effects": [
+        {
+          "kind": "damage",
+          "amount": 20
+        }
+      ],
+      "vfx": ""
+    },
+    {
+      "id": "skill.gale_heron.wind_glide",
+      "name": "Wind Glide",
+      "type": "move",
+      "cooldown": 3,
+      "cost": 0,
+      "effects": [
+        {
+          "kind": "push",
+          "amount": 6
+        }
+      ],
+      "vfx": ""
+    },
+    {
+      "id": "skill.gale_heron.storm_lift",
+      "name": "Storm Lift",
+      "type": "buff",
+      "cooldown": 38,
+      "cost": 0,
+      "effects": [
+        {
+          "kind": "status",
+          "amount": 6
+        }
+      ],
+      "vfx": ""
+    },
+    {
+      "id": "skill.gale_heron.feather_volley",
+      "name": "Feather Volley",
+      "type": "attack",
+      "cooldown": 5,
+      "cost": 0,
+      "effects": [
+        {
+          "kind": "damage",
+          "amount": 16
+        }
+      ],
+      "vfx": ""
+    },
+    {
+      "id": "skill.gale_heron.basic",
+      "name": "Gale Heron Strike",
+      "type": "attack",
+      "cooldown": 0.6,
+      "cost": 0,
+      "effects": [
+        {
+          "kind": "damage",
+          "amount": 8
+        }
+      ],
+      "vfx": ""
+    }
+  ],
+  "drops": [
+    {
+      "source": "wild_enemy",
+      "match": "body_type_color",
+      "spectrum": "yellow",
+      "chance": 0.03,
+      "amount_min": 1,
+      "amount_max": 3
+    },
+    {
+      "source": "wild_enemy",
+      "match": "body_type_color",
+      "spectrum": "blue",
+      "chance": 0.03,
+      "amount_min": 1,
+      "amount_max": 3
+    }
+  ],
+  "boss_drops": [
+    {
+      "boss": "boss.gale_heron",
+      "form_id": "form.gale_heron",
+      "roll_chance_solo": 0.2,
+      "loot_table": "loot.boss.gale_heron.materials"
+    },
+    {
+      "boss": "boss.hawk",
+      "form_id": "form.hawk",
+      "roll_chance_solo": 0.2,
+      "loot_table": "loot.boss.hawk.materials"
+    }
+  ],
+  "loot_tables": [
+    {
+      "id": "loot.boss.gale_heron.materials",
+      "entries": [
+        {
+          "item": "item.gale_heron.plume",
+          "weight": 60
+        },
+        {
+          "item": "item.gale_heron.beak",
+          "weight": 20
+        },
+        {
+          "item": "item.gale_heron.essence",
+          "weight": 20
+        }
+      ]
+    },
+    {
+      "id": "loot.boss.hawk.materials",
+      "entries": [
+        {
+          "item": "item.hawk.feather",
+          "weight": 60
+        },
+        {
+          "item": "item.hawk.talon",
+          "weight": 20
+        },
+        {
+          "item": "item.hawk.essence",
+          "weight": 20
+        }
+      ]
+    }
+  ],
+  "skill_tree_nodes": [
+    {
+      "id": "node.base_flier",
+      "name": "Body type: flier",
+      "region": "base",
+      "restricted_to_base": "base.flier"
+    },
+    {
+      "id": "node.base_wader",
+      "name": "Body type: wader",
+      "region": "base",
+      "restricted_to_base": "base.wader"
+    },
+    {
+      "id": "node.base_shark",
+      "name": "Body type: shark",
+      "region": "base",
+      "restricted_to_base": "base.shark"
+    }
+  ],
+  "skill_tree_edges": [
+    [
+      "node.origin",
+      "node.base_flier"
+    ],
+    [
+      "node.origin",
+      "node.base_wader"
+    ],
+    [
+      "node.origin",
+      "node.base_shark"
+    ]
+  ],
+  "animations": [
+    {
+      "id": "fly",
+      "category": "locomotion",
+      "frames": 6,
+      "loop": true,
+      "description": "Flapping flight.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.flier",
+        "base.wader"
+      ]
+    },
+    {
+      "id": "glide",
+      "category": "locomotion",
+      "frames": 4,
+      "loop": true,
+      "description": "Glide without flapping.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.flier",
+        "base.wader"
+      ]
+    },
+    {
+      "id": "swim",
+      "category": "locomotion",
+      "frames": 6,
+      "loop": true,
+      "description": "Swimming movement.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.shark"
+      ]
+    },
+    {
+      "id": "peck",
+      "category": "combat",
+      "frames": 4,
+      "loop": false,
+      "description": "Fast beak strike.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.flier",
+        "base.wader"
+      ]
+    },
+    {
+      "id": "talon_strike",
+      "category": "combat",
+      "frames": 5,
+      "loop": false,
+      "description": "Strike with talons.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.flier"
+      ]
+    },
+    {
+      "id": "dive_attack",
+      "category": "combat",
+      "frames": 7,
+      "loop": false,
+      "description": "Swoop down from above onto a target.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.flier"
+      ]
+    },
+    {
+      "id": "wing_buffet",
+      "category": "combat",
+      "frames": 6,
+      "loop": false,
+      "description": "Beat the wings to push or hit.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.flier",
+        "base.wader"
+      ]
+    },
+    {
+      "id": "ram",
+      "category": "combat",
+      "frames": 5,
+      "loop": false,
+      "description": "Body-slam a target (swimmers).",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.shark"
+      ]
+    },
+    {
+      "id": "emote_preen",
+      "category": "idle_emote",
+      "frames": 6,
+      "loop": false,
+      "description": "Preen the feathers (birds).",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.flier",
+        "base.wader"
+      ]
+    }
+  ],
+  "abilities": [
+    {
+      "id": "peck",
+      "name": "Peck",
+      "kind": "melee",
+      "animation": "peck",
+      "requires_all": [
+        "beak"
+      ]
+    },
+    {
+      "id": "talon_strike",
+      "name": "Talon strike",
+      "kind": "melee",
+      "animation": "talon_strike",
+      "requires_all": [
+        "talons"
+      ]
+    },
+    {
+      "id": "dive_attack",
+      "name": "Dive attack",
+      "kind": "melee",
+      "animation": "dive_attack",
+      "requires_all": [
+        "wings",
+        "talons"
+      ]
+    },
+    {
+      "id": "wing_buffet",
+      "name": "Wing buffet",
+      "kind": "melee",
+      "animation": "wing_buffet",
+      "requires_all": [
+        "wings"
+      ]
+    },
+    {
+      "id": "ram",
+      "name": "Ram",
+      "kind": "melee",
+      "animation": "ram",
+      "requires_all": [
+        "swimmer"
+      ]
+    },
+    {
+      "id": "fly",
+      "name": "Fly",
+      "kind": "movement",
+      "animation": "fly",
+      "requires_all": [
+        "wings"
+      ]
+    },
+    {
+      "id": "glide",
+      "name": "Glide",
+      "kind": "movement",
+      "animation": "glide",
+      "requires_all": [
+        "wings"
+      ]
+    },
+    {
+      "id": "swim",
+      "name": "Swim",
+      "kind": "movement",
+      "animation": "swim",
+      "requires_all": [
+        "fins"
+      ]
+    }
+  ],
+  "body_type_abilities": [
+    {
+      "base": "base.shark",
+      "tags": [
+        "swimmer",
+        "jaws",
+        "tail",
+        "fins",
+        "agile"
+      ],
+      "allowed": [
+        "bite",
+        "tail_swipe",
+        "ram",
+        "dodge_roll",
+        "swim"
+      ],
+      "allowed_kinds": [
+        "melee",
+        "movement"
+      ],
+      "denied": [
+        {
+          "abilities": [
+            "melee_weapon",
+            "ranged_weapon"
+          ],
+          "reason": "No hands to hold a weapon."
+        },
+        {
+          "abilities": [
+            "cast_spell",
+            "channel_heal",
+            "cast_buff",
+            "summon"
+          ],
+          "reason": "Spellcasting is for humanoids (Ziyue, 2026-11-29)."
+        },
+        {
+          "abilities": [
+            "grab"
+          ],
+          "reason": "No hands."
+        },
+        {
+          "abilities": [
+            "scratch"
+          ],
+          "reason": "No claws on this body."
+        },
+        {
+          "abilities": [
+            "pounce"
+          ],
+          "reason": "Body is not built for leaping attacks."
+        },
+        {
+          "abilities": [
+            "charge"
+          ],
+          "reason": "Body is not built for ramming."
+        },
+        {
+          "abilities": [
+            "gore"
+          ],
+          "reason": "No horns or antlers."
+        },
+        {
+          "abilities": [
+            "stomp"
+          ],
+          "reason": "Body is too light to stomp."
+        },
+        {
+          "abilities": [
+            "kick"
+          ],
+          "reason": "Legs are not built for kicks."
+        },
+        {
+          "abilities": [
+            "peck"
+          ],
+          "reason": "No beak."
+        },
+        {
+          "abilities": [
+            "talon_strike"
+          ],
+          "reason": "No talons."
+        },
+        {
+          "abilities": [
+            "dive_attack",
+            "fly",
+            "glide"
+          ],
+          "reason": "Cannot fly."
+        },
+        {
+          "abilities": [
+            "wing_buffet"
+          ],
+          "reason": "No wings."
+        },
+        {
+          "abilities": [
+            "elemental_burst"
+          ],
+          "reason": "Needs the elemental tag. A form gets it individually (for example Ember Fox)."
+        },
+        {
+          "abilities": [
+            "howl"
+          ],
+          "reason": "No howl."
+        },
+        {
+          "abilities": [
+            "roar"
+          ],
+          "reason": "No roar."
+        },
+        {
+          "abilities": [
+            "screech"
+          ],
+          "reason": "No screech."
+        },
+        {
+          "abilities": [
+            "guard"
+          ],
+          "reason": "This body type does not guard."
+        },
+        {
+          "abilities": [
+            "shell_withdraw"
+          ],
+          "reason": "No shell."
+        },
+        {
+          "abilities": [
+            "healing_howl"
+          ],
+          "reason": "Needs the caster tag. A beast form could get it later (to decide)."
+        }
+      ]
+    },
+    {
+      "base": "base.flier",
+      "tags": [
+        "bird",
+        "beak",
+        "talons",
+        "wings",
+        "agile",
+        "voice_screech"
+      ],
+      "allowed": [
+        "peck",
+        "talon_strike",
+        "dive_attack",
+        "wing_buffet",
+        "screech",
+        "dodge_roll",
+        "fly",
+        "glide"
+      ],
+      "allowed_kinds": [
+        "buff",
+        "melee",
+        "movement"
+      ],
+      "denied": [
+        {
+          "abilities": [
+            "melee_weapon",
+            "ranged_weapon"
+          ],
+          "reason": "No hands to hold a weapon."
+        },
+        {
+          "abilities": [
+            "cast_spell",
+            "channel_heal",
+            "cast_buff",
+            "summon"
+          ],
+          "reason": "Spellcasting is for humanoids (Ziyue, 2026-11-29)."
+        },
+        {
+          "abilities": [
+            "grab"
+          ],
+          "reason": "No hands."
+        },
+        {
+          "abilities": [
+            "bite"
+          ],
+          "reason": "Jaw shape does not fit this body."
+        },
+        {
+          "abilities": [
+            "scratch"
+          ],
+          "reason": "No claws on this body."
+        },
+        {
+          "abilities": [
+            "pounce"
+          ],
+          "reason": "Body is not built for leaping attacks."
+        },
+        {
+          "abilities": [
+            "tail_swipe"
+          ],
+          "reason": "No strong tail."
+        },
+        {
+          "abilities": [
+            "charge"
+          ],
+          "reason": "Body is not built for ramming."
+        },
+        {
+          "abilities": [
+            "gore"
+          ],
+          "reason": "No horns or antlers."
+        },
+        {
+          "abilities": [
+            "stomp"
+          ],
+          "reason": "Body is too light to stomp."
+        },
+        {
+          "abilities": [
+            "kick"
+          ],
+          "reason": "Legs are not built for kicks."
+        },
+        {
+          "abilities": [
+            "ram"
+          ],
+          "reason": "Not a swimmer."
+        },
+        {
+          "abilities": [
+            "elemental_burst"
+          ],
+          "reason": "Needs the elemental tag. A form gets it individually (for example Ember Fox)."
+        },
+        {
+          "abilities": [
+            "howl"
+          ],
+          "reason": "No howl."
+        },
+        {
+          "abilities": [
+            "roar"
+          ],
+          "reason": "No roar."
+        },
+        {
+          "abilities": [
+            "guard"
+          ],
+          "reason": "This body type does not guard."
+        },
+        {
+          "abilities": [
+            "shell_withdraw"
+          ],
+          "reason": "No shell."
+        },
+        {
+          "abilities": [
+            "swim"
+          ],
+          "reason": "Cannot swim."
+        },
+        {
+          "abilities": [
+            "healing_howl"
+          ],
+          "reason": "Needs the caster tag. A beast form could get it later (to decide)."
+        }
+      ]
+    },
+    {
+      "base": "base.wader",
+      "tags": [
+        "bird",
+        "beak",
+        "wings",
+        "voice_screech"
+      ],
+      "allowed": [
+        "peck",
+        "wing_buffet",
+        "screech",
+        "fly",
+        "glide"
+      ],
+      "allowed_kinds": [
+        "buff",
+        "melee",
+        "movement"
+      ],
+      "denied": [
+        {
+          "abilities": [
+            "melee_weapon",
+            "ranged_weapon"
+          ],
+          "reason": "No hands to hold a weapon."
+        },
+        {
+          "abilities": [
+            "cast_spell",
+            "channel_heal",
+            "cast_buff",
+            "summon"
+          ],
+          "reason": "Spellcasting is for humanoids (Ziyue, 2026-11-29)."
+        },
+        {
+          "abilities": [
+            "grab"
+          ],
+          "reason": "No hands."
+        },
+        {
+          "abilities": [
+            "bite"
+          ],
+          "reason": "Jaw shape does not fit this body."
+        },
+        {
+          "abilities": [
+            "scratch"
+          ],
+          "reason": "No claws on this body."
+        },
+        {
+          "abilities": [
+            "pounce"
+          ],
+          "reason": "Body is not built for leaping attacks."
+        },
+        {
+          "abilities": [
+            "tail_swipe"
+          ],
+          "reason": "No strong tail."
+        },
+        {
+          "abilities": [
+            "charge"
+          ],
+          "reason": "Body is not built for ramming."
+        },
+        {
+          "abilities": [
+            "gore"
+          ],
+          "reason": "No horns or antlers."
+        },
+        {
+          "abilities": [
+            "stomp"
+          ],
+          "reason": "Body is too light to stomp."
+        },
+        {
+          "abilities": [
+            "kick"
+          ],
+          "reason": "Legs are not built for kicks."
+        },
+        {
+          "abilities": [
+            "talon_strike"
+          ],
+          "reason": "No talons."
+        },
+        {
+          "abilities": [
+            "dive_attack"
+          ],
+          "reason": "Cannot fly."
+        },
+        {
+          "abilities": [
+            "ram"
+          ],
+          "reason": "Not a swimmer."
+        },
+        {
+          "abilities": [
+            "elemental_burst"
+          ],
+          "reason": "Needs the elemental tag. A form gets it individually (for example Ember Fox)."
+        },
+        {
+          "abilities": [
+            "howl"
+          ],
+          "reason": "No howl."
+        },
+        {
+          "abilities": [
+            "roar"
+          ],
+          "reason": "No roar."
+        },
+        {
+          "abilities": [
+            "guard"
+          ],
+          "reason": "This body type does not guard."
+        },
+        {
+          "abilities": [
+            "shell_withdraw"
+          ],
+          "reason": "No shell."
+        },
+        {
+          "abilities": [
+            "dodge_roll"
+          ],
+          "reason": "Body is not agile enough for a roll."
+        },
+        {
+          "abilities": [
+            "swim"
+          ],
+          "reason": "Cannot swim."
+        },
+        {
+          "abilities": [
+            "healing_howl"
+          ],
+          "reason": "Needs the caster tag. A beast form could get it later (to decide)."
+        }
+      ]
+    }
+  ],
+  "tags": [
+    {
+      "id": "bird",
+      "group": "body_class",
+      "description": "Body class: a bird body.",
+      "needs_approval": false
+    },
+    {
+      "id": "swimmer",
+      "group": "body_class",
+      "description": "Body class: a swimmer body.",
+      "needs_approval": false
+    },
+    {
+      "id": "talons",
+      "group": "body_part",
+      "description": "Talons for gripping and striking.",
+      "needs_approval": true
+    },
+    {
+      "id": "beak",
+      "group": "body_part",
+      "description": "A beak.",
+      "needs_approval": true
+    },
+    {
+      "id": "wings",
+      "group": "body_part",
+      "description": "Wings that can fly.",
+      "needs_approval": true
+    },
+    {
+      "id": "fins",
+      "group": "body_part",
+      "description": "Fins or flippers.",
+      "needs_approval": true
+    },
+    {
+      "id": "large",
+      "group": "body_class",
+      "description": "Body group: a large body. Moves a shark or flier to the large footprint (2x2). Name to confirm with Ziyue.",
+      "needs_approval": false
+    }
+  ]
+}

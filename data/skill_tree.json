@@ -58,18 +58,6 @@
       "region": "control"
     },
     {
-      "id": "node.base_flier",
-      "name": "Body type: flier",
-      "region": "base",
-      "restricted_to_base": "base.flier"
-    },
-    {
-      "id": "node.base_wader",
-      "name": "Body type: wader",
-      "region": "base",
-      "restricted_to_base": "base.wader"
-    },
-    {
       "id": "node.base_beast",
       "name": "Body type: four-legged beast",
       "region": "base",
@@ -134,12 +122,6 @@
       "name": "Body type: tyrant",
       "region": "base",
       "restricted_to_base": "base.tyrant"
-    },
-    {
-      "id": "node.base_shark",
-      "name": "Body type: shark",
-      "region": "base",
-      "restricted_to_base": "base.shark"
     }
   ],
   "edges": [
@@ -205,14 +187,6 @@
     ],
     [
       "node.origin",
-      "node.base_flier"
-    ],
-    [
-      "node.origin",
-      "node.base_wader"
-    ],
-    [
-      "node.origin",
       "node.base_beast"
     ],
     [
@@ -230,10 +204,6 @@
     [
       "node.origin",
       "node.base_tyrant"
-    ],
-    [
-      "node.origin",
-      "node.base_shark"
     ],
     [
       "node.origin",

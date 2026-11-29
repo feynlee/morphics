@@ -17,40 +17,6 @@
     ]
   },
   {
-    "id": "loot.boss.gale_heron.materials",
-    "entries": [
-      {
-        "item": "item.gale_heron.plume",
-        "weight": 60
-      },
-      {
-        "item": "item.gale_heron.beak",
-        "weight": 20
-      },
-      {
-        "item": "item.gale_heron.essence",
-        "weight": 20
-      }
-    ]
-  },
-  {
-    "id": "loot.boss.hawk.materials",
-    "entries": [
-      {
-        "item": "item.hawk.feather",
-        "weight": 60
-      },
-      {
-        "item": "item.hawk.talon",
-        "weight": 20
-      },
-      {
-        "item": "item.hawk.essence",
-        "weight": 20
-      }
-    ]
-  },
-  {
     "id": "loot.boss.raptor.materials",
     "entries": [
       {

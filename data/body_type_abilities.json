@@ -146,52 +146,6 @@
       ]
     },
     {
-      "id": "peck",
-      "name": "Peck",
-      "kind": "melee",
-      "animation": "peck",
-      "requires_all": [
-        "beak"
-      ]
-    },
-    {
-      "id": "talon_strike",
-      "name": "Talon strike",
-      "kind": "melee",
-      "animation": "talon_strike",
-      "requires_all": [
-        "talons"
-      ]
-    },
-    {
-      "id": "dive_attack",
-      "name": "Dive attack",
-      "kind": "melee",
-      "animation": "dive_attack",
-      "requires_all": [
-        "wings",
-        "talons"
-      ]
-    },
-    {
-      "id": "wing_buffet",
-      "name": "Wing buffet",
-      "kind": "melee",
-      "animation": "wing_buffet",
-      "requires_all": [
-        "wings"
-      ]
-    },
-    {
-      "id": "ram",
-      "name": "Ram",
-      "kind": "melee",
-      "animation": "ram",
-      "requires_all": [
-        "swimmer"
-      ]
-    },
-    {
       "id": "elemental_burst",
       "name": "Elemental burst",
       "kind": "ranged",
@@ -254,33 +208,6 @@
       "animation": "dodge_roll",
       "requires_all": [
         "agile"
-      ]
-    },
-    {
-      "id": "fly",
-      "name": "Fly",
-      "kind": "movement",
-      "animation": "fly",
-      "requires_all": [
-        "wings"
-      ]
-    },
-    {
-      "id": "glide",
-      "name": "Glide",
-      "kind": "movement",
-      "animation": "glide",
-      "requires_all": [
-        "wings"
-      ]
-    },
-    {
-      "id": "swim",
-      "name": "Swim",
-      "kind": "movement",
-      "animation": "swim",
-      "requires_all": [
-        "fins"
       ]
     },
     {
@@ -370,38 +297,6 @@
         },
         {
           "abilities": [
-            "peck"
-          ],
-          "reason": "No beak."
-        },
-        {
-          "abilities": [
-            "talon_strike"
-          ],
-          "reason": "No talons."
-        },
-        {
-          "abilities": [
-            "dive_attack",
-            "fly",
-            "glide"
-          ],
-          "reason": "Cannot fly."
-        },
-        {
-          "abilities": [
-            "wing_buffet"
-          ],
-          "reason": "No wings."
-        },
-        {
-          "abilities": [
-            "ram"
-          ],
-          "reason": "Not a swimmer."
-        },
-        {
-          "abilities": [
             "elemental_burst"
           ],
           "reason": "Needs the elemental tag. A form gets it individually (for example Ember Fox)."
@@ -429,12 +324,6 @@
             "shell_withdraw"
           ],
           "reason": "No shell."
-        },
-        {
-          "abilities": [
-            "swim"
-          ],
-          "reason": "Cannot swim."
         },
         {
           "abilities": [
@@ -469,11 +358,6 @@
             "gore",
             "stomp",
             "kick",
-            "peck",
-            "talon_strike",
-            "dive_attack",
-            "wing_buffet",
-            "ram",
             "elemental_burst",
             "howl",
             "roar",
@@ -481,9 +365,6 @@
             "guard",
             "shell_withdraw",
             "dodge_roll",
-            "fly",
-            "glide",
-            "swim",
             "healing_howl"
           ],
           "reason": "Needs a family tag (canine, feline, hoofed) or a body-part tag. Spellcasting and weapons are not for beasts (Ziyue, 2026-11-29)."
@@ -564,38 +445,6 @@
         },
         {
           "abilities": [
-            "peck"
-          ],
-          "reason": "No beak."
-        },
-        {
-          "abilities": [
-            "talon_strike"
-          ],
-          "reason": "No talons."
-        },
-        {
-          "abilities": [
-            "dive_attack",
-            "fly",
-            "glide"
-          ],
-          "reason": "Cannot fly."
-        },
-        {
-          "abilities": [
-            "wing_buffet"
-          ],
-          "reason": "No wings."
-        },
-        {
-          "abilities": [
-            "ram"
-          ],
-          "reason": "Not a swimmer."
-        },
-        {
-          "abilities": [
             "elemental_burst"
           ],
           "reason": "Needs the elemental tag. A form gets it individually (for example Ember Fox)."
@@ -623,12 +472,6 @@
             "dodge_roll"
           ],
           "reason": "Body is not agile enough for a roll."
-        },
-        {
-          "abilities": [
-            "swim"
-          ],
-          "reason": "Cannot swim."
         },
         {
           "abilities": [
@@ -703,38 +546,6 @@
         },
         {
           "abilities": [
-            "peck"
-          ],
-          "reason": "No beak."
-        },
-        {
-          "abilities": [
-            "talon_strike"
-          ],
-          "reason": "No talons."
-        },
-        {
-          "abilities": [
-            "dive_attack",
-            "fly",
-            "glide"
-          ],
-          "reason": "Cannot fly."
-        },
-        {
-          "abilities": [
-            "wing_buffet"
-          ],
-          "reason": "No wings."
-        },
-        {
-          "abilities": [
-            "ram"
-          ],
-          "reason": "Not a swimmer."
-        },
-        {
-          "abilities": [
             "elemental_burst"
           ],
           "reason": "Needs the elemental tag. A form gets it individually (for example Ember Fox)."
@@ -768,12 +579,6 @@
             "dodge_roll"
           ],
           "reason": "Body is not agile enough for a roll."
-        },
-        {
-          "abilities": [
-            "swim"
-          ],
-          "reason": "Cannot swim."
         },
         {
           "abilities": [
@@ -855,38 +660,6 @@
         },
         {
           "abilities": [
-            "peck"
-          ],
-          "reason": "No beak."
-        },
-        {
-          "abilities": [
-            "talon_strike"
-          ],
-          "reason": "No talons."
-        },
-        {
-          "abilities": [
-            "dive_attack",
-            "fly",
-            "glide"
-          ],
-          "reason": "Cannot fly."
-        },
-        {
-          "abilities": [
-            "wing_buffet"
-          ],
-          "reason": "No wings."
-        },
-        {
-          "abilities": [
-            "ram"
-          ],
-          "reason": "Not a swimmer."
-        },
-        {
-          "abilities": [
             "elemental_burst"
           ],
           "reason": "Needs the elemental tag. A form gets it individually (for example Ember Fox)."
@@ -914,12 +687,6 @@
             "shell_withdraw"
           ],
           "reason": "No shell."
-        },
-        {
-          "abilities": [
-            "swim"
-          ],
-          "reason": "Cannot swim."
         },
         {
           "abilities": [
@@ -998,38 +765,6 @@
         },
         {
           "abilities": [
-            "peck"
-          ],
-          "reason": "No beak."
-        },
-        {
-          "abilities": [
-            "talon_strike"
-          ],
-          "reason": "No talons."
-        },
-        {
-          "abilities": [
-            "dive_attack",
-            "fly",
-            "glide"
-          ],
-          "reason": "Cannot fly."
-        },
-        {
-          "abilities": [
-            "wing_buffet"
-          ],
-          "reason": "No wings."
-        },
-        {
-          "abilities": [
-            "ram"
-          ],
-          "reason": "Not a swimmer."
-        },
-        {
-          "abilities": [
             "elemental_burst"
           ],
           "reason": "Needs the elemental tag. A form gets it individually (for example Ember Fox)."
@@ -1063,466 +798,6 @@
             "dodge_roll"
           ],
           "reason": "Body is not agile enough for a roll."
-        },
-        {
-          "abilities": [
-            "swim"
-          ],
-          "reason": "Cannot swim."
-        },
-        {
-          "abilities": [
-            "healing_howl"
-          ],
-          "reason": "Needs the caster tag. A beast form could get it later (to decide)."
-        }
-      ]
-    },
-    {
-      "base": "base.shark",
-      "tags": [
-        "swimmer",
-        "jaws",
-        "tail",
-        "fins",
-        "agile"
-      ],
-      "allowed": [
-        "bite",
-        "tail_swipe",
-        "ram",
-        "dodge_roll",
-        "swim"
-      ],
-      "allowed_kinds": [
-        "melee",
-        "movement"
-      ],
-      "denied": [
-        {
-          "abilities": [
-            "melee_weapon",
-            "ranged_weapon"
-          ],
-          "reason": "No hands to hold a weapon."
-        },
-        {
-          "abilities": [
-            "cast_spell",
-            "channel_heal",
-            "cast_buff",
-            "summon"
-          ],
-          "reason": "Spellcasting is for humanoids (Ziyue, 2026-11-29)."
-        },
-        {
-          "abilities": [
-            "grab"
-          ],
-          "reason": "No hands."
-        },
-        {
-          "abilities": [
-            "scratch"
-          ],
-          "reason": "No claws on this body."
-        },
-        {
-          "abilities": [
-            "pounce"
-          ],
-          "reason": "Body is not built for leaping attacks."
-        },
-        {
-          "abilities": [
-            "charge"
-          ],
-          "reason": "Body is not built for ramming."
-        },
-        {
-          "abilities": [
-            "gore"
-          ],
-          "reason": "No horns or antlers."
-        },
-        {
-          "abilities": [
-            "stomp"
-          ],
-          "reason": "Body is too light to stomp."
-        },
-        {
-          "abilities": [
-            "kick"
-          ],
-          "reason": "Legs are not built for kicks."
-        },
-        {
-          "abilities": [
-            "peck"
-          ],
-          "reason": "No beak."
-        },
-        {
-          "abilities": [
-            "talon_strike"
-          ],
-          "reason": "No talons."
-        },
-        {
-          "abilities": [
-            "dive_attack",
-            "fly",
-            "glide"
-          ],
-          "reason": "Cannot fly."
-        },
-        {
-          "abilities": [
-            "wing_buffet"
-          ],
-          "reason": "No wings."
-        },
-        {
-          "abilities": [
-            "elemental_burst"
-          ],
-          "reason": "Needs the elemental tag. A form gets it individually (for example Ember Fox)."
-        },
-        {
-          "abilities": [
-            "howl"
-          ],
-          "reason": "No howl."
-        },
-        {
-          "abilities": [
-            "roar"
-          ],
-          "reason": "No roar."
-        },
-        {
-          "abilities": [
-            "screech"
-          ],
-          "reason": "No screech."
-        },
-        {
-          "abilities": [
-            "guard"
-          ],
-          "reason": "This body type does not guard."
-        },
-        {
-          "abilities": [
-            "shell_withdraw"
-          ],
-          "reason": "No shell."
-        },
-        {
-          "abilities": [
-            "healing_howl"
-          ],
-          "reason": "Needs the caster tag. A beast form could get it later (to decide)."
-        }
-      ]
-    },
-    {
-      "base": "base.flier",
-      "tags": [
-        "bird",
-        "beak",
-        "talons",
-        "wings",
-        "agile",
-        "voice_screech"
-      ],
-      "allowed": [
-        "peck",
-        "talon_strike",
-        "dive_attack",
-        "wing_buffet",
-        "screech",
-        "dodge_roll",
-        "fly",
-        "glide"
-      ],
-      "allowed_kinds": [
-        "buff",
-        "melee",
-        "movement"
-      ],
-      "denied": [
-        {
-          "abilities": [
-            "melee_weapon",
-            "ranged_weapon"
-          ],
-          "reason": "No hands to hold a weapon."
-        },
-        {
-          "abilities": [
-            "cast_spell",
-            "channel_heal",
-            "cast_buff",
-            "summon"
-          ],
-          "reason": "Spellcasting is for humanoids (Ziyue, 2026-11-29)."
-        },
-        {
-          "abilities": [
-            "grab"
-          ],
-          "reason": "No hands."
-        },
-        {
-          "abilities": [
-            "bite"
-          ],
-          "reason": "Jaw shape does not fit this body."
-        },
-        {
-          "abilities": [
-            "scratch"
-          ],
-          "reason": "No claws on this body."
-        },
-        {
-          "abilities": [
-            "pounce"
-          ],
-          "reason": "Body is not built for leaping attacks."
-        },
-        {
-          "abilities": [
-            "tail_swipe"
-          ],
-          "reason": "No strong tail."
-        },
-        {
-          "abilities": [
-            "charge"
-          ],
-          "reason": "Body is not built for ramming."
-        },
-        {
-          "abilities": [
-            "gore"
-          ],
-          "reason": "No horns or antlers."
-        },
-        {
-          "abilities": [
-            "stomp"
-          ],
-          "reason": "Body is too light to stomp."
-        },
-        {
-          "abilities": [
-            "kick"
-          ],
-          "reason": "Legs are not built for kicks."
-        },
-        {
-          "abilities": [
-            "ram"
-          ],
-          "reason": "Not a swimmer."
-        },
-        {
-          "abilities": [
-            "elemental_burst"
-          ],
-          "reason": "Needs the elemental tag. A form gets it individually (for example Ember Fox)."
-        },
-        {
-          "abilities": [
-            "howl"
-          ],
-          "reason": "No howl."
-        },
-        {
-          "abilities": [
-            "roar"
-          ],
-          "reason": "No roar."
-        },
-        {
-          "abilities": [
-            "guard"
-          ],
-          "reason": "This body type does not guard."
-        },
-        {
-          "abilities": [
-            "shell_withdraw"
-          ],
-          "reason": "No shell."
-        },
-        {
-          "abilities": [
-            "swim"
-          ],
-          "reason": "Cannot swim."
-        },
-        {
-          "abilities": [
-            "healing_howl"
-          ],
-          "reason": "Needs the caster tag. A beast form could get it later (to decide)."
-        }
-      ]
-    },
-    {
-      "base": "base.wader",
-      "tags": [
-        "bird",
-        "beak",
-        "wings",
-        "voice_screech"
-      ],
-      "allowed": [
-        "peck",
-        "wing_buffet",
-        "screech",
-        "fly",
-        "glide"
-      ],
-      "allowed_kinds": [
-        "buff",
-        "melee",
-        "movement"
-      ],
-      "denied": [
-        {
-          "abilities": [
-            "melee_weapon",
-            "ranged_weapon"
-          ],
-          "reason": "No hands to hold a weapon."
-        },
-        {
-          "abilities": [
-            "cast_spell",
-            "channel_heal",
-            "cast_buff",
-            "summon"
-          ],
-          "reason": "Spellcasting is for humanoids (Ziyue, 2026-11-29)."
-        },
-        {
-          "abilities": [
-            "grab"
-          ],
-          "reason": "No hands."
-        },
-        {
-          "abilities": [
-            "bite"
-          ],
-          "reason": "Jaw shape does not fit this body."
-        },
-        {
-          "abilities": [
-            "scratch"
-          ],
-          "reason": "No claws on this body."
-        },
-        {
-          "abilities": [
-            "pounce"
-          ],
-          "reason": "Body is not built for leaping attacks."
-        },
-        {
-          "abilities": [
-            "tail_swipe"
-          ],
-          "reason": "No strong tail."
-        },
-        {
-          "abilities": [
-            "charge"
-          ],
-          "reason": "Body is not built for ramming."
-        },
-        {
-          "abilities": [
-            "gore"
-          ],
-          "reason": "No horns or antlers."
-        },
-        {
-          "abilities": [
-            "stomp"
-          ],
-          "reason": "Body is too light to stomp."
-        },
-        {
-          "abilities": [
-            "kick"
-          ],
-          "reason": "Legs are not built for kicks."
-        },
-        {
-          "abilities": [
-            "talon_strike"
-          ],
-          "reason": "No talons."
-        },
-        {
-          "abilities": [
-            "dive_attack"
-          ],
-          "reason": "Cannot fly."
-        },
-        {
-          "abilities": [
-            "ram"
-          ],
-          "reason": "Not a swimmer."
-        },
-        {
-          "abilities": [
-            "elemental_burst"
-          ],
-          "reason": "Needs the elemental tag. A form gets it individually (for example Ember Fox)."
-        },
-        {
-          "abilities": [
-            "howl"
-          ],
-          "reason": "No howl."
-        },
-        {
-          "abilities": [
-            "roar"
-          ],
-          "reason": "No roar."
-        },
-        {
-          "abilities": [
-            "guard"
-          ],
-          "reason": "This body type does not guard."
-        },
-        {
-          "abilities": [
-            "shell_withdraw"
-          ],
-          "reason": "No shell."
-        },
-        {
-          "abilities": [
-            "dodge_roll"
-          ],
-          "reason": "Body is not agile enough for a roll."
-        },
-        {
-          "abilities": [
-            "swim"
-          ],
-          "reason": "Cannot swim."
         },
         {
           "abilities": [

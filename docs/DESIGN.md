@@ -5,6 +5,8 @@ All mechanics, names, and art are original.
 
 The old 3D and Unreal plan is gone. Its project, rigs, and docs were removed. They stay in git history on PR #1's branch. A 2D sprite pipeline is a follow-up.
 
+**Scope of this iteration (Ziyue, 2026-11-29): land creatures only.** The first iteration has **humanoids and beasts** (walking land creatures, including the shelled, dinosaur, raptor, and tyrant types). **No swimmers and no flyers.** The shark, flier, and wader body types, the Hawk and Gale Heron forms, their skills, bosses, drops, animations, abilities, and tags are **deferred, not deleted**: they are in `data/deferred/flyers_and_swimmers.json` and the validator does not read them. The Yellow and Blue Spectrums stay in `data/spectrums.json` but nothing drops them yet.
+
 Not set yet: the speed, power, and defense numbers (not designed), the health and Spirit values, the heights of the 1x1 humanoids (estimates), and the tag names (all open for Ziyue).
 
 ## 1. Pitch
@@ -85,7 +87,7 @@ Assumed (to confirm):
 - **Morph action:** a **sprite-set swap with a short transition** (a flash, burst, or dissolve effect, about 0.3 to 0.6 s, visual only, no input lock). The player keeps position, facing, health, and Spirit (see "Player-level pools" in section 4). The cooldown (5 to 10 s, tunable) is in the morph rules in section 3. The transition must look great, because it is the key moment.
 - **No skins (Ziyue, 2026-11-29).** A visual variation is a new form with its own model (`sprite_set`), under a base (section 4, variants, which are parked). The art tools may use palette and outfit options to build a model faster, but that is art-side only. A form's silhouette stays inside its hitbox size range.
 - The **hitbox is a 2D shape** (circle or capsule) on the ground plane. It must match the gameplay size, not only the sprite.
-- **Flyers** (open, section 9): in top-down 2D a Flyer moves over water and low obstacles on a flying layer. It is proposed as a collision layer, not a height.
+- **Flyers are deferred** (no flyers this iteration, Ziyue, 2026-11-29). When they come back, a flyer moves over water and low obstacles on a flying layer (a collision layer, not a height).
 
 ## 2d. Single player first, with engine-neutral hooks
 **Decided (Ziyue, 2026-11-29): the game is single player. The multiplayer plan comes much later, after the single-player game is FINISHED, and only if Ziyue raises it. Until then, do not spend work or discussion on it.** The only multiplayer work now is to keep a few **hooks** in the code, so that adding it later is not a rewrite:
@@ -132,8 +134,8 @@ Target length: a few minutes. It is mostly presentation, so it is cheap to build
 - There is **one starter per starter slot**. Each starter is a very basic form of its body type, so the choice shows the variety of the game on the first screen.
 - The starter the player picks is **granted free** in setup. All the other starters are **free to acquire through farming and gameplay** (decided). They are marked `starter: true` in their JSON.
 - Validator rule: **at most one starter per body type, and every Spectrum color used by an active body type has at least one starter**. A starter's unlock type is `free` or `earn`, never `buy`, `pass`, or `event`. It can still be skipped with Prisms like any earned form.
-- **Starters look very plain and basic**: a plain archetype of the body type (a plain wolf, a plain hawk, a plain raptor, a plain human). No elemental or special theme. Themed morphs are variations that players **farm for**. Example: Ember Fox is a farmable variant of the beast, and a plain Wolf is the starter.
-- Flier and Raptor starters are part of the plan now (Hawk and Raptor). Their body types are still `planned` until the art exists.
+- **Starters look very plain and basic**: a plain archetype of the body type (a plain wolf, a plain raptor, a plain human). No elemental or special theme. Themed morphs are variations that players **farm for**. Example: Ember Fox is a farmable variant of the beast, and a plain Wolf is the starter.
+- The Raptor starter is part of the plan (its body type is still `planned` until the art exists). **No Flier starter this iteration** (no flyers, Ziyue, 2026-11-29): the Hawk moved to the deferred list.
 
 Starter slots:
 
@@ -141,8 +143,7 @@ Starter slots:
 |---|---|---|---|---|
 | 1 | Humanoid (Red) | active | Human | Elf, Orc, Dwarf, Gnome, Halfling (placeholders) |
 | 2 | Beast (Green) | active | Wolf | Ember Fox, Prism Stag |
-| 3 | Flier (Yellow) | planned | Hawk | none yet |
-| 4 | Raptor (Green) | planned | Raptor | none yet |
+| 3 | Raptor (Green) | planned | Raptor | none yet |
 
 Notes:
 - The starter names are placeholders. Stats are not designed yet. Starters stay plain.
@@ -236,11 +237,11 @@ Fights do not happen in the open world. They happen on a **battle map**.
 
 | Category | Animations (frames per facing, x3 for total) | Total frames |
 |---|---|---|
-| locomotion | `walk` (6), `run` (6), `jump` (5), `dodge_roll` (5*), `fly` (6*), `glide` (4*), `swim` (6*) | 114 |
-| idle_emote | `idle` (4), `idle_alt` (6), `emote_wave` (6*), `emote_sniff` (6*), `emote_preen` (6*) | 84 |
+| locomotion | `walk` (6), `run` (6), `jump` (5), `dodge_roll` (5*) | 66 |
+| idle_emote | `idle` (4), `idle_alt` (6), `emote_wave` (6*), `emote_sniff` (6*) | 66 |
 | reaction | `hit` (3), `death` (6), `victory` (6), `stun` (4) | 57 |
 | transition | `morph_in` (6), `morph_out` (6) | 36 |
-| combat | `attack_basic` (5), `skill_1` (6), `skill_2` (6), `ultimate` (10), `bite` (5*), `scratch` (5*), `pounce` (7*), `tail_swipe` (5*), `charge` (6*), `gore` (5*), `stomp` (6*), `kick` (5*), `peck` (4*), `talon_strike` (5*), `dive_attack` (7*), `wing_buffet` (6*), `ram` (5*), `grab` (6*), `melee_weapon` (6*), `ranged_weapon` (6*) | 348 |
+| combat | `attack_basic` (5), `skill_1` (6), `skill_2` (6), `ultimate` (10), `bite` (5*), `scratch` (5*), `pounce` (7*), `tail_swipe` (5*), `charge` (6*), `gore` (5*), `stomp` (6*), `kick` (5*), `grab` (6*), `melee_weapon` (6*), `ranged_weapon` (6*) | 267 |
 | magic | `cast_spell` (8*), `summon` (8*), `elemental_burst` (7*) | 69 |
 | support | `channel_heal` (8*), `cast_buff` (6*), `howl` (7*), `roar` (7*), `screech` (6*), `guard` (3*), `shell_withdraw` (6*) | 129 |
 | interaction | `use_interactable` (5) | 15 |
@@ -261,9 +262,6 @@ Fights do not happen in the open world. They happen on a **battle map**.
 | Four-legged dinosaur | beast, jaws, horns, tail, stout, voice_roar | bite, tail_swipe, charge, gore, stomp, roar | melee_weapon, ranged_weapon (No hands to hold a weapon); cast_spell, channel_heal, cast_buff, summon (Spellcasting is for humanoids (Ziyue, 2026-11-29)); grab (No hands); scratch (No claws on this body); pounce (Body is not built for leaping attacks); kick (Legs are not built for kicks); peck (No beak); talon_strike (No talons); dive_attack, fly, glide (Cannot fly); wing_buffet (No wings); ram (Not a swimmer); elemental_burst (Needs the elemental tag. A form gets it individually (for example Ember Fox)); howl (No howl); screech (No screech); guard (This body type does not guard); shell_withdraw (No shell); dodge_roll (Body is not agile enough for a roll); swim (Cannot swim); healing_howl (Needs the caster tag. A beast form could get it later (to decide)) |
 | Raptor (bipedal dinosaur) | beast, jaws, claws, tail, agile, voice_screech | bite, scratch, pounce, tail_swipe, screech, dodge_roll | melee_weapon, ranged_weapon (No hands to hold a weapon); cast_spell, channel_heal, cast_buff, summon (Spellcasting is for humanoids (Ziyue, 2026-11-29)); grab (No hands); charge (Body is not built for ramming); gore (No horns or antlers); stomp (Body is too light to stomp); kick (Legs are not built for kicks); peck (No beak); talon_strike (No talons); dive_attack, fly, glide (Cannot fly); wing_buffet (No wings); ram (Not a swimmer); elemental_burst (Needs the elemental tag. A form gets it individually (for example Ember Fox)); howl (No howl); roar (No roar); guard (This body type does not guard); shell_withdraw (No shell); swim (Cannot swim); healing_howl (Needs the caster tag. A beast form could get it later (to decide)) |
 | Tyrant (bipedal dinosaur) | beast, jaws, tail, stout, voice_roar | bite, tail_swipe, charge, stomp, roar | melee_weapon, ranged_weapon (No hands to hold a weapon); cast_spell, channel_heal, cast_buff, summon (Spellcasting is for humanoids (Ziyue, 2026-11-29)); grab (No hands); scratch (No claws on this body); pounce (Body is not built for leaping attacks); gore (No horns or antlers); kick (Legs are not built for kicks); peck (No beak); talon_strike (No talons); dive_attack, fly, glide (Cannot fly); wing_buffet (No wings); ram (Not a swimmer); elemental_burst (Needs the elemental tag. A form gets it individually (for example Ember Fox)); howl (No howl); screech (No screech); guard (This body type does not guard); shell_withdraw (No shell); dodge_roll (Body is not agile enough for a roll); swim (Cannot swim); healing_howl (Needs the caster tag. A beast form could get it later (to decide)) |
-| Shark | swimmer, jaws, tail, fins, agile | bite, tail_swipe, ram, dodge_roll, swim | melee_weapon, ranged_weapon (No hands to hold a weapon); cast_spell, channel_heal, cast_buff, summon (Spellcasting is for humanoids (Ziyue, 2026-11-29)); grab (No hands); scratch (No claws on this body); pounce (Body is not built for leaping attacks); charge (Body is not built for ramming); gore (No horns or antlers); stomp (Body is too light to stomp); kick (Legs are not built for kicks); peck (No beak); talon_strike (No talons); dive_attack, fly, glide (Cannot fly); wing_buffet (No wings); elemental_burst (Needs the elemental tag. A form gets it individually (for example Ember Fox)); howl (No howl); roar (No roar); screech (No screech); guard (This body type does not guard); shell_withdraw (No shell); healing_howl (Needs the caster tag. A beast form could get it later (to decide)) |
-| Flier (bird) | bird, beak, talons, wings, agile, voice_screech | peck, talon_strike, dive_attack, wing_buffet, screech, dodge_roll, fly, glide | melee_weapon, ranged_weapon (No hands to hold a weapon); cast_spell, channel_heal, cast_buff, summon (Spellcasting is for humanoids (Ziyue, 2026-11-29)); grab (No hands); bite (Jaw shape does not fit this body); scratch (No claws on this body); pounce (Body is not built for leaping attacks); tail_swipe (No strong tail); charge (Body is not built for ramming); gore (No horns or antlers); stomp (Body is too light to stomp); kick (Legs are not built for kicks); ram (Not a swimmer); elemental_burst (Needs the elemental tag. A form gets it individually (for example Ember Fox)); howl (No howl); roar (No roar); guard (This body type does not guard); shell_withdraw (No shell); swim (Cannot swim); healing_howl (Needs the caster tag. A beast form could get it later (to decide)) |
-| Wader (bird) | bird, beak, wings, voice_screech | peck, wing_buffet, screech, fly, glide | melee_weapon, ranged_weapon (No hands to hold a weapon); cast_spell, channel_heal, cast_buff, summon (Spellcasting is for humanoids (Ziyue, 2026-11-29)); grab (No hands); bite (Jaw shape does not fit this body); scratch (No claws on this body); pounce (Body is not built for leaping attacks); tail_swipe (No strong tail); charge (Body is not built for ramming); gore (No horns or antlers); stomp (Body is too light to stomp); kick (Legs are not built for kicks); talon_strike (No talons); dive_attack (Cannot fly); ram (Not a swimmer); elemental_burst (Needs the elemental tag. A form gets it individually (for example Ember Fox)); howl (No howl); roar (No roar); guard (This body type does not guard); shell_withdraw (No shell); dodge_roll (Body is not agile enough for a roll); swim (Cannot swim); healing_howl (Needs the caster tag. A beast form could get it later (to decide)) |
 
 - **Exceptions** now work through tags (see the tag model below): a humanoid form that gets the `jaws` or `claws` tag can bite or scratch. The tag needs Ziyue's approval.
 
@@ -297,9 +295,6 @@ Shared animations: 16, 270 frames (x3 facings included).
 | `base.quadruped_dino` | 6 | 102 | 22 | 372 |
 | `base.raptor` | 6 | 99 | 22 | 369 |
 | `base.tyrant` | 5 | 87 | 21 | 357 |
-| `base.shark` | 5 | 78 | 21 | 348 |
-| `base.flier` | 10 | 168 | 26 | 438 |
-| `base.wader` | 6 | 96 | 22 | 366 |
 
 - Total frames include the 3 unique facings. Example: one new body-type-specific ability animation of 6 frames costs 18 sprite frames. A new body type costs about **350 to 470 frames** with the draft list, plus its skill effects.
 - Variants (section 4, "Base forms and variants") add **no** frames of their own. A variant that adds signature moves adds only those animations.
@@ -310,11 +305,10 @@ Shared animations: 16, 270 frames (x3 facings included).
 2. The **elemental burst** (fire, frost, and so on, without casting) now needs the `elemental` tag on a form (Ember Fox has it). Is that the right way, or should whole body types have it?
 3. Humanoids cannot bite or scratch (your rule). Should they get a basic **unarmed strike** (punch) and **kick**, with and without weapons? Is a **grab** for humanoids only?
 4. Can beasts **guard** or **dodge**? The draft lets heavy beasts and shelled forms guard, and agile ones roll.
-5. Birds: may they **cast** anything? The draft gives fliers screech and dive, and waders only peck, wing buffet, and screech. A bird with the `caster` tag could cast.
-6. Should **swimmers** have anything beyond bite, ram, and tail swipe?
+5. Birds and swimmers are **deferred** (no flyers or swimmers this iteration, Ziyue, 2026-11-29), so their ability questions wait.
 7. Morph in a fight: do you agree with the draft (cooldowns keep running per form, the current action is cancelled, the loop restarts, unusable actions are skipped)?
 8. Frame counts: are 4 to 10 frames per animation (at 10 fps) the right level of smoothness for hard pixel art?
-9. Which body types need animations first for M1 (the human, the wolf, and the hawk)?
+9. Which body types need animations first for M1 (the human and the wolf, plus the raptor if it is the third)?
 10. **Tag names and the tag list** (open: you will decide the names later). Which tags need your approval before a form can have them? The draft says body-part, build, voice, and caster tags need it. A beast with the `caster` tag (the healing howl idea): do you want that as a kind of form later?
 
 ## 3c. Earning a morph: bosses, components, Morphics
@@ -458,8 +452,8 @@ Six base types under the humanoid body type (`base.humanoid`, Red). The old "Wan
 A **body type** is a node in `data/bases/`. It is the group of forms that share one **sprite rig**, gait, base sprite set, Spectrum color, animations, and ability tags. A form declares one body type, or one **base type** under it. Only the humanoid has base types (human, elf, orc, dwarf, gnome, halfling).
 
 **Cleanup decision (Ziyue, 2026-11-29).** The old groups and sizes are gone:
-- **No Walker, Swimmer, or Flyer groups.** Ids have no group segment: `base.humanoid`, `base.beast`, `base.flier`. If the data ever needs a group, it uses **tags**.
-- **No size nodes** (small, medium, large). **Size is the footprint class** (section 1b) and **size tags** such as `small`, `short`, and `large`. A body type has a default `footprint`, and `footprint_by_tag` changes it for forms that carry a tag.
+- **No Walker, Swimmer, or Flyer groups.** Ids have no group segment: `base.humanoid`, `base.beast`, `base.raptor`. If the data ever needs a group, it uses **tags**.
+- **No size nodes** (small, medium, large). **Size is the footprint class** (section 1b) and **size tags** such as `small` and `short`. A body type has a default `footprint`, and `footprint_by_tag` changes it for forms that carry a tag.
 - **No beast nodes** for canine, feline, heavy, or hoofed. All four-legged beasts share the one **`base.beast`** body type. The family is a **tag** (`canine`, `feline`, `hoofed`). The family tag grants the family's body parts and build (`grants` in `data/tags.json`), so a form with `canine` can bite and howl.
 
 | Body type | Id | Color | Footprint | Forms and notes |
@@ -470,15 +464,13 @@ A **body type** is a node in `data/bases/`. It is the group of forms that share 
 | Four-legged dinosaur | `base.quadruped_dino` | Green | large 2x2 | Planned |
 | Raptor | `base.raptor` | Green | standard 1x1 | Raptor (planned) |
 | Tyrant | `base.tyrant` | Green | massive 3x3 | Planned |
-| Shark | `base.shark` | Blue | long 2x1; `large` is 2x2 | Planned |
-| Flier | `base.flier` | Yellow | standard 1x1; `large` is 2x2 | Hawk (planned) |
-| Wader | `base.wader` | Yellow | standard 1x1 | Gale Heron (planned) |
+| Deferred: Shark, Flier, Wader | `base.shark`, `base.flier`, `base.wader` | Blue, Yellow | (shark long 2x1, large 2x2; flier and wader standard 1x1, flier large 2x2) | **Deferred** (no swimmers or flyers this iteration). In `data/deferred/flyers_and_swimmers.json`, with the Hawk and Gale Heron forms |
 
 **Beast footprint (Ziyue, 2026-11-29):** beasts are `long` (2x1) by default, which covers wolf, lion, and bear. Fox, cat, and skunk carry the `small` tag and are `standard` (1x1).
 
-**Beast family tags (Ziyue, 2026-11-29):** fox and wolf carry `canine`. Cat and lion carry `feline`. These are added on top of the tags a form already has. **Bear and skunk carry the `beast` tag** (every beast does, from the body type) and **no family tag**, because Ziyue has none for them. The skunk also carries `small`, so it is 1x1. The bear has no `small`, so it is 2x1. Neither needs a special place in the tree: tags do the work. The `hoofed` tag is new: it keeps the Prism Stag's hoofed abilities now that the hoofed body type is gone. The `large` tag is new too (for a large shark or flier). Both names are open and need Ziyue's check.
+**Beast family tags (Ziyue, 2026-11-29):** fox and wolf carry `canine`. Cat and lion carry `feline`. These are added on top of the tags a form already has. **Bear and skunk carry the `beast` tag** (every beast does, from the body type) and **no family tag**, because Ziyue has none for them. The skunk also carries `small`, so it is 1x1. The bear has no `small`, so it is 2x1. Neither needs a special place in the tree: tags do the work. The `hoofed` tag is new: it keeps the Prism Stag's hoofed abilities now that the hoofed body type is gone. The name is open and need Ziyue's check.
 
-**Movement rule (Ziyue, earlier):** a creature that flies is a flier even if it can also walk (so the Gale Heron is Yellow). A seal needs its own swimmer body type later (Blue). **No otter for now.** A dragon is a Yellow flier for now. A werewolf and a fox-person are humanoids (Red). No winged humanoids or centaurs for now. Raptor and Tyrant stay Green.
+**Movement rule (Ziyue, earlier):** a creature that flies is a flier even if it can also walk (so the Gale Heron is Yellow). **Swimmers and flyers are deferred for this iteration (Ziyue, 2026-11-29).** A seal needs its own swimmer body type later (Blue). **No otter for now.** A dragon is a Yellow flier for now. A werewolf and a fox-person are humanoids (Red). No winged humanoids or centaurs for now. Raptor and Tyrant stay Green.
 
 **Base type heights** (`height` on a base type, in meters): the real height a humanoid base type stands for, with `reference_m` averages, a `variation_pct`, and the resulting `min_m` and `max_m`. Hitboxes are checked against it, and the validator checks that `min_m` and `max_m` match. Human (Ziyue): males 6 ft (1.83 m), females 5 ft 6 in (1.68 m), plus or minus 10 percent, so **1.51 to 2.01 m**. **Heights follow the tile category (Ziyue, 2026-11-29):** every 1x2 humanoid uses the Human's range. The 1x1 humanoids are estimates to confirm.
 
@@ -638,9 +630,9 @@ Spectrum colors (placeholders, set in `data/spectrums.json`; each body type name
 |---|---|---|
 | Red | `#E5484D` | Humanoid |
 | Orange | `#F76B15` | reserved for expansion, unused |
-| Yellow | `#E5B800` | Fliers (Flier, Wader) |
+| Yellow | `#E5B800` | Fliers (deferred, nothing drops it yet) |
 | Green | `#30A46C` | Beast body types (Beast, Shelled, Four-legged dinosaur, Raptor, Tyrant) |
-| Blue | `#3E63DD` | Swimmers (Shark first) |
+| Blue | `#3E63DD` | Swimmers (deferred, nothing drops it yet) |
 | Purple | `#8E4EC6` | reserved for expansion, unused |
 
 Rules:
@@ -702,8 +694,8 @@ Platform notes: Steam is the storefront. Steam takes a share of sales, so plan b
 Decided by Ziyue: players **earn Spectrums as rare drops by defeating regular enemies of a morph category out in the wild** (for example regular Ember Foxes). **Bosses never drop Spectrums.** Bosses drop only crafting components (section 3c). This keeps Spectrum farming in the open world and component farming in dungeons.
 
 **Rules**
-- Enemies belong to a **body type** in the body-type tree (for example beast, flier). Enemy design follows the same tree.
-- Defeating an enemy of a body type can drop **that body type's Spectrum color**. Humanoid enemies drop Red, beast enemies (beasts, shelled, dinosaurs) drop Green, flyers drop Yellow, and swimmers (the Shark first) will drop Blue.
+- Enemies belong to a **body type** in the body-type tree (for example beast, humanoid). Enemy design follows the same tree.
+- Defeating an enemy of a body type can drop **that body type's Spectrum color**. Humanoid enemies drop Red, beast enemies (beasts, shelled, dinosaurs) drop Green, and flyers (Yellow) and swimmers (Blue) are deferred, so no enemy drops those colors yet.
 - **Body type decides the color (confirmed by Ziyue).** The match is on the color of the enemy's body type, and every base type under it inherits it. A wild beast drops Green, including a small beast (for example a regular Ember Fox) and a medium canine. A new size needs no new drop entry. A new body type with an existing color needs none either. A new color needs its own drop entry.
 - Drops are **rare**. The validator caps the drop chance at 10 percent per defeated enemy.
 - Enemies never drop another category's Spectrum. (Spectrums cannot be converted, so battle is the way to earn each one.)
@@ -803,7 +795,7 @@ Decided questions were removed. v0.70 answered the questions in the first list. 
 - ~~M1 scope~~: one room or area, 3 forms, morph, **single player** with networking hooks, no store.
 - ~~Pixel look~~: hard pixel art with indexed color slots (section 1b).
 - ~~Large forms~~: footprint classes up to 3x3 tiles (section 1b).
-- ~~Flyers in top-down~~: yes, Flyers cross water and pits on a flying layer (Ziyue, 2026-11-29).
+- ~~Flyers in top-down~~: deferred. No flyers or swimmers in this iteration (Ziyue, 2026-11-29). When flyers return, they cross water and pits on a flying layer.
 - ~~Relay choice~~: Steam first (Steam Networking), behind one transport interface.
 - ~~Session size~~: not now. Single player first. The defaults (overworld 2 to 8, dungeon 2 to 4) wait until M2b.
 - ~~Art by ourselves?~~: yes, see the answer below.
@@ -842,7 +834,7 @@ Decided questions were removed. v0.70 answered the questions in the first list. 
 **Other open questions**
 
 1. **Epic Games Store**: ownership and currency use one interface, so adding Epic later is planned. Epic Online Services could also be the relay. When should Epic be added (after launch, or at launch)?
-2. Design questions (body types) from before stay open: the next swimmer body type after Shark, whether a dragon needs its own flier body type, and winged humanoids and centaurs (on hold). The build order after the proof of concept is decided: Feline, then Shark.
+2. Design questions (body types) from before stay open: swimmers and flyers (deferred for this iteration), whether a dragon needs its own flier body type, and winged humanoids and centaurs (on hold). The build order after the proof of concept is decided: Feline, then Shark.
 
 Smaller points, with a default if you do not answer:
 - Free-to-play or a paid base game? (Default: free-to-play, because currency bundles carry the revenue.)

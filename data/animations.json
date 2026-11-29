@@ -77,48 +77,8 @@
       "core": false,
       "body_types": [
         "base.beast",
-        "base.flier",
         "base.humanoid",
-        "base.raptor",
-        "base.shark"
-      ]
-    },
-    {
-      "id": "fly",
-      "category": "locomotion",
-      "frames": 6,
-      "loop": true,
-      "description": "Flapping flight.",
-      "scope": "specific",
-      "core": false,
-      "body_types": [
-        "base.flier",
-        "base.wader"
-      ]
-    },
-    {
-      "id": "glide",
-      "category": "locomotion",
-      "frames": 4,
-      "loop": true,
-      "description": "Glide without flapping.",
-      "scope": "specific",
-      "core": false,
-      "body_types": [
-        "base.flier",
-        "base.wader"
-      ]
-    },
-    {
-      "id": "swim",
-      "category": "locomotion",
-      "frames": 6,
-      "loop": true,
-      "description": "Swimming movement.",
-      "scope": "specific",
-      "core": false,
-      "body_types": [
-        "base.shark"
+        "base.raptor"
       ]
     },
     {
@@ -223,7 +183,6 @@
         "base.beast",
         "base.quadruped_dino",
         "base.raptor",
-        "base.shark",
         "base.shelled",
         "base.tyrant"
       ]
@@ -265,7 +224,6 @@
       "body_types": [
         "base.quadruped_dino",
         "base.raptor",
-        "base.shark",
         "base.tyrant"
       ]
     },
@@ -323,68 +281,6 @@
       "body_types": [
         "base.beast",
         "base.humanoid"
-      ]
-    },
-    {
-      "id": "peck",
-      "category": "combat",
-      "frames": 4,
-      "loop": false,
-      "description": "Fast beak strike.",
-      "scope": "specific",
-      "core": false,
-      "body_types": [
-        "base.flier",
-        "base.wader"
-      ]
-    },
-    {
-      "id": "talon_strike",
-      "category": "combat",
-      "frames": 5,
-      "loop": false,
-      "description": "Strike with talons.",
-      "scope": "specific",
-      "core": false,
-      "body_types": [
-        "base.flier"
-      ]
-    },
-    {
-      "id": "dive_attack",
-      "category": "combat",
-      "frames": 7,
-      "loop": false,
-      "description": "Swoop down from above onto a target.",
-      "scope": "specific",
-      "core": false,
-      "body_types": [
-        "base.flier"
-      ]
-    },
-    {
-      "id": "wing_buffet",
-      "category": "combat",
-      "frames": 6,
-      "loop": false,
-      "description": "Beat the wings to push or hit.",
-      "scope": "specific",
-      "core": false,
-      "body_types": [
-        "base.flier",
-        "base.wader"
-      ]
-    },
-    {
-      "id": "ram",
-      "category": "combat",
-      "frames": 5,
-      "loop": false,
-      "description": "Body-slam a target (swimmers).",
-      "scope": "specific",
-      "core": false,
-      "body_types": [
-        "base.shark"
       ]
     },
     {
@@ -456,8 +352,7 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.beast",
-        "base.flier"
+        "base.beast"
       ]
     },
     {
@@ -519,9 +414,7 @@
       "scope": "specific",
       "core": false,
       "body_types": [
-        "base.flier",
-        "base.raptor",
-        "base.wader"
+        "base.raptor"
       ]
     },
     {
@@ -581,19 +474,6 @@
       "core": false,
       "body_types": [
         "base.beast"
-      ]
-    },
-    {
-      "id": "emote_preen",
-      "category": "idle_emote",
-      "frames": 6,
-      "loop": false,
-      "description": "Preen the feathers (birds).",
-      "scope": "specific",
-      "core": false,
-      "body_types": [
-        "base.flier",
-        "base.wader"
       ]
     }
   ]

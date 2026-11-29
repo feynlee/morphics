@@ -97,7 +97,7 @@ def main():
     results.append(case("drop from a boss", "Spectrums drop only from wild enemies",
         lambda d: edit(d / "drops.json", lambda x: x[0].update(source="boss"))))
     results.append(case("craft Spectrum is not the form's color", "craft Spectrum must be",
-        lambda d: edit(d / "forms/hawk.json", lambda f: f["unlock"]["craft"]["spectrum"].update(id="red"))))
+        lambda d: edit(d / "forms/wolf.json", lambda f: f["unlock"]["craft"]["spectrum"].update(id="red"))))
     results.append(case("two starters in one body type", "more than one starter",
         lambda d: edit(d / "forms/ember_fox.json", lambda f: f.update(starter=True, base="base.beast"))))
     results.append(case("active color with no starter", "has no starter form",
