@@ -1,5 +1,7 @@
 # Morphics: Art pipeline (draft v2)
 
+> **Superseded by `DESIGN.md` v0.70: the game is now top-down 2D with 64 px sprites. This 3D pipeline no longer applies. A 2D sprite pipeline doc is a follow-up.**
+
 Claude makes the 3D art and animations. Ziyue directs and approves.
 This is the main production task. This doc says how, and what is still unproven.
 
