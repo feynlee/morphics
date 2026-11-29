@@ -12,7 +12,7 @@ See also: `ENGINE_AND_STEAM.md` (Unreal and Steam plan, **superseded in part**: 
 | Art | Low-poly 3D models, rigs, Niagara VFX | 64 px sprites and tiles, palette per area, palette-swap skins |
 | Multiplayer | Co-op 2 to 4, no model set | Shared overworld, group-instanced dungeons, peer-hosted (no dedicated servers) |
 | Data | JSON imported into Unreal Data Tables | Engine-neutral JSON (new design rule, section 2b) |
-| M1 | One arena, 3 forms, Steam login | One room or overworld area, 3 forms, morph action, two-player peer-hosted test |
+| M1 | One arena, 3 forms, Steam login | One room or overworld area, 3 forms, morph action. **Single player**, with networking hooks built in (see 2d) |
 
 Not changed: the monetization model, Prisms and Spectrums, the body-type tree, starters, crafting, the skill tree, and the market (sections 3 to 7 and their sub-sections).
 
@@ -40,6 +40,7 @@ Decided by Ziyue:
 - Camera: top-down, so players always see the skins they buy. A form is a sprite set. The player sees it from above and in front, at a fixed angle.
 - Mode: PvE with co-op. No PvP for now.
 - Multiplayer: a shared overworld, with group-instanced dungeons. **No dedicated servers.** A player can host others on their own machine. The host is trusted. See section 2d.
+- **Single-player first (decided 2026-11-29).** M1 and the early milestones focus on single player. We build the "networking hooks" now (section 2d) so multiplayer can be added later without a rewrite.
 - Morphs have **no time limit**. A player keeps a form until the player picks another.
 - Launch content: as many forms as possible. Ziyue and Claude design the forms together.
 - Monetization: forms are sold for an in-game currency. Currency bundles are sold on Steam.
@@ -88,6 +89,15 @@ Assumed (to confirm):
 - **Flyers** (open, section 9): in top-down 2D a Flyer moves over water and low obstacles on a flying layer. It is proposed as a collision layer, not a height.
 
 ## 2d. Multiplayer: shared overworld, peer-hosted
+**Timing (decided): single player first. The model below is the plan for later.** We do not build networking in M1. We do build the **networking hooks**, so adding multiplayer later is not a rewrite:
+- Every gameplay change (move, attack, morph, damage, loot roll) goes through one **command and event layer**. Input makes a command. The game rules run it and send events. The screen only reads events.
+- Single player is a **local host with one player**. The same code path runs in multiplayer, where the host is another machine.
+- Every entity has an **owner id** (the player). No code assumes "the one player". No global "the player" variable.
+- Loot rolls, Spectrum drops, and saves are **per player** from the start.
+- Time and randomness come from the host's game state (a seeded random source), not from local calls scattered in the code.
+- A **transport interface** exists with one stub (local loopback). Steam, EOS, or a relay plug in later.
+- Check: a test runs a second local "player" through the same host with no code change to the rules.
+
 **Model (decided):**
 - The **overworld is shared** by the players in one session.
 - **Dungeons are group-instanced.** A party enters its own private copy of a dungeon. Other players do not see it.
@@ -670,8 +680,8 @@ Milestone note: the market is built in M3. M1 has no market.
 
 ## 8. Milestones
 1. **M0 Design agreed** (this doc, v0.70).
-2. **M1 Prototype**: one room or one overworld area, 3 forms (placeholder sprites), the morph action (a sprite swap with a short transition, no timer), and a **two-player peer-hosted instance test** (one player hosts, one joins, both move, fight, and morph, by direct connect over LAN or IP). **No store.** No Steam login and no relay in M1 (proposal).
-3. **M2 Vertical slice**: hub, progression, form mastery, 6 forms, 2 skins each, the shared overworld with group-instanced dungeons, a relay or rendezvous (Steam Networking first), Steam login, 2 to 4 players per instance, the JSON loader and data migration to neutral ids.
+2. **M1 Prototype**: one room or one overworld area, 3 forms (placeholder sprites), the morph action (a sprite swap with a short transition, no timer). **Single player**, with the networking hooks from section 2d. **No store.** No Steam login and no network play in M1.
+3. **M2 Vertical slice**: hub, progression, form mastery, 6 forms, 2 skins each, Steam login, the JSON loader and data migration to neutral ids. Multiplayer is a separate milestone (**M2b**): a two-player peer-hosted test by direct connect, then Steam Networking, the shared overworld, and group-instanced dungeons. Ziyue decides when M2b starts.
 4. **M3 Store**: Prism bundles on Steam, form and skin purchase, preview, ownership checks against Steam.
 5. **M4 Content scale-up**: the form factory, seasonal structure, many forms.
 6. **M5 Playtest and Steam page**, then tune balance and prices.
@@ -686,20 +696,27 @@ Decided questions were removed. v0.70 answered the questions in the first list. 
 - ~~Servers~~: none. Players host others on their own machine. The host is trusted.
 - ~~Art style and scale~~: 64 px base, a palette of 64 to 128 colors per area, readable silhouettes in a 64 to 96 px frame, skins mostly palette swaps.
 - ~~Minimum PC spec~~: no longer a concern for 2D. Set a low target at M2.
-- ~~M1 scope~~: one room or area, 3 forms, morph, a two-player peer-hosted test, no store.
+- ~~M1 scope~~: one room or area, 3 forms, morph, **single player** with networking hooks, no store.
+- ~~Flyers in top-down~~: yes, Flyers cross water and pits on a flying layer (Ziyue, 2026-11-29).
+- ~~Relay choice~~: Steam first (Steam Networking), behind one transport interface.
+- ~~Session size~~: not now. Single player first. The defaults (overworld 2 to 8, dungeon 2 to 4) wait until M2b.
+- ~~Art by ourselves?~~: yes, see the answer below.
 
-**New design questions (2D and multiplayer), first priority**
-1. **Large forms:** a Tyrant is 5.5 m and a roc is bigger than a hawk. In a 64 to 96 px frame they cannot read as large. Options: (a) large forms use a 2x2 tile frame (128 to 192 px), (b) all forms stay in 96 px and size shows through the hitbox and effects. Default: (a).
-2. **Flyers in top-down:** do Flyers cross water and pits on a flying layer, and can ground enemies hit them? Default: a flying layer that crosses low obstacles, and ranged attacks hit both layers.
-3. **Peer-host cheating and saves:** where is the Prism balance stored so it cannot be edited? Options: Steam Inventory Service, a small self-run service, or local-only (cheatable). Default: Steam Inventory Service for Prisms and bought items. Earned progress stays in local saves, and cheating there is accepted in PvE.
-4. **Relay choice:** Steam Networking, Epic Online Services, or a small self-run relay? Default: Steam Networking first (the launch store is Steam), behind one transport interface.
-5. **Session size:** overworld 2 to 8 players and 2 to 4 per dungeon instance? Default as written.
-6. **Host leaves:** the run ends for all (default for M2). Is host migration wanted later?
-7. **Guest rewards:** when a guest plays on a host's session, are drops and progress saved to the guest's save, rolled by the host? Default: yes (section 2d).
-8. **Pixel look:** hard pixel art, or a smoother hand-painted 2D at 64 px? Palette swaps work best with hard-edged, indexed art. Default: hard-edged, indexed color regions.
-9. **2D art pipeline:** should Claude draft sprites with scripts and tools (like the old 3D plan), or should the project hire or license sprite art for hero forms? Ziyue should judge the first 2D form (the Wolf) and set the bar.
+**Explained, waiting for a decision**
 
-Other open questions:
+1. **Large forms (plain version).** Every form is drawn inside a small box on screen, about 64 to 96 pixels wide. A wolf or a human fits that box well. A very big creature, such as a Tyrant (5.5 m tall in the data) or a giant, would also have to fit in that box. Then it looks the same size as a wolf, and "large" means nothing. So big forms need a bigger box. Option (a): big forms use a box twice as wide and tall (128 to 192 pixels). They look big, and they cost more art work. Option (b): every form stays in the small box, and size shows only in game stats. Default: (a). It affects only the few large forms, so it can wait until the first one is built.
+2. **How Prism storage works (Steam Inventory Service).** Prisms are what players pay money for. If the Prism count lived only in a save file on the player's PC, a player could edit the file and give themselves free Prisms. The Steam Inventory Service is a list of items that **Valve keeps on Steam's servers** for each player. We define items there (for example "Prism" and each bought morph or skin). The game asks Steam "how many Prisms does this player have?" and tells Steam "spend 300 Prisms". Steam checks the rules and saves the result. A player cannot edit it on their own PC. We do not run any server, and Steam is already our store, so it costs no extra hosting. Limits: it works only on Steam (Epic needs its own version later, behind our one ownership interface), and we must set it up in Steamworks. Earned things (Spectrums, progress, skill points) stay in the local save, and cheating there is accepted in a PvE game. Default: use it for Prisms and bought items. It is only needed from M3 (the store), so there is no work for it now.
+3. **Pixel look (examples).** Two sample sprites of the same wolf are in `art/style_samples/`. They are rough sketches made with a script, only to show the difference in style, not final art.
+   - **Option A, hard pixel art** (`wolf_option_A_hard_pixel.png`): crisp edges, few flat colors (6 here, 12 at most), a dark outline. Skins are simple palette swaps: swap 6 colors and the wolf is a new skin. Easy to make by script and cheap to make many skins. Looks retro.
+   - **Option B, smooth painted** (`wolf_option_B_smooth_painted.png`): soft edges and gradients, no outline, a more modern look. A skin needs recolored shading, so palette swaps are harder and look worse. More art work per skin.
+   - Both at real size and large: `wolf_options_compare.png`, `wolf_options_real_size.png`.
+   - Default: A, because skins are the product and palette swaps make skins cheap.
+4. **Can we make the art ourselves? Yes, with limits.**
+   - Claude can generate sprites, palettes, frames, and sprite sheets with scripts (the samples above are an example), and can check them (colors, frame size, silhouette). This is repeatable and cheap, and it suits Option A. For hero forms the quality bar is a judgment call: Ziyue should review the first form (the Wolf) and decide if the look is good enough. If not, hire or license art for hero forms, and keep scripts for the many palette-swap skins.
+   - Free tools for editing by hand: **LibreSprite** (free Aseprite fork) or **Aseprite** (about USD 20, the standard tool), **Pixelorama** (free, built with Godot), **Krita** (free, for painted art), **Tiled** (free tile map editor, Godot reads it), and **Godot itself** for palette-swap shaders and animation. AI image generators are not recommended for sprite sheets: they do not keep the same character and frame layout across frames, and the license rules are unclear.
+
+**Other open questions**
+
 1. **Epic Games Store**: ownership and currency use one interface, so adding Epic later is planned. Epic Online Services could also be the relay. When should Epic be added (after launch, or at launch)?
 2. Design questions (body types) from before stay open: the next swimmer subcategory after Shark, whether a dragon needs its own Flyer subcategory, and winged humanoids and centaurs (on hold). The build order after the proof of concept is decided: Feline, then Shark.
 
@@ -707,5 +724,5 @@ Smaller points, with a default if you do not answer:
 - Free-to-play or a paid base game? (Default: free-to-play, because currency bundles carry the revenue.)
 - Can Prisms drop from play? (Default: yes, in small amounts.)
 - Seasonal pass? (Default: add in M4.)
-- Co-op size? (Default: 2 to 4 per dungeon instance, see question 5 above.)
+- Co-op size, for M2b? (Default: 2 to 4 per dungeon instance.)
 - Godot scripting language: GDScript or C#? (Default: GDScript for speed of iteration, C# only if a team skill needs it.)
