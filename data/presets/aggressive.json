@@ -3,28 +3,32 @@
   "name": "Aggressive",
   "description": "Close in and use skills at once.",
   "source": "built_in",
-  "target_priority": [
-    "nearest"
-  ],
   "range": "close",
-  "retreat_hp_pct": null,
-  "use_interactables": true,
-  "skill_rules": [
+  "rules": [
     {
-      "slot": "ultimate",
+      "option": "ultimate",
+      "target": "highest_hp_enemy_in_range",
       "when": "target_hp_above_pct",
       "value": 50
     },
     {
-      "slot": "active_1",
+      "option": "skill_1",
+      "target": "nearest_enemy_in_range",
       "when": "always"
     },
     {
-      "slot": "active_2",
+      "option": "skill_2",
+      "target": "nearest_enemy_in_range",
       "when": "always"
     },
     {
-      "slot": "basic",
+      "option": "basic_attack",
+      "target": "nearest_enemy_in_range",
+      "when": "always"
+    },
+    {
+      "option": "move_toward",
+      "target": "nearest_enemy",
       "when": "always"
     }
   ]

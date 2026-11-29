@@ -114,12 +114,20 @@ def main():
                         lambda d: edit(d / "battle_rules.json", lambda m: m["generation"]["obstacle_count"].update({"max": 40}))))
     results.append(case("too many enemies for the start zone", "enemy start zone is too small",
                         lambda d: edit(d / "battle_rules.json", lambda m: m["sides"]["enemy"].update({"max": 20}))))
-    results.append(case("preset with a bad target priority", "is not one of",
-                        lambda d: edit(d / "presets" / "kite.json", lambda m: m.update({"target_priority": ["telepathy"]}))))
+    results.append(case("preset rule with an unknown option", "unknown option",
+                        lambda d: edit(d / "presets" / "kite.json", lambda m: m["rules"][0].update({"option": "teleport"}))))
+    results.append(case("preset rule with a target the option does not allow", "needs a target from its allowed list",
+                        lambda d: edit(d / "presets" / "kite.json", lambda m: m["rules"][1].update({"target": "own_start_zone"}))))
+    results.append(case("preset rule with a target on a no-target option", "takes no target",
+                        lambda d: edit(d / "presets" / "defensive.json", lambda m: m["rules"][3].update({"target": "self"}))))
     results.append(case("player preset in the built-in folder", "built-in templates",
                         lambda d: edit(d / "presets" / "kite.json", lambda m: m.update({"source": "player"}))))
     results.append(case("preset rule missing its value", "if and only if",
-                        lambda d: edit(d / "presets" / "defensive.json", lambda m: m["skill_rules"][0].pop("value"))))
+                        lambda d: edit(d / "presets" / "defensive.json", lambda m: m["rules"][0].pop("value"))))
+    results.append(case("option names an unknown target", "unknown target",
+                        lambda d: edit(d / "battle_options.json", lambda m: m["options"][0]["allowed_targets"].append("moon"))))
+    results.append(case("option that skips the cooldown", "True was expected",
+                        lambda d: edit(d / "battle_options.json", lambda m: m["options"][0].update({"respects_cooldown": False}))))
     bad = results.count(False)
     print(f"{len(results) - bad} passed, {bad} failed")
     return 1 if bad else 0

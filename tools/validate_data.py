@@ -522,6 +522,32 @@ def main():
         if gen["obstacle_count"]["max"] + gen["interactable_count"]["max"] > mid_cells // 2:
             errors.append("data/battle_rules.json: too many obstacles and items for the middle zone (keep it at half the cells or less)")
 
+    tg = json.loads((DATA / "battle_targets.json").read_text())
+    tg_schema = json.loads((DATA / "schema" / "battle_targets.schema.json").read_text())
+    for err in Draft202012Validator(tg_schema).iter_errors(tg):
+        errors.append(f"data/battle_targets.json: {err.message}")
+    bo = json.loads((DATA / "battle_options.json").read_text())
+    bo_schema = json.loads((DATA / "schema" / "battle_options.schema.json").read_text())
+    for err in Draft202012Validator(bo_schema).iter_errors(bo):
+        errors.append(f"data/battle_options.json: {err.message}")
+    target_ids = [x.get("id") for x in tg.get("targets", [])]
+    if len(target_ids) != len(set(target_ids)):
+        errors.append("data/battle_targets.json: target ids must be unique")
+    options = {o.get("id"): o for o in bo.get("options", [])}
+    if len(options) != len(bo.get("options", [])):
+        errors.append("data/battle_options.json: option ids must be unique")
+    conds = {c.get("id"): c for c in bo.get("conditions", [])}
+    for oid, o in options.items():
+        for tid in o.get("allowed_targets", []):
+            if tid not in target_ids:
+                errors.append(f"data/battle_options.json: option {oid} names unknown target {tid}")
+        if o.get("takes_target") and not o.get("allowed_targets"):
+            errors.append(f"data/battle_options.json: option {oid} takes a target but lists no allowed targets")
+        if not o.get("takes_target") and o.get("allowed_targets"):
+            errors.append(f"data/battle_options.json: option {oid} takes no target but lists allowed targets")
+    for need in ("basic_attack", "skill_1", "skill_2", "ultimate", "morph", "switch_preset", "move_toward", "use_interactable"):
+        if need not in options:
+            errors.append(f"data/battle_options.json: required option {need} is missing")
     preset_schema = json.loads((DATA / "schema" / "preset.schema.json").read_text())
     preset_ids = set()
     for pf in sorted((DATA / "presets").glob("*.json")):
@@ -530,10 +556,21 @@ def main():
             errors.append(f"{pf.name}: {err.message}")
         if pr.get("source") != "built_in":
             errors.append(f"{pf.name}: files in data/presets are built-in templates (source built_in). Player presets live in the save.")
-        for rule in pr.get("skill_rules", []):
-            needs = rule.get("when", "").endswith("_pct")
-            if needs != ("value" in rule):
-                errors.append(f"{pf.name}: a skill rule needs a value if and only if its condition ends in _pct")
+        for i, rule in enumerate(pr.get("rules", [])):
+            o = options.get(rule.get("option"))
+            if o is None:
+                errors.append(f"{pf.name}: rule {i + 1} uses unknown option {rule.get('option')}")
+                continue
+            c = conds.get(rule.get("when"))
+            if c is None:
+                errors.append(f"{pf.name}: rule {i + 1} uses unknown condition {rule.get('when')}")
+            elif c["needs_value"] != ("value" in rule):
+                errors.append(f"{pf.name}: rule {i + 1} needs a value if and only if its condition takes one")
+            if o["takes_target"]:
+                if rule.get("target") not in o["allowed_targets"]:
+                    errors.append(f"{pf.name}: rule {i + 1} option {o['id']} needs a target from its allowed list")
+            elif "target" in rule:
+                errors.append(f"{pf.name}: rule {i + 1} option {o['id']} takes no target")
         preset_ids.add(pr.get("id"))
     listed = {"preset." + x for x in br.get("presets", [])}
     if listed != preset_ids:

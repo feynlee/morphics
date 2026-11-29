@@ -7,10 +7,8 @@
     "id",
     "name",
     "source",
-    "target_priority",
     "range",
-    "use_interactables",
-    "skill_rules"
+    "rules"
   ],
   "properties": {
     "id": {
@@ -33,29 +31,12 @@
       ]
     },
     "base_template": {
-      "type": "string",
-      "description": "Optional: id of the built-in preset a player preset started from."
+      "type": "string"
     },
     "allowed_forms": {
       "type": "array",
       "items": {
         "type": "string"
-      },
-      "description": "Optional: form ids this preset is limited to. Omit for any form."
-    },
-    "target_priority": {
-      "type": "array",
-      "minItems": 1,
-      "maxItems": 3,
-      "uniqueItems": true,
-      "items": {
-        "enum": [
-          "nearest",
-          "weakest",
-          "strongest",
-          "lowest_hp",
-          "highest_hp"
-        ]
       }
     },
     "range": {
@@ -63,53 +44,41 @@
         "close",
         "mid",
         "far"
-      ]
-    },
-    "retreat_hp_pct": {
-      "type": [
-        "integer",
-        "null"
       ],
-      "minimum": 1,
-      "maximum": 99
+      "description": "Preferred distance when no rule moves the fighter."
     },
-    "use_interactables": {
-      "type": "boolean"
-    },
-    "skill_rules": {
+    "rules": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 6,
+      "maxItems": 12,
+      "description": "Checked in order. The first rule whose condition is true and whose option is ready runs.",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "slot",
+          "option",
           "when"
         ],
         "properties": {
-          "slot": {
-            "enum": [
-              "basic",
-              "active_1",
-              "active_2",
-              "ultimate"
-            ]
+          "option": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
           },
           "when": {
-            "enum": [
-              "always",
-              "enemy_in_range",
-              "self_hp_below_pct",
-              "self_hp_above_pct",
-              "target_hp_below_pct",
-              "target_hp_above_pct"
-            ]
+            "type": "string"
           },
           "value": {
             "type": "integer",
             "minimum": 1,
             "maximum": 99
+          },
+          "form": {
+            "type": "string"
+          },
+          "preset": {
+            "type": "string"
           }
         }
       }

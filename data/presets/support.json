@@ -3,25 +3,28 @@
   "name": "Support",
   "description": "Heal and buff first, then attack.",
   "source": "built_in",
-  "target_priority": [
-    "lowest_hp"
-  ],
   "range": "mid",
-  "retreat_hp_pct": 25,
-  "use_interactables": true,
-  "skill_rules": [
+  "rules": [
     {
-      "slot": "active_1",
+      "option": "skill_1",
+      "target": "lowest_hp_ally",
       "when": "self_hp_below_pct",
       "value": 70
     },
     {
-      "slot": "active_2",
+      "option": "skill_2",
+      "target": "self",
       "when": "always"
     },
     {
-      "slot": "basic",
+      "option": "basic_attack",
+      "target": "lowest_hp_enemy_in_range",
       "when": "enemy_in_range"
+    },
+    {
+      "option": "move_to_position",
+      "target": "own_start_zone",
+      "when": "always"
     }
   ]
 }

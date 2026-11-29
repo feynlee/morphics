@@ -1,0 +1,85 @@
+{
+  "note": "The set of targets a preset rule can pick. Add a target here and in an option's allowed_targets, not in code. Decided by Ziyue 2026-11-29: any option with a target also has a target choice.",
+  "targets": [
+    {
+      "id": "self",
+      "side": "self",
+      "description": "The fighter itself."
+    },
+    {
+      "id": "lowest_hp_ally",
+      "side": "ally",
+      "description": "The ally with the lowest health. With no helper units, this is the player."
+    },
+    {
+      "id": "highest_hp_ally",
+      "side": "ally",
+      "description": "The ally with the highest health."
+    },
+    {
+      "id": "nearest_ally",
+      "side": "ally",
+      "description": "The closest ally."
+    },
+    {
+      "id": "nearest_enemy",
+      "side": "enemy",
+      "description": "The closest enemy."
+    },
+    {
+      "id": "farthest_enemy",
+      "side": "enemy",
+      "description": "The enemy farthest away on the map."
+    },
+    {
+      "id": "lowest_hp_enemy",
+      "side": "enemy",
+      "description": "The enemy with the lowest health."
+    },
+    {
+      "id": "highest_hp_enemy",
+      "side": "enemy",
+      "description": "The enemy with the highest health."
+    },
+    {
+      "id": "strongest_enemy",
+      "side": "enemy",
+      "description": "The enemy with the highest power."
+    },
+    {
+      "id": "nearest_enemy_in_range",
+      "side": "enemy",
+      "description": "The closest enemy inside the option's range."
+    },
+    {
+      "id": "farthest_enemy_in_range",
+      "side": "enemy",
+      "description": "The farthest enemy still inside the option's range."
+    },
+    {
+      "id": "lowest_hp_enemy_in_range",
+      "side": "enemy",
+      "description": "The lowest-health enemy inside the option's range."
+    },
+    {
+      "id": "highest_hp_enemy_in_range",
+      "side": "enemy",
+      "description": "The highest-health enemy inside the option's range."
+    },
+    {
+      "id": "nearest_interactable",
+      "side": "interactable",
+      "description": "The closest interactable item."
+    },
+    {
+      "id": "nearest_obstacle",
+      "side": "obstacle",
+      "description": "The closest obstacle (for moving to cover)."
+    },
+    {
+      "id": "own_start_zone",
+      "side": "position",
+      "description": "The player's start zone (left side)."
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+{
+  "note": "Every in-battle option a preset can use. 'allowed_targets' lists the targets (from battle_targets.json) the option accepts. Decided by Ziyue 2026-11-29: presets offer every in-battle option. Options never change stats and never skip cooldowns.",
+  "conditions": [
+    {
+      "id": "always",
+      "needs_value": false
+    },
+    {
+      "id": "enemy_in_range",
+      "needs_value": false
+    },
+    {
+      "id": "self_hp_below_pct",
+      "needs_value": true
+    },
+    {
+      "id": "self_hp_above_pct",
+      "needs_value": true
+    },
+    {
+      "id": "target_hp_below_pct",
+      "needs_value": true
+    },
+    {
+      "id": "target_hp_above_pct",
+      "needs_value": true
+    },
+    {
+      "id": "enemy_count_above",
+      "needs_value": true
+    },
+    {
+      "id": "morph_ready",
+      "needs_value": false
+    },
+    {
+      "id": "skill_ready",
+      "needs_value": false
+    }
+  ],
+  "options": [
+    {
+      "id": "basic_attack",
+      "name": "Basic attack",
+      "description": "Use the form's basic attack.",
+      "takes_target": true,
+      "allowed_targets": [
+        "nearest_enemy_in_range",
+        "farthest_enemy_in_range",
+        "lowest_hp_enemy_in_range",
+        "highest_hp_enemy_in_range",
+        "self",
+        "lowest_hp_ally",
+        "highest_hp_ally",
+        "nearest_ally"
+      ],
+      "respects_cooldown": true,
+      "changes_stats": false
+    },
+    {
+      "id": "skill_1",
+      "name": "Skill 1",
+      "description": "Use the form's first active skill.",
+      "takes_target": true,
+      "allowed_targets": [
+        "nearest_enemy_in_range",
+        "farthest_enemy_in_range",
+        "lowest_hp_enemy_in_range",
+        "highest_hp_enemy_in_range",
+        "self",
+        "lowest_hp_ally",
+        "highest_hp_ally",
+        "nearest_ally"
+      ],
+      "respects_cooldown": true,
+      "changes_stats": false
+    },
+    {
+      "id": "skill_2",
+      "name": "Skill 2",
+      "description": "Use the form's second active skill.",
+      "takes_target": true,
+      "allowed_targets": [
+        "nearest_enemy_in_range",
+        "farthest_enemy_in_range",
+        "lowest_hp_enemy_in_range",
+        "highest_hp_enemy_in_range",
+        "self",
+        "lowest_hp_ally",
+        "highest_hp_ally",
+        "nearest_ally"
+      ],
+      "respects_cooldown": true,
+      "changes_stats": false
+    },
+    {
+      "id": "ultimate",
+      "name": "Ultimate",
+      "description": "Use the form's ultimate.",
+      "takes_target": true,
+      "allowed_targets": [
+        "nearest_enemy_in_range",
+        "farthest_enemy_in_range",
+        "lowest_hp_enemy_in_range",
+        "highest_hp_enemy_in_range",
+        "self",
+        "lowest_hp_ally",
+        "highest_hp_ally",
+        "nearest_ally"
+      ],
+      "respects_cooldown": true,
+      "changes_stats": false
+    },
+    {
+      "id": "move_toward",
+      "name": "Move toward",
+      "description": "Walk toward a target.",
+      "takes_target": true,
+      "allowed_targets": [
+        "nearest_enemy",
+        "farthest_enemy",
+        "lowest_hp_enemy",
+        "highest_hp_enemy",
+        "strongest_enemy",
+        "nearest_enemy_in_range",
+        "farthest_enemy_in_range",
+        "lowest_hp_enemy_in_range",
+        "highest_hp_enemy_in_range",
+        "nearest_ally",
+        "lowest_hp_ally",
+        "nearest_interactable",
+        "nearest_obstacle"
+      ],
+      "respects_cooldown": true,
+      "changes_stats": false
+    },
+    {
+      "id": "move_away",
+      "name": "Move away from",
+      "description": "Walk away from a target, to keep distance.",
+      "takes_target": true,
+      "allowed_targets": [
+        "nearest_enemy",
+        "farthest_enemy",
+        "lowest_hp_enemy",
+        "highest_hp_enemy",
+        "strongest_enemy",
+        "nearest_enemy_in_range",
+        "farthest_enemy_in_range",
+        "lowest_hp_enemy_in_range",
+        "highest_hp_enemy_in_range"
+      ],
+      "respects_cooldown": true,
+      "changes_stats": false
+    },
+    {
+      "id": "move_to_position",
+      "name": "Go to position",
+      "description": "Go to a place on the map.",
+      "takes_target": true,
+      "allowed_targets": [
+        "own_start_zone",
+        "nearest_obstacle",
+        "nearest_interactable"
+      ],
+      "respects_cooldown": true,
+      "changes_stats": false
+    },
+    {
+      "id": "use_interactable",
+      "name": "Use interactable",
+      "description": "Use or trigger an interactable item.",
+      "takes_target": true,
+      "allowed_targets": [
+        "nearest_interactable"
+      ],
+      "respects_cooldown": true,
+      "changes_stats": false
+    },
+    {
+      "id": "guard",
+      "name": "Guard",
+      "description": "Hold position and guard (if the form has a guard).",
+      "takes_target": false,
+      "allowed_targets": [],
+      "respects_cooldown": true,
+      "changes_stats": false
+    },
+    {
+      "id": "hold_position",
+      "name": "Hold position",
+      "description": "Stand still and wait.",
+      "takes_target": false,
+      "allowed_targets": [],
+      "respects_cooldown": true,
+      "changes_stats": false
+    },
+    {
+      "id": "morph",
+      "name": "Morph",
+      "description": "Morph to another owned form. The morph cooldown (5 to 10 s) always applies.",
+      "takes_target": false,
+      "allowed_targets": [],
+      "respects_cooldown": true,
+      "changes_stats": false,
+      "param": "form"
+    },
+    {
+      "id": "switch_preset",
+      "name": "Switch preset",
+      "description": "Switch to another preset.",
+      "takes_target": false,
+      "allowed_targets": [],
+      "respects_cooldown": true,
+      "changes_stats": false,
+      "param": "preset"
+    }
+  ]
+}
