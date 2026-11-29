@@ -13,5 +13,5 @@
     "min_m": 0.9,
     "max_m": 1.1
   },
-  "footprint": "standard"
+  "footprint": "long"
 }

@@ -50,6 +50,9 @@
   "tree_start": "node.strike_2",
   "extra_tags": [
     {
+      "tag": "small"
+    },
+    {
       "tag": "elemental"
     }
   ]

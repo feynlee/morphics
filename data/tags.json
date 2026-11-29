@@ -34,6 +34,12 @@
       "needs_approval": false
     },
     {
+      "id": "small",
+      "group": "body_class",
+      "description": "Body group: a small beast body, 1x1. Carried by fox, cat, and skunk (Ziyue, 2026-11-29). Beasts without it are long, 2x1.",
+      "needs_approval": false
+    },
+    {
       "id": "hands",
       "group": "body_part",
       "description": "Hands that can hold things.",

@@ -3,7 +3,7 @@
   "name": "Small feline",
   "parent": "base.walker.feline",
   "status": "planned",
-  "examples": "Lynx, wildcat",
+  "examples": "Cat, lynx, wildcat",
   "height": {
     "basis": "shoulder",
     "reference_m": {

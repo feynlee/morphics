@@ -31,11 +31,11 @@ Forms and skins are the main product the studio sells. Readable, attractive spri
 |---|---|---|---|
 | `standard` | 1 x 1 | 64 to 96 px | Small and medium forms, most humanoids |
 | `tall` | 1 x 2 | 64 x 128 px | Tall, upright forms (human, elf, orc) |
-| `long` | 2 x 1 | 128 x 64 px | Four-legged creatures and mounts that are not small |
+| `long` | 2 x 1 | 128 x 64 px | Four-legged beasts and mounts without the `small` tag (wolf, lion, bear). Beasts with the `small` tag (fox, cat, skunk) are `standard` 1x1. |
 | `large` | 2 x 2 | 128 x 128 px | Large forms |
 | `massive` | up to 3 x 3 | up to 192 x 192 px | Gargantuan and massive forms (a rex type) |
 
-  The class is stored on each size node in `data/bases/*.json` as `footprint` (engine-neutral, just a class name). The engine adapter turns it into tiles, hitbox size, and frame size. Humanoid sizes are decided (Ziyue, 2026-11-29): **human, elf, and orc are `tall` (1x2); dwarf, gnome, and halfling are `standard` (1x1)**. The other class assignments in the data are proposals: shelled, four-legged dinosaur, large flier, large shark = `large`; heavy beast, hoofed, medium shark = `long`; tyrant = `massive`; the heron (wader) and everything else = `standard` (Ziyue, 2026-11-29). Ziyue can change any of them. A bigger footprint costs more art per animation frame, so use it only where size matters.
+  The class is stored on each size node in `data/bases/*.json` as `footprint` (engine-neutral, just a class name). The engine adapter turns it into tiles, hitbox size, and frame size. Humanoid sizes are decided (Ziyue, 2026-11-29): **human, elf, and orc are `tall` (1x2); dwarf, gnome, and halfling are `standard` (1x1)**. The other class assignments in the data are proposals: shelled, four-legged dinosaur, large flier, large shark = `large`; medium canine (wolf), medium feline (lion), heavy beast, hoofed, medium shark = `long`; tyrant = `massive`; the heron (wader) and everything else = `standard` (Ziyue, 2026-11-29). Ziyue can change any of them. A bigger footprint costs more art per animation frame, so use it only where size matters.
 - **Palette (decided): each area uses a palette of 64 to 128 colors.** A palette keeps an area consistent and keeps art cheap to make and to check. Form sprites use their own small set of color slots so a skin can swap them. **Skin swap rule: the starting target is 6 color slots per form** (the Wolf sample uses 6), with up to 12 slots for complex forms. A skin is one palette file that maps each slot to a new color. Overlay sprites (armor, horns) are separate and also use slots. A form must still look good in every area palette. Ziyue to confirm the numbers.
 - **Skins are mostly palette swaps** (section 2c). A skin costs a small palette file in most cases. Some skins add overlay sprites (armor, horns) on the same frame grid.
 - Mood and light: warm, rich color. Godot 2D lights and a per-area color grade can add mood. This is optional polish, not a requirement for M1.
@@ -556,10 +556,10 @@ Size ranges (`height` on a size node, in meters):
 | Dwarf | `base.walker.humanoid.dwarf` | standing | 1.3 m | 1.17 to 1.43 m | Placeholder. |
 | Gnome | `base.walker.humanoid.gnome` | standing | 1.0 m | 0.90 to 1.10 m | Placeholder. |
 | Halfling | `base.walker.humanoid.halfling` | standing | 1.1 m | 0.99 to 1.21 m | Placeholder. |
-| Small canine | `base.walker.canine.small` | shoulder | 0.38 m | 0.34 to 0.42 m | Fox. Real fox shoulder height is about 0.35 to 0.40 m. |
-| Medium canine | `base.walker.canine.medium` | shoulder | 0.75 m | 0.68 to 0.83 m | Wolf. Real wolf shoulder height is about 0.70 to 0.80 m. |
-| Small feline | `base.walker.feline.small` | shoulder | 0.6 m | 0.54 to 0.66 m | Lynx. |
-| Medium feline | `base.walker.feline.medium` | shoulder | 1 m | 0.9 to 1.1 m | Lion, panther. |
+| Small canine | `base.walker.canine.small` | shoulder | 0.38 m | 0.34 to 0.42 m | Fox (tag `small`, 1x1). Real fox shoulder height is about 0.35 to 0.40 m. |
+| Medium canine | `base.walker.canine.medium` | shoulder | 0.75 m | 0.68 to 0.83 m | Wolf (long, 2x1). Real wolf shoulder height is about 0.70 to 0.80 m. |
+| Small feline | `base.walker.feline.small` | shoulder | 0.6 m | 0.54 to 0.66 m | Cat, lynx (tag `small`, 1x1). |
+| Medium feline | `base.walker.feline.medium` | shoulder | 1 m | 0.9 to 1.1 m | Lion, panther (long, 2x1). |
 | Large heavy beast | `base.walker.heavy.large` | shoulder | 1.2 m | 1.08 to 1.32 m | Bear, boar. A large brown bear is about 1.0 to 1.3 m. |
 | Medium hoofed | `base.walker.hoofed.medium` | shoulder | 1.3 m | 1.17 to 1.43 m | Stag, deer. Red deer stag is about 1.2 to 1.5 m. |
 | Large shelled | `base.walker.shelled.large` | shoulder | 1.2 m | 1.08 to 1.32 m | Stone Tortoise. Shell top, about 2 m long. Bigger than a real tortoise on purpose. |
@@ -579,6 +579,8 @@ These are in `data/bases` as `height` entries on each size. Some are game sizes,
 Why this split: if one animation set had to suit very different animals, a wolf, a bear and a tortoise would not all walk well. A subcategory groups morphs that can share a good gait. A new species that fits an existing subcategory costs no animation work. A species with a different gait or spine needs its own subcategory.
 - Test for a new species: its sprite parts map to the subcategory frame layout, and the shared animations play with only a redraw or a scale change.
 - Example: a Frost Wolf is a new skin plus skills under `base.walker.canine`. A jackal fits too.
+
+**Beast footprint (Ziyue, 2026-11-29):** beasts are `long` (2x1) by default, which covers wolf, lion, and bear. Fox, cat, and skunk carry the `small` tag and are `standard` (1x1). The wolf moved from a 1x1 to the 2x1 medium canine node. The skunk has no base yet (to place). Tag names stay open.
 
 Old ids (before v0.50) and where they went: `base.humanoid.*` became `base.walker.humanoid.*`. `base.quadruped.small` and `.medium` became `base.walker.canine.small` and `.medium`, except Prism Stag (`base.walker.hoofed.medium`). `base.quadruped.large` became `base.walker.shelled.large`. `base.bird.medium` became `base.flyer.flier.medium` (Hawk) and `base.flyer.wader.medium` (Gale Heron). `base.biped_dino.*` became `base.walker.raptor.medium` and `base.walker.tyrant.large`.
 
