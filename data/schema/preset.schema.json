@@ -50,8 +50,8 @@
     "rules": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 12,
-      "description": "Checked in order. The first rule whose condition is true and whose option is ready runs.",
+      "maxItems": 20,
+      "description": "The preset's action loop, in order. The player sets how many actions it holds, from 1 to 20. The fighter runs the actions in order, then starts again from the first.",
       "items": {
         "type": "object",
         "additionalProperties": false,

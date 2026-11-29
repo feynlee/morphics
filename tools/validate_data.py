@@ -572,6 +572,13 @@ def main():
             elif "target" in rule:
                 errors.append(f"{pf.name}: rule {i + 1} option {o['id']} takes no target")
         preset_ids.add(pr.get("id"))
+    max_loop = br.get("player_presets", {}).get("max_actions_per_loop")
+    if max_loop is None or max_loop > 20:
+        errors.append("data/battle_rules.json: player_presets.max_actions_per_loop must be set and must not be above 20")
+    for pf in sorted((DATA / "presets").glob("*.json")):
+        n_actions = len(json.loads(pf.read_text()).get("rules", []))
+        if max_loop is not None and n_actions > min(max_loop, 20):
+            errors.append(f"{pf.name}: the action loop has {n_actions} actions, above the maximum of {min(max_loop, 20)}")
     listed = {"preset." + x for x in br.get("presets", [])}
     if listed != preset_ids:
         errors.append("data/battle_rules.json: the presets list must match the built-in files in data/presets")

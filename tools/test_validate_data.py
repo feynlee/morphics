@@ -124,6 +124,10 @@ def main():
                         lambda d: edit(d / "presets" / "kite.json", lambda m: m.update({"source": "player"}))))
     results.append(case("preset rule missing its value", "if and only if",
                         lambda d: edit(d / "presets" / "defensive.json", lambda m: m["rules"][0].pop("value"))))
+    results.append(case("preset loop over 20 actions", "is too long",
+                        lambda d: edit(d / "presets" / "kite.json", lambda m: m.update({"rules": m["rules"] * 5}))))
+    results.append(case("loop maximum above 20", "must not be above 20",
+                        lambda d: edit(d / "battle_rules.json", lambda m: m["player_presets"].update({"max_actions_per_loop": 30}))))
     results.append(case("option names an unknown target", "unknown target",
                         lambda d: edit(d / "battle_options.json", lambda m: m["options"][0]["allowed_targets"].append("moon"))))
     results.append(case("option that skips the cooldown", "True was expected",
