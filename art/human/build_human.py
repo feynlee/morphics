@@ -34,6 +34,23 @@ def zt(pt):
     return (pt[0], pt[1], Z(pt[2]))
 
 
+# ---------------------------------------------------------------- outfit (the swappable part)
+# The body, face and rig are fixed. The outfit is everything below: which pieces exist and what color they are.
+# To change the look, edit OUTFIT. Keep the sprite palette in art/godot2d/render_sprites.py in step with the colors.
+OUTFIT = {
+    "pieces": {"spiky_hair": True, "shoulder_armor": True, "cape": True, "scarf": True, "headband": True, "bracers": True},
+    "colors": {   # linear RGB
+        "skin": (1.0, 0.78, 0.62), "skin_shade": (0.94, 0.66, 0.52), "hair": (0.23, 0.20, 0.31),
+        "steel": (0.79, 0.82, 0.88), "cape": (0.88, 0.21, 0.29), "tunic": (0.29, 0.35, 0.55),
+        "belt": (1.0, 0.82, 0.29), "trousers": (0.27, 0.27, 0.36), "boots": (0.23, 0.20, 0.31),
+    },
+}
+PIECE = OUTFIT["pieces"]
+for _p in filter(None, os.environ.get("OUTFIT_OFF", "").split(",")):   # quick test: OUTFIT_OFF=cape,scarf
+    PIECE[_p] = False
+COL = OUTFIT["colors"]
+
+
 # ---------------------------------------------------------------- body graph
 CENTER = {
     "pelvis": (0, 0, 0.97, 0.185, 0.130),
@@ -86,26 +103,23 @@ parts = [
     L.sphere("Ear_L", (0.165, 0.02, Z(1.69)), (0.030, 0.042, 0.056), seg=10, rings=6),
     L.sphere("Ear_R", (-0.165, 0.02, Z(1.69)), (0.030, 0.042, 0.056), seg=10, rings=6),
     L.sphere("Hair", (0, -0.015, Z(1.785)), (0.182, 0.190, 0.140), seg=18, rings=10),
-    L.sphere("Pauldron_L", (0.215, 0.0, Z(1.43)), (0.115, 0.10, 0.075), seg=12, rings=8),
-    L.sphere("Pauldron_R", (-0.215, 0.0, Z(1.43)), (0.115, 0.10, 0.075), seg=12, rings=8),
 ]
+if PIECE["shoulder_armor"]:
+    parts += [L.sphere("Pauldron_L", (0.215, 0.0, Z(1.43)), (0.115, 0.10, 0.075), seg=12, rings=8),
+              L.sphere("Pauldron_R", (-0.215, 0.0, Z(1.43)), (0.115, 0.10, 0.075), seg=12, rings=8)]
 # spiky hair swept back
 for i, (bx, by, dx, dy, dz, ln) in enumerate(((0.0, -0.02, 0, -0.35, 0.94, 0.17), (0.09, -0.02, 0.45, -0.40, 0.80, 0.16),
                                                 (-0.09, -0.02, -0.45, -0.40, 0.80, 0.16), (0.05, -0.10, 0.20, -0.80, 0.55, 0.19),
                                                 (-0.05, -0.10, -0.20, -0.80, 0.55, 0.19), (0.0, -0.13, 0, -0.95, 0.20, 0.21),
-                                                (0.12, -0.08, 0.7, -0.6, 0.35, 0.15), (-0.12, -0.08, -0.7, -0.6, 0.35, 0.15))):
+                                                (0.12, -0.08, 0.7, -0.6, 0.35, 0.15), (-0.12, -0.08, -0.7, -0.6, 0.35, 0.15))) if PIECE["spiky_hair"] else ():
     d = Vector((dx, dy, dz)).normalized()
     ln *= 0.85
     c = Vector((bx, by, Z(1.785) + 0.04)) + d * ln / 2
     parts.append(L.cone(f"Spike_{i}", tuple(c), 0.040, 0.006, ln, rot=tuple(Vector((0, 0, 1)).rotation_difference(d).to_euler()), verts=7))
 # cape: a flat panel hanging from the shoulders (follows only the spine and pelvis)
-cape = L.leaf("Cape", (0, -0.14, Z(1.43)), (0, -0.10, -1), 0.78, 0.52, normal=(0, 1, 0), thick=0.02, curve=-0.30, segs=7)
-parts.append(cape)
-SKIN = lin((1.0, 0.78, 0.62))
-HAIR = lin((0.23, 0.20, 0.31))
-STEEL = lin((0.79, 0.82, 0.88))
-CAPE = lin((0.88, 0.21, 0.29))
-SKIN_SH = lin((0.94, 0.66, 0.52))
+if PIECE["cape"]:
+    parts.append(L.leaf("Cape", (0, -0.14, Z(1.43)), (0, -0.10, -1), 0.78, 0.52, normal=(0, 1, 0), thick=0.02, curve=-0.30, segs=7))
+SKIN, HAIR, STEEL, CAPE, SKIN_SH = (lin(COL[k]) for k in ("skin", "hair", "steel", "cape", "skin_shade"))
 for o in parts:
     if o.name.startswith(("Hair", "Spike")):
         L.paint(o, lambda x, y, z: HAIR)
@@ -117,7 +131,7 @@ for o in parts:
         L.paint(o, lambda x, y, z: SKIN_SH if o.name.startswith("Ear") else SKIN)
 
 # ---------------------------------------------------------------- default (plain) paint: traveler clothes
-TUNIC, SASH, TROUSER, BOOT = lin((0.29, 0.35, 0.55)), lin((1.0, 0.82, 0.29)), lin((0.27, 0.27, 0.36)), lin((0.23, 0.20, 0.31))
+TUNIC, SASH, TROUSER, BOOT = (lin(COL[k]) for k in ("tunic", "belt", "trousers", "boots"))
 TUNIC_SH = lin((0.20, 0.25, 0.40))
 
 
@@ -149,11 +163,11 @@ zones = [
     (BOOT, [("z", Z(0.24), Z(0.20)), ("ax", 0.26, 0.25), BODY]),
     (TUNIC, [("z", Z(0.80), Z(0.84)), ("z", Z(1.47), Z(1.46)), ("ax", 0.25, 0.24), BODY]),
     (TUNIC, [("z", Z(1.13), Z(1.14)), ("z", Z(1.47), Z(1.46)), ("ax", 0.45, 0.44), BODY]),
-    (STEEL, [("ax", 0.12, 0.13), ("ax", 0.34, 0.33), ("z", Z(1.35), Z(1.36)), ("z", Z(1.52), Z(1.51)), BODY]),   # shoulder armor
+    *([(STEEL, [("ax", 0.12, 0.13), ("ax", 0.34, 0.33), ("z", Z(1.35), Z(1.36)), ("z", Z(1.52), Z(1.51)), BODY])] if PIECE["shoulder_armor"] else []),   # shoulder armor
     (SASH, [("z", Z(0.895), Z(0.90)), ("z", Z(0.97), Z(0.965)), ("ax", 0.26, 0.25), BODY]),
-    (CAPE, [("z", Z(1.45), Z(1.455)), ("z", Z(1.53), Z(1.525)), ("ax", 0.15, 0.14)]),                  # scarf
-    (STEEL, [("ax", 0.47, 0.475), ("ax", 0.58, 0.575), ("z", Z(1.12), Z(1.10)), ("z", Z(0.94), Z(0.96))]),   # bracers
-    (CAPE, [("z", Z(1.735), Z(1.74)), ("z", Z(1.775), Z(1.77))]),                                      # headband
+    *([(CAPE, [("z", Z(1.45), Z(1.455)), ("z", Z(1.53), Z(1.525)), ("ax", 0.15, 0.14)])] if PIECE["scarf"] else []),   # scarf
+    *([(STEEL, [("ax", 0.47, 0.475), ("ax", 0.58, 0.575), ("z", Z(1.12), Z(1.10)), ("z", Z(0.94), Z(0.96))])] if PIECE["bracers"] else []),   # bracers
+    *([(CAPE, [("z", Z(1.735), Z(1.74)), ("z", Z(1.775), Z(1.77))])] if PIECE["headband"] else []),   # headband
 ]
 paint_mat = L.paint_material("HumanPaint", features, zones=zones)
 base_path, norm_path = L.bake_and_finish(body, paint_mat, OUT, "human", size=TEX)
