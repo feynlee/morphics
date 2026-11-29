@@ -1,0 +1,17 @@
+{
+  "id": "base.walker.humanoid.elf",
+  "name": "Elf",
+  "parent": "base.walker.humanoid",
+  "status": "active",
+  "examples": "Elf.",
+  "height": {
+    "basis": "standing",
+    "reference_m": {
+      "average": 1.8
+    },
+    "variation_pct": 10,
+    "min_m": 1.62,
+    "max_m": 1.98
+  },
+  "footprint": "tall"
+}

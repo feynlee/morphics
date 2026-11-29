@@ -1,10 +1,10 @@
 {
   "id": "form.elf",
   "name": "Elf",
-  "lore": "Placeholder. A elf variant of the Human. Its look, stats, skills, and presets are still to be designed with Ziyue.",
+  "lore": "Placeholder. A elf. Its look, stats, skills, and presets are still to be designed with Ziyue.",
   "role": "Striker",
   "rarity": "Common",
-  "base": "base.walker.humanoid.medium",
+  "base": "base.walker.humanoid.elf",
   "base_stats": {
     "hp": 120,
     "speed": 6,
@@ -49,6 +49,5 @@
     }
   },
   "starter": false,
-  "tree_start": "node.origin",
-  "variant_of": "form.human"
+  "tree_start": "node.origin"
 }

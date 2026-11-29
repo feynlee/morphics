@@ -1,17 +1,17 @@
 {
-  "id": "base.walker.humanoid.short",
-  "name": "Short humanoid",
+  "id": "base.walker.humanoid.halfling",
+  "name": "Halfling",
   "parent": "base.walker.humanoid",
   "status": "active",
-  "examples": "Dwarf, gnome, halfling",
+  "examples": "Halfling. Placeholder height, to confirm.",
   "height": {
     "basis": "standing",
     "reference_m": {
-      "average": 1.2
+      "average": 1.1
     },
     "variation_pct": 10,
-    "min_m": 1.08,
-    "max_m": 1.32
+    "min_m": 0.99,
+    "max_m": 1.21
   },
   "footprint": "standard"
 }

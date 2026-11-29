@@ -1,10 +1,10 @@
 {
   "id": "form.gnome",
   "name": "Gnome",
-  "lore": "Placeholder. A gnome variant of the Human. Its look, stats, skills, and presets are still to be designed with Ziyue.",
+  "lore": "Placeholder. A gnome. Its look, stats, skills, and presets are still to be designed with Ziyue.",
   "role": "Striker",
   "rarity": "Common",
-  "base": "base.walker.humanoid.short",
+  "base": "base.walker.humanoid.gnome",
   "base_stats": {
     "hp": 120,
     "speed": 6,
@@ -50,7 +50,6 @@
   },
   "starter": false,
   "tree_start": "node.origin",
-  "variant_of": "form.human",
   "extra_tags": [
     {
       "tag": "short",

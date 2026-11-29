@@ -1,6 +1,6 @@
 {
   "id": "skin.halfling.default",
-  "base": "base.walker.humanoid.short",
+  "base": "base.walker.humanoid.halfling",
   "name": "Halfling",
   "look": {
     "material_instance": "",

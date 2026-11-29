@@ -6,7 +6,7 @@ Goal: one arena, 3 forms, the morph action, Steam login. No store.
 
 ## Proof of concept scope (Ziyue, 2026-11-26)
 First we build a proof of concept with three forms, one per top group of the body-type tree:
-- **Humanoid:** a human (`base.walker.humanoid.medium`, form Human). Red.
+- **Humanoid:** a human (`base.walker.humanoid.human`, form Human). Red.
 - **Beast:** a canine (`base.walker.canine.medium`, form Wolf). Green.
 - **Winged:** a hawk (`base.flyer.flier.medium`, form Hawk). Yellow.
 

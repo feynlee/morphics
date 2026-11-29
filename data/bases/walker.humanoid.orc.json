@@ -1,18 +1,17 @@
 {
-  "id": "base.walker.humanoid.medium",
-  "name": "Medium humanoid",
+  "id": "base.walker.humanoid.orc",
+  "name": "Orc",
   "parent": "base.walker.humanoid",
   "status": "active",
-  "examples": "Human, elf",
+  "examples": "Orc. Placeholder height, to confirm.",
   "height": {
     "basis": "standing",
     "reference_m": {
-      "male": 1.83,
-      "female": 1.68
+      "average": 2.1
     },
     "variation_pct": 10,
-    "min_m": 1.51,
-    "max_m": 2.01
+    "min_m": 1.89,
+    "max_m": 2.31
   },
   "footprint": "tall"
 }

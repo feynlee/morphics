@@ -1,6 +1,6 @@
 {
   "id": "skin.orc.default",
-  "base": "base.walker.humanoid.large",
+  "base": "base.walker.humanoid.orc",
   "name": "Orc",
   "look": {
     "material_instance": "",

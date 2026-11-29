@@ -99,7 +99,7 @@ def main():
     results.append(case("active color with no starter", "has no starter form",
         lambda d: edit(d / "forms/human.json", lambda f: f.update(starter=False))))
     results.append(case("height range does not match the variation", "height min_m should be",
-        lambda d: edit(d / "bases/walker.humanoid.medium.json", lambda b: b["height"].update(min_m=1.2))))
+        lambda d: edit(d / "bases/walker.humanoid.human.json", lambda b: b["height"].update(min_m=1.2))))
     results.append(case("height on a subcategory", "only a size has a height range",
         lambda d: edit(d / "bases/walker.canine.json", lambda b: b.update(height={"basis": "shoulder", "reference_m": {"avg": 0.5}, "variation_pct": 0, "min_m": 0.5, "max_m": 0.5}))))
     results.append(case("size without a height", "a size needs a height range",
@@ -146,10 +146,25 @@ def main():
                         lambda d: add_variant(d, variant_of="form.human", default_skin="skin.human.default")))
     results.append(case("variant of an unknown form", "unknown form form.nobody",
                         lambda d: add_variant(d, variant_of="form.nobody")))
-    results.append(case("variant on a different body type", "same body type subcategory",
+    results.append(case("variant on a different body type", "same body type node",
                         lambda d: add_variant(d, base="base.walker.canine.medium")))
-    results.append(case("variant of a variant", "not on itself or on another variant",
+    results.append(case("variant that points to itself", "makes a loop",
                         lambda d: add_variant(d, variant_of="form.test_variant")))
+    def add_chain(d, n):
+        parent = "form.human"
+        for i in range(1, n + 1):
+            fid = f"form.chain{i}"
+            form = json.loads((d / "forms" / "human.json").read_text())
+            form.update({"id": fid, "name": f"Chain{i}", "variant_of": parent, "starter": False,
+                         "unlock": {"type": "free"}, "default_skin": f"skin.chain{i}.default"})
+            form.pop("limited", None)
+            (d / "forms" / f"chain{i}.json").write_text(json.dumps(form, indent=2) + "\n")
+            skin = json.loads((d / "skins" / "human.default.json").read_text())
+            skin.update({"id": f"skin.chain{i}.default", "name": f"Chain{i}"})
+            (d / "skins" / f"chain{i}.default.json").write_text(json.dumps(skin, indent=2) + "\n")
+            parent = fid
+    results.append(case("variants nested too deep", "levels deep, above the maximum",
+                        lambda d: add_chain(d, 4)))
     results.append(case("variant that sets its own model", "inherits model",
                         lambda d: add_variant(d, model="/x/y")))
     def skill_with_ability(d, ability):

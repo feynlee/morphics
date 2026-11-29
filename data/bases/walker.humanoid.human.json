@@ -1,0 +1,18 @@
+{
+  "id": "base.walker.humanoid.human",
+  "name": "Human",
+  "parent": "base.walker.humanoid",
+  "status": "active",
+  "examples": "Human. The plain humanoid.",
+  "height": {
+    "basis": "standing",
+    "reference_m": {
+      "male": 1.83,
+      "female": 1.68
+    },
+    "variation_pct": 10,
+    "min_m": 1.51,
+    "max_m": 2.01
+  },
+  "footprint": "tall"
+}

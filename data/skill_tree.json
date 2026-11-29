@@ -112,22 +112,40 @@
       "restricted_to_base": "base.walker.hoofed.medium"
     },
     {
-      "id": "node.base_walker_humanoid_large",
-      "name": "Body type: large humanoid",
+      "id": "node.base_walker_humanoid_human",
+      "name": "Body type: human",
       "region": "base",
-      "restricted_to_base": "base.walker.humanoid.large"
+      "restricted_to_base": "base.walker.humanoid.human"
     },
     {
-      "id": "node.base_walker_humanoid_medium",
-      "name": "Body type: medium humanoid",
+      "id": "node.base_walker_humanoid_elf",
+      "name": "Body type: elf",
       "region": "base",
-      "restricted_to_base": "base.walker.humanoid.medium"
+      "restricted_to_base": "base.walker.humanoid.elf"
     },
     {
-      "id": "node.base_walker_humanoid_short",
-      "name": "Body type: short humanoid",
+      "id": "node.base_walker_humanoid_orc",
+      "name": "Body type: orc",
       "region": "base",
-      "restricted_to_base": "base.walker.humanoid.short"
+      "restricted_to_base": "base.walker.humanoid.orc"
+    },
+    {
+      "id": "node.base_walker_humanoid_dwarf",
+      "name": "Body type: dwarf",
+      "region": "base",
+      "restricted_to_base": "base.walker.humanoid.dwarf"
+    },
+    {
+      "id": "node.base_walker_humanoid_gnome",
+      "name": "Body type: gnome",
+      "region": "base",
+      "restricted_to_base": "base.walker.humanoid.gnome"
+    },
+    {
+      "id": "node.base_walker_humanoid_halfling",
+      "name": "Body type: halfling",
+      "region": "base",
+      "restricted_to_base": "base.walker.humanoid.halfling"
     },
     {
       "id": "node.base_walker_quadruped_dino_large",
@@ -265,18 +283,6 @@
     ],
     [
       "node.origin",
-      "node.base_walker_humanoid_large"
-    ],
-    [
-      "node.origin",
-      "node.base_walker_humanoid_medium"
-    ],
-    [
-      "node.origin",
-      "node.base_walker_humanoid_short"
-    ],
-    [
-      "node.origin",
       "node.base_walker_quadruped_dino_large"
     ],
     [
@@ -298,6 +304,30 @@
     [
       "node.origin",
       "node.base_swimmer_shark_large"
+    ],
+    [
+      "node.origin",
+      "node.base_walker_humanoid_human"
+    ],
+    [
+      "node.origin",
+      "node.base_walker_humanoid_elf"
+    ],
+    [
+      "node.origin",
+      "node.base_walker_humanoid_orc"
+    ],
+    [
+      "node.origin",
+      "node.base_walker_humanoid_dwarf"
+    ],
+    [
+      "node.origin",
+      "node.base_walker_humanoid_gnome"
+    ],
+    [
+      "node.origin",
+      "node.base_walker_humanoid_halfling"
     ]
   ]
 }

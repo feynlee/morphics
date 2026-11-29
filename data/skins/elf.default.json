@@ -1,6 +1,6 @@
 {
   "id": "skin.elf.default",
-  "base": "base.walker.humanoid.medium",
+  "base": "base.walker.humanoid.elf",
   "name": "Elf",
   "look": {
     "material_instance": "",
