@@ -36,8 +36,8 @@ How it works:
   running per form while the form is off.
 
 Not done yet in this slice: no skins, no multiplayer, one enemy only, no sound.
-All sprites were moved to `art/_archive/` (see its README) so a new sprite can start fresh. Units are drawn as plain
-colored boxes until new art is added. The scripts were checked by headless tests only. See the PR for what was run.
+The old sprites were moved to `art/_archive/` (see its README). The human uses the new modular base in
+`art/human_base/` (see its README). Other forms are drawn as plain colored boxes until art is added. The scripts were checked by headless tests only. See the PR for what was run.
 
 A top-down 2D Windows game (Godot 4, sold on Steam) where players become different forms and skins.
 Each form has its own look, skills, and abilities.

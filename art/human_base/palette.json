@@ -1,0 +1,197 @@
+{
+  "note": "The one palette for every layer. Index 0 is transparent. 32 visible colors. The base body uses slots 1 to 12. Slots 13 to 32 are reserved for hair, clothing, armor, weapons and accessories. A skin is a file with the same slot names and new colors.",
+  "slots": [
+    {
+      "index": 1,
+      "name": "outline",
+      "color": "#1B1019",
+      "used_by": "body"
+    },
+    {
+      "index": 2,
+      "name": "skin_light",
+      "color": "#FCC69A",
+      "used_by": "body"
+    },
+    {
+      "index": 3,
+      "name": "skin_mid",
+      "color": "#F4A179",
+      "used_by": "body"
+    },
+    {
+      "index": 4,
+      "name": "skin_shade",
+      "color": "#EC916C",
+      "used_by": "body"
+    },
+    {
+      "index": 5,
+      "name": "skin_deep",
+      "color": "#D6775A",
+      "used_by": "body"
+    },
+    {
+      "index": 6,
+      "name": "skin_dark",
+      "color": "#A05443",
+      "used_by": "body"
+    },
+    {
+      "index": 7,
+      "name": "skin_darkest",
+      "color": "#66322A",
+      "used_by": "body"
+    },
+    {
+      "index": 8,
+      "name": "eye_white",
+      "color": "#E6E9EE",
+      "used_by": "body"
+    },
+    {
+      "index": 9,
+      "name": "iris_light",
+      "color": "#3060A8",
+      "used_by": "body"
+    },
+    {
+      "index": 10,
+      "name": "iris_mid",
+      "color": "#1E4890",
+      "used_by": "body"
+    },
+    {
+      "index": 11,
+      "name": "iris_dark",
+      "color": "#101C58",
+      "used_by": "body"
+    },
+    {
+      "index": 12,
+      "name": "eye_highlight",
+      "color": "#C4D2E4",
+      "used_by": "body"
+    },
+    {
+      "index": 13,
+      "name": "hair_1",
+      "color": "#2B1A12",
+      "used_by": "hair"
+    },
+    {
+      "index": 14,
+      "name": "hair_2",
+      "color": "#4A2E1E",
+      "used_by": "hair"
+    },
+    {
+      "index": 15,
+      "name": "hair_3",
+      "color": "#7A4E2C",
+      "used_by": "hair"
+    },
+    {
+      "index": 16,
+      "name": "hair_4",
+      "color": "#B0804A",
+      "used_by": "hair"
+    },
+    {
+      "index": 17,
+      "name": "cloth_1",
+      "color": "#1F2A55",
+      "used_by": "cloth"
+    },
+    {
+      "index": 18,
+      "name": "cloth_2",
+      "color": "#33437F",
+      "used_by": "cloth"
+    },
+    {
+      "index": 19,
+      "name": "cloth_3",
+      "color": "#4D5F94",
+      "used_by": "cloth"
+    },
+    {
+      "index": 20,
+      "name": "cloth_4",
+      "color": "#7C8DBF",
+      "used_by": "cloth"
+    },
+    {
+      "index": 21,
+      "name": "armor_1",
+      "color": "#3A4150",
+      "used_by": "armor"
+    },
+    {
+      "index": 22,
+      "name": "armor_2",
+      "color": "#6B7587",
+      "used_by": "armor"
+    },
+    {
+      "index": 23,
+      "name": "armor_3",
+      "color": "#9AA5B8",
+      "used_by": "armor"
+    },
+    {
+      "index": 24,
+      "name": "armor_4",
+      "color": "#D2DAE6",
+      "used_by": "armor"
+    },
+    {
+      "index": 25,
+      "name": "leather_1",
+      "color": "#3D2616",
+      "used_by": "leather"
+    },
+    {
+      "index": 26,
+      "name": "leather_2",
+      "color": "#6A4228",
+      "used_by": "leather"
+    },
+    {
+      "index": 27,
+      "name": "leather_3",
+      "color": "#9A6A3C",
+      "used_by": "leather"
+    },
+    {
+      "index": 28,
+      "name": "gold_1",
+      "color": "#8A5A12",
+      "used_by": "gold"
+    },
+    {
+      "index": 29,
+      "name": "gold_2",
+      "color": "#D69A1E",
+      "used_by": "gold"
+    },
+    {
+      "index": 30,
+      "name": "gold_3",
+      "color": "#FFD04A",
+      "used_by": "gold"
+    },
+    {
+      "index": 31,
+      "name": "accent_1",
+      "color": "#A82336",
+      "used_by": "accent"
+    },
+    {
+      "index": 32,
+      "name": "accent_2",
+      "color": "#E0354A",
+      "used_by": "accent"
+    }
+  ]
+}

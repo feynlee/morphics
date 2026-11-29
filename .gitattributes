@@ -4,3 +4,6 @@
 *.ogg filter=lfs diff=lfs merge=lfs -text
 # Placeholder sprite sheets for the M1 battle scene are small. Keep them out of LFS.
 sprites/**/*.png -filter -diff -merge binary
+# Archived and base art PNGs are small indexed sprites. Keep them as plain files, not LFS.
+art/_archive/**/*.png -filter -diff -merge binary
+art/human_base/**/*.png -filter -diff -merge binary

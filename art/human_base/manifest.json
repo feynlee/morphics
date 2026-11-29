@@ -1,0 +1,33 @@
+{
+  "frame_px": [
+    64,
+    64
+  ],
+  "max_figure_height_px": 59,
+  "figure_rows": [
+    3,
+    61
+  ],
+  "views": [
+    "front",
+    "side",
+    "back"
+  ],
+  "side_view_faces": "right",
+  "layers_draw_order_bottom_to_top": [
+    "body",
+    "hair",
+    "clothing",
+    "armor",
+    "weapons",
+    "accessories"
+  ],
+  "layer_files": "layers/<layer>/<view>.png (64 x 64, indexed, same palette, transparent index 0)",
+  "rules": [
+    "the body layer never changes when equipment is added",
+    "equipment layers use the same 64 x 64 grid and the same position",
+    "1 px dark outline (palette slot 1) on the outside edge of each layer",
+    "no anti-aliasing, no blending"
+  ],
+  "reference": "reference/human_base_reference.png"
+}

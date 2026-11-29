@@ -30,7 +30,7 @@
   ],
   "forms": {
     "form.human": {
-      "scene": "",
+      "scene": "res://art/human_base/human_base.tscn",
       "sprite_scale": 1.0,
       "speed": 10
     },
@@ -161,7 +161,7 @@
     "grid_overlay_key": "G",
     "grid_overlay_default": false
   },
-  "sprites_note": "scene is empty for every form: the art was archived in art/_archive on 2026-11-29. A unit with no scene is drawn as the placeholder_box. sprite_scale multiplies a sprite when a scene is set.",
+  "sprites_note": "Human: art/human_base (modular base, 64 x 64). Wolf, hawk and the other forms have no scene: their art is archived in art/_archive since 2026-11-29, and they are drawn as the placeholder_box. sprite_scale multiplies a sprite when a scene is set.",
   "default_preset": "preset.aggressive",
   "prebattle": {
     "enabled": true,

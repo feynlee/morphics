@@ -72,6 +72,18 @@ func _test_battle() -> void:
 		_check(Data.footprint_tiles(form_id) == Vector2i(1, 1), "footprint from data: %s is 1x1" % form_id)
 	_check(Data.load_json("res://data/footprints.json")["classes"].keys() == ["standard"], "the footprint table has one active class: standard")
 
+	# Art: the human uses the modular base (64 x 64). A form with no scene is a plain box.
+	var human: Fighter = b.player
+	human.set_form("form.human")
+	_check(human.sprite != null and human.sprite.sprite_frames.has_animation("idle_down"), "the human loads the modular base sprite with idle_down")
+	var tex: Texture2D = human.sprite.sprite_frames.get_frame_texture("idle_down", 0)
+	_check(tex.get_width() == 64 and tex.get_height() == 64, "the human frame is 64 x 64")
+	for anim in ["idle_down", "idle_down_right", "idle_right", "idle_up_right", "idle_up", "idle_up_left", "idle_left", "idle_down_left"]:
+		_check(human.sprite.sprite_frames.has_animation(anim), "the human has %s" % anim)
+	human.set_form("form.wolf")
+	_check(human.sprite == null, "a form with no scene has no sprite (drawn as a box)")
+	human.set_form("form.human")
+
 	# Two units into the same tile.
 	var p: Array = _setup(b, "form.hawk", Vector2i(4, 2), "form.hawk", Vector2i(6, 2))
 	var first: bool = p[0].try_start_step(Vector2i.RIGHT)
