@@ -1,0 +1,32 @@
+; Engine configuration file.
+; Godot 4.3 or newer. Open this folder in the Godot project manager.
+
+config_version=5
+
+[application]
+
+config/name="Morphics"
+config/description="Morphics M1 playable battle scene (single player)."
+run/main_scene="res://scenes/battle.tscn"
+config/features=PackedStringArray("4.3", "GL Compatibility")
+
+[autoload]
+
+Data="*res://scripts/data_loader.gd"
+
+[display]
+
+window/size/viewport_width=768
+window/size/viewport_height=512
+window/size/window_width_override=1536
+window/size/window_height_override=1024
+window/stretch/mode="canvas_items"
+window/stretch/scale_mode="integer"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+2d/snap/snap_2d_transforms_to_pixel=true
+environment/defaults/default_clear_color=Color(0.09, 0.1, 0.13, 1)

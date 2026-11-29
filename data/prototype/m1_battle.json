@@ -1,0 +1,158 @@
+{
+  "status": "placeholder",
+  "note": "PLACEHOLDER numbers for the M1 playable battle slice. These are not design. Health, Spirit, speed, range and the interactable effects are not decided by Ziyue yet (see data/player_stats.json, docs/DESIGN.md section 4). Change numbers here, not in code. Replace this file when the real numbers exist.",
+  "player": {
+    "start_form": "form.human",
+    "owned_forms": [
+      "form.human",
+      "form.wolf",
+      "form.hawk"
+    ],
+    "start_preset": "preset.aggressive",
+    "presets": [
+      "preset.aggressive",
+      "preset.defensive"
+    ],
+    "health": 100,
+    "spirit": 50,
+    "spirit_regen_per_s": 2
+  },
+  "enemies": [
+    {
+      "form": "form.wolf",
+      "preset": "preset.aggressive",
+      "health": 90,
+      "spirit": 50,
+      "spirit_regen_per_s": 2
+    }
+  ],
+  "forms": {
+    "form.human": {
+      "scene": "res://sprites/human/human.tscn",
+      "move_speed_tiles_per_s": 3.0,
+      "radius_tiles": 0.3
+    },
+    "form.wolf": {
+      "scene": "res://sprites/wolf/wolf.tscn",
+      "move_speed_tiles_per_s": 3.0,
+      "radius_tiles": 0.3
+    },
+    "form.hawk": {
+      "scene": "res://sprites/hawk/hawk.tscn",
+      "move_speed_tiles_per_s": 3.0,
+      "radius_tiles": 0.3
+    }
+  },
+  "combat": {
+    "skill_slots": [
+      "basic_attack",
+      "skill_1",
+      "skill_2",
+      "ultimate"
+    ],
+    "range_tiles_by_skill_type": {
+      "attack": 1.4,
+      "move": 0,
+      "buff": 0,
+      "summon": 0
+    },
+    "range_tiles_by_skill": {},
+    "hit_delay_s": 0.2,
+    "attack_anim": "attack_basic",
+    "push_tiles_per_amount": 0.3,
+    "status_effects": {
+      "buff": {
+        "stat": "damage_mult",
+        "value": 1.25,
+        "note": "Skill effect kind 'status' with a buff skill. The skill amount is the length in seconds."
+      }
+    },
+    "guard": {
+      "damage_mult": 0.5,
+      "duration_s": 0.8,
+      "cooldown_s": 0
+    },
+    "morph_effect_s": 0.4,
+    "hurt_flash_s": 0.15,
+    "attack_lock_s": 0.45,
+    "dash_speed_px_per_s": 520,
+    "out_of_range_text": "Out of range",
+    "death_remove_s": 0
+  },
+  "ai": {
+    "arrive_tiles": 1.1,
+    "action_timeout_s": 4,
+    "hold_s": 0.6,
+    "range_tiles_by_preset_range": {
+      "close": 1.2,
+      "mid": 3.0,
+      "far": 5.0
+    }
+  },
+  "obstacles": [
+    {
+      "id": "rock",
+      "weight": 3,
+      "color": "#7b7f8c"
+    },
+    {
+      "id": "log",
+      "weight": 2,
+      "color": "#8a5a32"
+    },
+    {
+      "id": "wall",
+      "weight": 1,
+      "color": "#4f5568"
+    }
+  ],
+  "interactables": {
+    "explosive_barrel": {
+      "name": "Explosive barrel",
+      "trigger": "use",
+      "blocks_movement": true,
+      "uses": 1,
+      "color": "#c9502e",
+      "effect": {
+        "kind": "damage_area",
+        "amount": 30,
+        "radius_tiles": 1.6
+      }
+    },
+    "healing_spring": {
+      "name": "Healing spring",
+      "trigger": "use",
+      "blocks_movement": false,
+      "uses": 2,
+      "color": "#38b6d9",
+      "effect": {
+        "kind": "heal",
+        "amount": 30
+      }
+    },
+    "pit_trap": {
+      "name": "Pit trap",
+      "trigger": "step",
+      "blocks_movement": false,
+      "uses": 1,
+      "color": "#2a2330",
+      "effect": {
+        "kind": "damage",
+        "amount": 15
+      }
+    }
+  },
+  "use_range_tiles": 1.3,
+  "controls": {
+    "move": "WASD or arrow keys",
+    "basic_attack": "J or Space",
+    "skill_1": "K",
+    "skill_2": "L",
+    "ultimate": "I",
+    "morph": "Q (next form) or F (previous form)",
+    "use": "E",
+    "preset": "1 = aggressive, 2 = defensive",
+    "auto": "T (the player follows the chosen preset)",
+    "restart": "R (new seed)"
+  }
+}
