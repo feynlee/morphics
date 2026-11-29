@@ -104,6 +104,10 @@ def main():
         lambda d: edit(d / "bases/walker.canine.json", lambda b: b.update(height={"basis": "shoulder", "reference_m": {"avg": 0.5}, "variation_pct": 0, "min_m": 0.5, "max_m": 0.5}))))
     results.append(case("size without a height", "a size needs a height range",
         lambda d: edit(d / "bases/walker.canine.small.json", lambda b: b.pop("height"))))
+    results.append(case("morph cooldown outside 5 to 10 seconds", "decided morph cooldown range",
+                        lambda d: edit(d / "morph_rules.json", lambda m: m["cooldown_s"].update({"max": 20, "default": 7}))))
+    results.append(case("morph input lock", "must not lock input",
+                        lambda d: edit(d / "morph_rules.json", lambda m: m.update({"input_lock_s": 0.5}))))
     bad = results.count(False)
     print(f"{len(results) - bad} passed, {bad} failed")
     return 1 if bad else 0

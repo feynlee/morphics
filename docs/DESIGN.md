@@ -1,6 +1,6 @@
 # Morphics: Design Doc (v0.70)
 
-Status: v0.70 is a **direction change**: top-down 2D, Godot 4, peer-hosted multiplayer. It was agreed in the project chat and is waiting for Ziyue's final review in this PR. Sections 3 to 7 keep their rules except where a 3D term is replaced. Later sections may still change.
+Status: v0.70 is a **direction change**: top-down 2D, Godot 4, single player first. It was agreed in the project chat and is waiting for Ziyue's final review in this PR. Sections 3 to 7 keep their rules except where a 3D term is replaced. Later sections may still change.
 All mechanics, names, and art are original.
 See also: `ENGINE_AND_STEAM.md` (Unreal and Steam plan, **superseded in part**: the engine and 3D parts no longer apply; the Steam parts still apply) and the old 3D art pipeline (`ART_PIPELINE.md`, now **removed** along with the Unreal project, the 3D Wolf, Hawk and Human rigs, and the forest test level; they stay in git history on PR #1's branch). A 2D sprite pipeline is a follow-up.
 
@@ -10,7 +10,7 @@ See also: `ENGINE_AND_STEAM.md` (Unreal and Steam plan, **superseded in part**: 
 | Dimension and camera | 3D, third-person | 2D, top-down |
 | Engine | Unreal Engine 5.8.4 | Godot 4 (free, no revenue threshold, built-in peer-to-peer) |
 | Art | Low-poly 3D models, rigs, Niagara VFX | 64 px sprites and tiles, palette per area, palette-swap skins |
-| Multiplayer | Co-op 2 to 4, no model set | Shared overworld, group-instanced dungeons, peer-hosted (no dedicated servers) |
+| Multiplayer | Co-op 2 to 4, no model set | **Single player.** Multiplayer is a later stage (section 10), after the single-player game is finished |
 | Data | JSON imported into Unreal Data Tables | Engine-neutral JSON (new design rule, section 2b) |
 | M1 | One arena, 3 forms, Steam login | One room or overworld area, 3 forms, morph action. **Single player**, with networking hooks built in (see 2d) |
 
@@ -50,8 +50,8 @@ Decided by Ziyue:
 - Engine: **Godot 4** (changed in v0.70, was Unreal Engine 5.8.4). Godot is free, has no revenue threshold, and has built-in peer-to-peer networking. See section 2b.
 - Form data: plain JSON files. **Engine-neutral** (design rule, section 2b).
 - Camera: top-down, so players always see the skins they buy. A form is a sprite set. The player sees it from above and in front, at a fixed angle.
-- Mode: PvE with co-op. No PvP for now.
-- Multiplayer: a shared overworld, with group-instanced dungeons. **No dedicated servers.** A player can host others on their own machine. The host is trusted. See section 2d.
+- Mode: **single-player PvE** (co-op is a later stage, section 10). No PvP for now.
+- Multiplayer: **later stage, out of scope until single player is finished** (section 10). If it is built, it uses no dedicated servers and a trusted peer host.
 - **Single-player first (decided 2026-11-29).** M1 and the early milestones focus on single player. We build the "networking hooks" now (section 2d) so multiplayer can be added later without a rewrite.
 - Morphs have **no time limit**. A player keeps a form until the player picks another.
 - Launch content: as many forms as possible. Ziyue and Claude design the forms together.
@@ -72,10 +72,8 @@ Decided by Ziyue:
 
 Assumed (to confirm):
 - Genre: action game with missions or runs (short, repeatable sessions).
-- Co-op size: 2 to 4 players.
 - Input: keyboard and mouse, plus gamepad support.
 - Style: readable 2D silhouettes. Each form must be easy to tell apart at a glance, at 64 to 96 px.
-- Overworld size: 2 to 8 players. Dungeon instance size: 2 to 4 players. (Proposal. See section 9.)
 - Camera zoom: fixed, pixel-perfect (whole-number scale).
 
 ## 2b. Engine and data rule
@@ -94,14 +92,14 @@ Assumed (to confirm):
 ## 2c. Camera, morphing, and skins in 2D
 - **Camera:** top-down, fixed angle, whole-number zoom. The camera follows the player in the overworld and fits the room in a small dungeon room.
 - **Form = sprite set.** Each form has a sprite set: idle, walk, run, attack, skills, hit, death, and morph frames, for each facing. Forms in one subcategory share a **frame layout and animation timing**, so animations stay consistent (the 2D version of "shared skeleton"). Sizes scale or override a few animations, as in section 4b.
-- **Morph action:** a **sprite-set swap with a short transition** (a flash, burst, or dissolve effect, about 0.3 to 0.6 s). The player keeps position, facing, and health fraction. The cooldown rule in section 3 stays. The transition must look great, because it is the key moment.
+- **Morph action:** a **sprite-set swap with a short transition** (a flash, burst, or dissolve effect, about 0.3 to 0.6 s, visual only, no input lock). The player keeps position, facing, and health fraction. The cooldown (5 to 10 s, tunable) is in the morph rules in section 3. The transition must look great, because it is the key moment.
 - **Skins are mostly palette swaps.** The form sprites are drawn with indexed color regions (fur, belly, eyes, accents), so a skin file is a palette plus optional overlay sprites. A palette swap needs no new animation work, which keeps skins cheap, in line with "narrow skins are the main way we grow the catalog" (section 4b).
 - Rules stay: skins never change stats, skills, or hitbox. A skin's silhouette stays inside the form's hitbox size range.
 - The **hitbox is a 2D shape** (circle or capsule) on the ground plane. It must match the gameplay size, not only the sprite.
 - **Flyers** (open, section 9): in top-down 2D a Flyer moves over water and low obstacles on a flying layer. It is proposed as a collision layer, not a height.
 
-## 2d. Multiplayer: shared overworld, peer-hosted
-**Timing (decided): single player first. The model below is the plan for later.** We do not build networking in M1. We do build the **networking hooks**, so adding multiplayer later is not a rewrite:
+## 2d. Single player first, with engine-neutral hooks
+**Decided (Ziyue, 2026-11-29): the game is single player. The multiplayer plan comes much later, after the single-player game is FINISHED, and only if Ziyue raises it. Until then, do not spend work or discussion on it.** The only multiplayer work now is to keep a few **hooks** in the code, so that adding it later is not a rewrite:
 - Every gameplay change (move, attack, morph, damage, loot roll) goes through one **command and event layer**. Input makes a command. The game rules run it and send events. The screen only reads events.
 - Single player is a **local host with one player**. The same code path runs in multiplayer, where the host is another machine.
 - Every entity has an **owner id** (the player). No code assumes "the one player". No global "the player" variable.
@@ -110,26 +108,7 @@ Assumed (to confirm):
 - A **transport interface** exists with one stub (local loopback). Steam, EOS, or a relay plug in later.
 - Check: a test runs a second local "player" through the same host with no code change to the rules.
 
-**Model (decided):**
-- The **overworld is shared** by the players in one session.
-- **Dungeons are group-instanced.** A party enters its own private copy of a dungeon. Other players do not see it.
-- **No dedicated servers.** A player can **host** others on their own machine. The host runs the session and is **trusted** (host-authoritative, a "listen server"). Solo play is a session with one player.
-- Players join a host by an invite (Steam friend invite or a code). Co-op is PvE only.
-
-**Data and authority rules (proposal):**
-- The host decides combat results, spawns, and loot rolls (section 3c, per player). Guests send input only.
-- Spectrum drops and loot rolls are **per player** (section 6c), rolled by the host.
-- **Premium items are never granted by a host.** Prism balance, bought morphs and bought skins go through the one ownership interface, checked against Steam, not against a peer. The host can only see what a guest owns, not change it.
-- Each player keeps their own save (forms, progress, skill points). A guest brings their save to the host's session. See the open question on cheating below.
-
-**Trade-offs we accept:**
-- **NAT.** Most home networks block incoming connections. Peers need a **relay or rendezvous**. Options: Steam Networking (Steam Datagram Relay, through GodotSteam; fits a Steam-first launch), Epic Online Services (a relay that also fits the later Epic storefront), or a small self-run relay (costs money to run, but is not a game server). Direct connect over LAN or IP works for testing (M1).
-- **Cheating is easier.** A host, or a guest who edits a local save, can cheat. Because the game is PvE, the harm is limited. We guard what is sold: Prisms and bought items are never trusted from a peer. We accept some risk for earned progress. (Open question, section 9.)
-- **Host leaves ends the run.** The session and any instance end for everyone. Each player keeps progress saved up to the last checkpoint. **Host migration** (another player takes over) is a possible later feature, not in M1 or M2.
-- **Host advantage** in latency. Accepted in PvE.
-- **Support burden.** Without our own servers, connection problems depend on players' networks. A relay reduces this.
-
-**Design rule:** all network transport (direct, Steam, EOS, self-run relay) sits behind one transport interface, like the ownership interface. Swapping the relay is a back-end change.
+The old multiplayer plan is kept as a note in section 10 (later stage, not scheduled).
 
 ## 3a. Opening: the spirit (setup and story only)
 The spirit is a **setup and storytelling state, not a gameplay state.** By the time the player is playing, they have already picked a starting form. Gameplay always starts in a form.
@@ -154,7 +133,7 @@ Target length: a few minutes. It is mostly presentation, so it is cheap to build
 - The collection screen and the Hub open in steps after inhabitation, so the first mission is not overwhelming. The **market is open from the start** (see section 6b). The first gameplay teaches movement, combat, and then morphing, all as a form.
 - Story idea (placeholder): the spirit "remembers" how to take forms as it learns each body. Each new form adds to the collection.
 
-**Co-op and repeat play**
+**Repeat play** (co-op is a later stage, section 10)
 - Setup is per player. Each player does the setup once per save and picks their own starter. A player who joins a host's session with a finished save skips it. Setup runs on the player's own machine, not in the host's session.
 - A new player joining a friend's game does the setup in their own short scene, then joins in their chosen form.
 - The spirit is never shown to other players during gameplay, because it is not a playable state.
@@ -190,9 +169,9 @@ Open questions for Ziyue:
 - Does the spirit get cosmetics (aura, trail) that are sold? (Default: no. The spirit is setup-only and not seen in play, so it would not sell.)
 
 ## 3. Core loop
-1. Explore the shared overworld (alone or with co-op friends), and pick a mission or enter a dungeon with your party. Choose a starting form.
-2. Fight and explore. Collect crafting drops and loot. A dungeon is a group instance and ends in a boss (section 3c).
-3. **Morph** between owned forms at any time. A morph has no time limit. A short cooldown after a morph stops swap spam.
+1. Explore the overworld, and pick a mission or enter a dungeon. Choose a starting form.
+2. Fight and explore. Collect crafting drops and loot. A dungeon ends in a boss (section 3c).
+3. **Morph** between owned forms at any time. A morph has no time limit. A short cooldown after a morph stops swap spam (see the morph rules below).
 4. Finish the mission. Get rewards: form XP, materials, gear. Spectrums drop from wild enemies, not from missions.
 5. Spend rewards in the Hub: level up forms, unlock skills, equip skins, craft or buy forms.
 6. Start the next mission.
@@ -200,6 +179,14 @@ Open questions for Ziyue:
 Because morphs do not expire, **form choice is a build choice**. A player can stay in a favorite form, and the skin is on screen all the time. That is why the camera is close and top-down, with the sprite always visible.
 
 The "morph" action is still the key moment. It must feel fast and good to watch.
+
+### Morph rules (decided by Ziyue, 2026-11-29)
+- **Morphing must feel seamless.** The player presses the morph key (or picks a form from a quick wheel) and the form changes at once. The transition effect (about 0.3 to 0.6 s) is visual only. **There is no input lock.** The player keeps moving and can use skills during the effect. Position, facing, and health fraction carry over.
+- **Short cooldown: 5 to 10 seconds.** After a morph, the player cannot morph again until the cooldown ends. The default is 7 seconds, and it is **tunable**. It lives in `data/morph_rules.json` (`cooldown_s.default`, with `min` 5 and `max` 10), not in code. The validator rejects a cooldown outside 5 to 10 seconds and any input lock.
+- The cooldown shows as a ring on the HUD and on the form icon. It does not stop the player from acting in any other way.
+- No time limit on a form (section 3a). The cooldown only limits how fast the player can swap.
+- Tuning note: the cooldown is a balance and feel number. Test 5, 7, and 10 seconds in the prototype (M1) and pick by play. Any change to the range needs Ziyue.
+- Cooldown is per player and runs in game time, so it works the same if multiplayer is added later.
 
 ## 3c. Earning a morph: bosses, components, Morphics
 Decided by Ziyue. Every earned morph is unlocked by crafting its **Morphic** and consuming it.
@@ -608,6 +595,8 @@ Revenue levers (in order of priority):
 3. Seasonal pass.
 4. Supporter or starter packs.
 
+**Ownership and Prisms (decided, 2026-11-29): the Steam Inventory Service.** Prisms, bought morphs, and bought skins are Steam inventory items, kept on Valve's servers. The game reads and changes them only through the one ownership interface (see the sketch in section 9, item 2). Needed from M3.
+
 Platform notes: Steam is the storefront. Steam takes a share of sales, so plan bundle prices with that fee. See `ENGINE_AND_STEAM.md` (the Steam sections still apply). In Godot, Steam features use the GodotSteam plugin. Prism balance and purchases are checked against Steam, never against a peer (section 2d). Currency sold on Steam must follow Steam's rules for virtual items. Check the current rules before the store page goes live.
 
 ## 6c. Spectrum drops (wild enemies only)
@@ -697,10 +686,11 @@ Milestone note: the market is built in M3. M1 has no market.
 ## 8. Milestones
 1. **M0 Design agreed** (this doc, v0.70).
 2. **M1 Prototype**: one room or one overworld area, 3 forms (placeholder sprites), the morph action (a sprite swap with a short transition, no timer). **Single player**, with the networking hooks from section 2d. **No store.** No Steam login and no network play in M1.
-3. **M2 Vertical slice**: hub, progression, form mastery, 6 forms, 2 skins each, Steam login, the JSON loader and data migration to neutral ids. Multiplayer is a separate milestone (**M2b**): a two-player peer-hosted test by direct connect, then Steam Networking, the shared overworld, and group-instanced dungeons. Ziyue decides when M2b starts.
-4. **M3 Store**: Prism bundles on Steam, form and skin purchase, preview, ownership checks against Steam.
+3. **M2 Vertical slice**: hub, progression, form mastery, 6 forms, 2 skins each, Steam login, the JSON loader and data migration to neutral ids.
+4. **M3 Store**: Prism bundles on Steam, form and skin purchase, preview, and ownership through the Steam Inventory Service (section 6).
 5. **M4 Content scale-up**: the form factory, seasonal structure, many forms.
 6. **M5 Playtest and Steam page**, then tune balance and prices.
+7. **Later (not scheduled)**: multiplayer (section 10), only after the single-player game is finished and only if Ziyue raises it.
 
 ## 9. Open questions for Ziyue
 Decided questions were removed. v0.70 answered the questions in the first list. Items still open are in the second and third lists.
@@ -708,7 +698,7 @@ Decided questions were removed. v0.70 answered the questions in the first list. 
 **Answered by v0.70**
 - ~~Genre and camera~~: top-down 2D.
 - ~~Engine~~: Godot 4, with engine-neutral JSON so a later move to Unity is mostly a code rewrite.
-- ~~Single-player, co-op, or PvP~~: PvE with co-op, in a shared overworld with group-instanced dungeons. No PvP.
+- ~~Single-player, co-op, or PvP~~: **single-player PvE.** Multiplayer is a later stage (section 10), after the single-player game is finished. No PvP.
 - ~~Servers~~: none. Players host others on their own machine. The host is trusted.
 - ~~Art style and scale~~: 64 px base, a palette of 64 to 128 colors per area, readable silhouettes in a 64 to 96 px frame, skins mostly palette swaps.
 - ~~Minimum PC spec~~: no longer a concern for 2D. Set a low target at M2.
@@ -723,7 +713,7 @@ Decided questions were removed. v0.70 answered the questions in the first list. 
 **Explained, waiting for a decision (and decided items)**
 
 1. ~~Large forms~~ **Decided (Ziyue, 2026-11-29):** footprint classes `standard` 1x1, `tall` 1x2, `long` 2x1 (four-legged creatures and mounts that are not small), `large` 2x2, and `massive` up to 3x3 (section 1b). Open detail: a large animated sprite costs more art, so check the art budget when the first large form is made.
-2. **How Prism storage works (Steam Inventory Service).** Prisms are what players pay money for. If the Prism count lived only in a save file on the player's PC, a player could edit the file and give themselves free Prisms. The Steam Inventory Service is a list of items that **Valve keeps on Steam's servers** for each player. We define items there (for example "Prism" and each bought morph or skin). The game asks Steam "how many Prisms does this player have?" and tells Steam "spend 300 Prisms". Steam checks the rules and saves the result. A player cannot edit it on their own PC. We do not run any server, and Steam is already our store, so it costs no extra hosting. Limits: it works only on Steam (Epic needs its own version later, behind our one ownership interface), and we must set it up in Steamworks. Earned things (Spectrums, progress, skill points) stay in the local save, and cheating there is accepted in a PvE game. Default: use it for Prisms and bought items. It is only needed from M3 (the store), so there is no work for it now.
+2. ~~Prism storage~~ **Decided (Ziyue, 2026-11-29): use the Steam Inventory Service** for Prisms and for morph and skin ownership. How it works: Prisms are what players pay money for. If the Prism count lived only in a save file on the player's PC, a player could edit the file and give themselves free Prisms. The Steam Inventory Service is a list of items that **Valve keeps on Steam's servers** for each player. We define items there (for example "Prism" and each bought morph or skin). The game asks Steam "how many Prisms does this player have?" and tells Steam "spend 300 Prisms". Steam checks the rules and saves the result. A player cannot edit it on their own PC. We do not run any server, and Steam is already our store, so it costs no extra hosting. Limits: it works only on Steam (Epic needs its own version later, behind our one ownership interface), and we must set it up in Steamworks. Earned things (Spectrums, progress, skill points) stay in the local save, and cheating there is accepted in a PvE game. Default: use it for Prisms and bought items. It is only needed from M3 (the store), so there is no work for it now.
    **How it would work in Morphics (sketch):** (a) In Steamworks we define items: one `Prism` item that stacks, plus one item per bought morph and skin. (b) Prism bundles are sold through Steam checkout. After payment, Steam adds the Prisms to the player's inventory on its servers. (c) When the player buys a morph in the market, the game asks Steam to **exchange** Prisms for that morph's item (an exchange recipe in the item definitions). Steam checks the player has enough Prisms, takes them, and grants the morph. A player cannot fake this on their own PC. (d) On start, and after each purchase, the game reads the inventory and shows the owned items through our one ownership interface. (e) The game needs the internet for purchases. It can cache the last known inventory for offline play. (f) Small Prism drops from play (if we allow them) can be granted by Steam item drops, so they are also checked by Steam. (g) The JSON in `data/` still defines every morph and its price. A small script keeps the Steam item definitions in step with it.
 3. ~~Pixel look~~ **Decided (Ziyue, 2026-11-29): hard pixel art** (Option A). Samples are in `art/style_samples/` (rough sketches made by script). Smooth painted art (Option B) is not used.
 4. **Can we make the art ourselves? Yes, with limits.**
@@ -739,5 +729,28 @@ Smaller points, with a default if you do not answer:
 - Free-to-play or a paid base game? (Default: free-to-play, because currency bundles carry the revenue.)
 - Can Prisms drop from play? (Default: yes, in small amounts.)
 - Seasonal pass? (Default: add in M4.)
-- Co-op size, for M2b? (Default: 2 to 4 per dungeon instance.)
 - Godot scripting language: GDScript or C#? (Default: GDScript for speed of iteration, C# only if a team skill needs it.)
+
+## 10. Later stage: multiplayer (not scheduled)
+**Out of scope until the single-player game is finished, unless Ziyue raises it.** This is the earlier plan, kept so the idea is not lost. Nothing here is a task now.
+
+**Model (decided):**
+- The **overworld is shared** by the players in one session.
+- **Dungeons are group-instanced.** A party enters its own private copy of a dungeon. Other players do not see it.
+- **No dedicated servers.** A player can **host** others on their own machine. The host runs the session and is **trusted** (host-authoritative, a "listen server"). Solo play is a session with one player.
+- Players join a host by an invite (Steam friend invite or a code). Co-op is PvE only.
+
+**Data and authority rules (proposal):**
+- The host decides combat results, spawns, and loot rolls (section 3c, per player). Guests send input only.
+- Spectrum drops and loot rolls are **per player** (section 6c), rolled by the host.
+- **Premium items are never granted by a host.** Prism balance, bought morphs and bought skins go through the one ownership interface, checked against Steam, not against a peer. The host can only see what a guest owns, not change it.
+- Each player keeps their own save (forms, progress, skill points). A guest brings their save to the host's session. See the open question on cheating below.
+
+**Trade-offs we accept:**
+- **NAT.** Most home networks block incoming connections. Peers need a **relay or rendezvous**. Options: Steam Networking (Steam Datagram Relay, through GodotSteam; fits a Steam-first launch), Epic Online Services (a relay that also fits the later Epic storefront), or a small self-run relay (costs money to run, but is not a game server). Direct connect over LAN or IP works for testing (M1).
+- **Cheating is easier.** A host, or a guest who edits a local save, can cheat. Because the game is PvE, the harm is limited. We guard what is sold: Prisms and bought items are never trusted from a peer. We accept some risk for earned progress. (Open question, section 9.)
+- **Host leaves ends the run.** The session and any instance end for everyone. Each player keeps progress saved up to the last checkpoint. **Host migration** (another player takes over) is a possible later feature, not in M1 or M2.
+- **Host advantage** in latency. Accepted in PvE.
+- **Support burden.** Without our own servers, connection problems depend on players' networks. A relay reduces this.
+
+**Design rule:** all network transport (direct, Steam, EOS, self-run relay) sits behind one transport interface, like the ownership interface. Swapping the relay is a back-end change.
