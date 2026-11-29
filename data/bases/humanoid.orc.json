@@ -7,11 +7,13 @@
   "height": {
     "basis": "standing",
     "reference_m": {
-      "average": 2.1
+      "male": 1.83,
+      "female": 1.68
     },
     "variation_pct": 10,
-    "min_m": 1.89,
-    "max_m": 2.31
+    "min_m": 1.51,
+    "max_m": 2.01,
+    "note": "Tile category 1x2: same range as the Human (Ziyue, 2026-11-29). Change it if Ziyue sets one for this type."
   },
   "footprint": "tall"
 }

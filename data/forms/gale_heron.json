@@ -4,11 +4,6 @@
   "lore": "Very fast and mobile, fragile.",
   "rarity": "Rare",
   "base": "base.wader",
-  "base_stats": {
-    "speed": 11,
-    "power": 8,
-    "defense": 3
-  },
   "skills": [
     "skill.gale_heron.basic",
     "skill.gale_heron.wind_glide",

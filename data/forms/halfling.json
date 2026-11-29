@@ -4,11 +4,6 @@
   "lore": "Draft. Nimble and hard to catch, light damage. Look, skills, and presets are still to be designed with Ziyue.",
   "rarity": "Common",
   "base": "base.humanoid.halfling",
-  "base_stats": {
-    "speed": 9,
-    "power": 6,
-    "defense": 5
-  },
   "skills": [
     "skill.human.basic",
     "skill.human.guard_strike",

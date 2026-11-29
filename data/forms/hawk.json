@@ -4,11 +4,6 @@
   "lore": "A plain hawk. The starter winged creature.",
   "rarity": "Common",
   "base": "base.flier",
-  "base_stats": {
-    "speed": 10,
-    "power": 7,
-    "defense": 3
-  },
   "skills": [
     "skill.hawk.basic",
     "skill.hawk.dive",

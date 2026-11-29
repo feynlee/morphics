@@ -767,9 +767,9 @@ def main():
     sb_schema = json.loads((DATA / "schema" / "stat_budget.schema.json").read_text())
     sb_errors = [e.message for e in Draft202012Validator(sb_schema).iter_errors(sb)]
     errors.extend(f"data/stat_budget.json: {m}" for m in sb_errors)
-    if not sb_errors:
+    if not sb_errors and sb.get("status") != "not_designed":
         for form in forms.values():
-            if form.get("variant_of") is not None or form.get("base") not in bases:
+            if form.get("variant_of") is not None or form.get("base") not in bases or "base_stats" not in form:
                 continue
             if body_type_of(bases, form["base"]) not in sb["body_types"]:
                 continue
@@ -782,7 +782,7 @@ def main():
     ps_schema = json.loads((DATA / "schema" / "player_stats.schema.json").read_text())
     errors.extend(f"data/player_stats.json: {e.message}" for e in Draft202012Validator(ps_schema).iter_errors(ps))
     ps_ids = {p["id"] for p in ps.get("pools", [])}
-    for need in ("health", "energy"):
+    for need in ("health", "spirit"):
         if need not in ps_ids:
             errors.append(f"data/player_stats.json: missing pool {need}")
 

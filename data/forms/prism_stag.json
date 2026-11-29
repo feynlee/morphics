@@ -4,11 +4,6 @@
   "lore": "A pass-exclusive support form. Placeholder.",
   "rarity": "Epic",
   "base": "base.beast",
-  "base_stats": {
-    "speed": 7,
-    "power": 5,
-    "defense": 5
-  },
   "skills": [
     "skill.prism_stag.basic",
     "skill.prism_stag.glow_pulse",

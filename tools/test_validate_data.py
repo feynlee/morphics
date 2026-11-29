@@ -166,11 +166,12 @@ def main():
     results.append(case("variants nested too deep", "levels deep, above the maximum",
                         lambda d: add_chain(d, 4)))
     results.append(case("base form over the stat budget", "outside the budget",
-                        lambda d: edit(d / "forms" / "orc.json", lambda m: m["base_stats"].update({"power": 20}))))
+                        lambda d: (edit(d / "stat_budget.json", lambda m: m.update(status="draft")),
+                                   edit(d / "forms" / "orc.json", lambda m: m.update(base_stats={"speed": 5, "power": 20, "defense": 5})))))
     results.append(case("morph with health in base stats", "hp",
-                        lambda d: edit(d / "forms" / "human.json", lambda m: m["base_stats"].update({"hp": 100}))))
-    results.append(case("player pools without energy", "missing pool energy",
-                        lambda d: edit(d / "player_stats.json", lambda m: m.update({"pools": [p for p in m["pools"] if p["id"] != "energy"]}))))
+                        lambda d: edit(d / "forms" / "human.json", lambda m: m.update(base_stats={"hp": 100, "speed": 1, "power": 1, "defense": 1}))))
+    results.append(case("player pools without spirit", "missing pool spirit",
+                        lambda d: edit(d / "player_stats.json", lambda m: m.update({"pools": [p for p in m["pools"] if p["id"] != "spirit"]}))))
     results.append(case("player pools not shared across morphs", "player_stats.json: True was expected",
                         lambda d: edit(d / "player_stats.json", lambda m: m.update({"shared_across_morphs": False}))))
     results.append(case("variant that sets its own sprite set", "inherits sprite_set",

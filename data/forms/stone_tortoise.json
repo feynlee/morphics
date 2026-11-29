@@ -4,11 +4,6 @@
   "lore": "Slow, very tough, low damage.",
   "rarity": "Common",
   "base": "base.shelled",
-  "base_stats": {
-    "speed": 4,
-    "power": 6,
-    "defense": 12
-  },
   "skills": [
     "skill.stone_tortoise.basic",
     "skill.stone_tortoise.shell_guard",

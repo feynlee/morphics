@@ -4,11 +4,6 @@
   "lore": "Draft. Clever and quick, hits above its size. Look, skills, and presets are still to be designed with Ziyue.",
   "rarity": "Common",
   "base": "base.humanoid.gnome",
-  "base_stats": {
-    "speed": 7,
-    "power": 8,
-    "defense": 5
-  },
   "skills": [
     "skill.human.basic",
     "skill.human.guard_strike",

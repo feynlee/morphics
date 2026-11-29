@@ -4,11 +4,6 @@
   "lore": "Fast, hits hard, low defense.",
   "rarity": "Common",
   "base": "base.beast",
-  "base_stats": {
-    "speed": 8,
-    "power": 12,
-    "defense": 4
-  },
   "skills": [
     "skill.ember_fox.basic",
     "skill.ember_fox.dash",

@@ -4,11 +4,6 @@
   "lore": "Draft. Tough and slow, hard to move. Look, skills, and presets are still to be designed with Ziyue.",
   "rarity": "Common",
   "base": "base.humanoid.dwarf",
-  "base_stats": {
-    "speed": 4,
-    "power": 7,
-    "defense": 9
-  },
   "skills": [
     "skill.human.basic",
     "skill.human.guard_strike",

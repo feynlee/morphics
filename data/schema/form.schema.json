@@ -7,7 +7,6 @@
     "name",
     "rarity",
     "base",
-    "base_stats",
     "skills",
     "default_skin",
     "unlock"
@@ -63,7 +62,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Per-morph stats only. Health and mana/energy belong to the player and are shared across morphs (data/player_stats.json), so they are not allowed here."
+      "description": "Per-morph stats only: speed, power, defense. NOT DESIGNED YET (Ziyue, 2026-11-29): no form has them for now. Health and Spirit belong to the player and are shared across morphs (data/player_stats.json), so they are not allowed here."
     },
     "skills": {
       "type": "array",

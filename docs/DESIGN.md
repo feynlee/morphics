@@ -5,7 +5,7 @@ All mechanics, names, and art are original.
 
 The old 3D and Unreal plan is gone. Its project, rigs, and docs were removed. They stay in git history on PR #1's branch. A 2D sprite pipeline is a follow-up.
 
-Not set yet: heights other than the Human's, the energy name, the stat numbers, and the tag names (all open for Ziyue).
+Not set yet: the speed, power, and defense numbers (not designed), the health and Spirit values, the heights of the 1x1 humanoids (estimates), and the tag names (all open for Ziyue).
 
 ## 1. Pitch
 Morphics is a top-down 2D game for Windows (sold on Steam) where the player changes into different **forms**.
@@ -83,7 +83,7 @@ Assumed (to confirm):
 ## 2c. Camera, morphing, and skins in 2D
 - **Camera:** top-down, fixed angle, whole-number zoom. The camera follows the player in the overworld and fits the room in a small dungeon room.
 - **Form = sprite set.** Each form has a sprite set: idle, walk, run, attack, skills, hit, death, and morph frames, for each facing. Forms in one body type share a **frame layout and animation timing**, so animations stay consistent (the 2D version of "shared skeleton"). Sizes scale or override a few animations, as in section 4b.
-- **Morph action:** a **sprite-set swap with a short transition** (a flash, burst, or dissolve effect, about 0.3 to 0.6 s, visual only, no input lock). The player keeps position, facing, health, and energy (see "Player-level pools" in section 4). The cooldown (5 to 10 s, tunable) is in the morph rules in section 3. The transition must look great, because it is the key moment.
+- **Morph action:** a **sprite-set swap with a short transition** (a flash, burst, or dissolve effect, about 0.3 to 0.6 s, visual only, no input lock). The player keeps position, facing, health, and Spirit (see "Player-level pools" in section 4). The cooldown (5 to 10 s, tunable) is in the morph rules in section 3. The transition must look great, because it is the key moment.
 - **Skins are mostly palette swaps.** The form sprites are drawn with indexed color regions (fur, belly, eyes, accents), so a skin file is a palette plus optional overlay sprites. A palette swap needs no new animation work, which keeps skins cheap, in line with "narrow skins are the main way we grow the catalog" (section 4b).
 - Rules stay: skins never change stats, skills, or hitbox. A skin's silhouette stays inside the form's hitbox size range.
 - The **hitbox is a 2D shape** (circle or capsule) on the ground plane. It must match the gameplay size, not only the sprite.
@@ -147,7 +147,7 @@ Starter slots:
 | 4 | Raptor (Green) | planned | Raptor | none yet |
 
 Notes:
-- The starter names and stats are placeholders. Starters stay plain.
+- The starter names are placeholders. Stats are not designed yet. Starters stay plain.
 - A new body type with a starter adds a new starter slot. The picker shows one card per starter slot.
 - **Unpicked starters are earned in play, for free.** The player does not need to pay for them. They are crafted like other earned morphs (section 3c). They are not unlocked instantly in the hub. So the pick is a first step, not a lock, and every player can own all starters over time.
 - **Skip farming with Prisms.** Players can always buy a starter in the market with Prisms to skip the farming for it. This is the same rule as for every other morph (decided: every morph can be bought with Prisms to bypass farming).
@@ -172,7 +172,7 @@ Because morphs do not expire, **form choice is a build choice**. A player can st
 The "morph" action is still the key moment. It must feel fast and good to watch.
 
 ### Morph rules (decided by Ziyue, 2026-11-29)
-- **Morphing must feel seamless.** The player presses the morph key (or picks a form from a quick wheel) and the form changes at once. The transition effect (about 0.3 to 0.6 s) is visual only. **There is no input lock.** The player keeps moving and can use skills during the effect. Position, facing, health, and energy carry over.
+- **Morphing must feel seamless.** The player presses the morph key (or picks a form from a quick wheel) and the form changes at once. The transition effect (about 0.3 to 0.6 s) is visual only. **There is no input lock.** The player keeps moving and can use skills during the effect. Position, facing, health, and Spirit carry over.
 - **Short cooldown: 5 to 10 seconds.** After a morph, the player cannot morph again until the cooldown ends. The default is 7 seconds, and it is **tunable**. It lives in `data/morph_rules.json` (`cooldown_s.default`, with `min` 5 and `max` 10), not in code. The validator rejects a cooldown outside 5 to 10 seconds and any input lock.
 - The cooldown shows as a ring on the HUD and on the form icon. It does not stop the player from acting in any other way.
 - No time limit on a form (section 3a). The cooldown only limits how fast the player can swap.
@@ -285,7 +285,7 @@ Fights do not happen in the open world. They happen on a **battle map**.
 - **Cooldowns:** each form keeps its own skill cooldowns, and they **keep running** while the form is not active. So morphing back and forth does not refresh skills.
 - **Current action:** an action in progress (for example a cast) is **cancelled** by the morph.
 - **Preset:** if the active preset is not offered by the new form, the game switches to that form's default built-in preset. The loop **restarts** from the first action, because the actions differ.
-- **Statuses and health:** statuses on the fighter stay. Health and energy are the player's own pools and do not change on morph (as in section 2c).
+- **Statuses and health:** statuses on the fighter stay. Health and Spirit are the player's own pools and do not change on morph (as in section 2c).
 - Every one of these is a draft option, and the data lists the other options.
 
 **5. Frame cost (art cost per body type, from `tools/animation_cost.py`).**
@@ -394,7 +394,7 @@ This lets us add forms without code changes.
 | role | Optional and unused. **No form is assigned a role.** The player defines a role through the skill tree (section 4c). |
 | base | Body type: a node in the body-type tree (see section 4b). Sets the sprite rig and shared animations. |
 | extra_animations[] | Optional form-specific animations on top of the base set |
-| base_stats | Speed, power, defense. **Not health or energy:** those are player-level pools. |
+| base_stats | Speed, power, defense. **Not designed yet (Ziyue, 2026-11-29): no form has stats for now.** Never health or Spirit: those are player-level pools. |
 | skills[] | 1 basic attack, 2 active skills, 1 ultimate |
 | passives[] | Always-on traits (for example: "faster on water") |
 | sprite_set | Neutral id of the form's sprite set: frames for each animation and facing. |
@@ -454,31 +454,22 @@ Six base types under the humanoid body type (`base.humanoid`, Red). The old "Wan
 | Base type | Node id | Base form | Footprint | Height (draft) | Notes |
 |---|---|---|---|---|---|
 | Human | `base.humanoid.human` | `form.human` | tall 1x2 | 1.51 to 2.01 m (decided) | Plain starter, proof of concept |
-| Elf | `...humanoid.elf` | `form.elf` | tall 1x2 | 1.62 to 1.98 m (placeholder) | |
-| Orc | `...humanoid.orc` | `form.orc` | tall 1x2 | 1.89 to 2.31 m (placeholder) | |
-| Dwarf | `...humanoid.dwarf` | `form.dwarf` | standard 1x1 | 1.17 to 1.43 m (placeholder) | tag `short` |
-| Gnome | `...humanoid.gnome` | `form.gnome` | standard 1x1 | 0.90 to 1.10 m (placeholder) | tag `short` |
-| Halfling | `...humanoid.halfling` | `form.halfling` | standard 1x1 | 0.99 to 1.21 m (placeholder) | tag `short` |
+| Elf | `...humanoid.elf` | `form.elf` | tall 1x2 | 1.51 to 2.01 m (tile category, same as Human) | |
+| Orc | `...humanoid.orc` | `form.orc` | tall 1x2 | 1.51 to 2.01 m (tile category, same as Human) | |
+| Dwarf | `...humanoid.dwarf` | `form.dwarf` | standard 1x1 | 1.17 to 1.43 m (estimate) | tag `short` |
+| Gnome | `...humanoid.gnome` | `form.gnome` | standard 1x1 | 0.90 to 1.10 m (estimate) | tag `short` |
+| Halfling | `...humanoid.halfling` | `form.halfling` | standard 1x1 | 0.99 to 1.21 m (estimate) | tag `short` |
 
-### Humanoid base types: stats (DRAFT for Ziyue to review)
-Nothing here is final. The humanoid base types have **no roles**: the player defines a role through the skill tree (section 4c). They do keep **stat differentiation**. **Equal power:** every base form has the same **stat budget** (section 5). Points = speed + power + defense, and the budget is **20 points, plus or minus 1** (`data/stat_budget.json`, checked by the validator). **Health and energy are not counted**, because they are not morph stats (see below). The numbers are proposals.
+### Humanoid base types: stats (NOT DESIGNED YET)
+**Ziyue, 2026-11-29:** the humanoid base types have **no roles** (the player defines a role through the skill tree, section 4c). They will have **stat differentiation** (speed, power, defense), but **the numbers are not designed yet**. No form has `base_stats` now, the stat budget in `data/stat_budget.json` is marked `not_designed` and its check is off, and nothing is balanced. Equal power still applies when stats come back (section 5). Health and Spirit are never in this budget (see below).
 
-| Base type | Speed | Power | Defense | Points | Idea |
-|---|---|---|---|---|---|
-| Human | 6 | 8 | 6 | 20 | Balanced all-rounder, the plain starter |
-| Elf | 8 | 7 | 5 | 20 | Quick and precise |
-| Orc | 5 | 10 | 5 | 20 | Heavy hitter |
-| Dwarf | 4 | 7 | 9 | 20 | Tough and slow |
-| Gnome | 7 | 8 | 5 | 20 | Clever and quick, hits above its size |
-| Halfling | 9 | 6 | 5 | 20 | Nimble and hard to catch |
-
-**Player-level pools.** Health and mana/energy belong to the **player**, not to a morph or a base type. They stay with the player and carry across every morph, so a morph switch never refills, empties, or rescales them. They are in `data/player_stats.json` (values and the energy name are open) and are not allowed in a form's `base_stats` (the validator rejects them). A form can still use energy: its skills have an energy cost that draws from the shared pool.
+**Player-level pools.** Health and **Spirit** (the mana-like resource, named by Ziyue, 2026-11-29) belong to the **player**, not to a morph or a base type. They stay with the player and carry across every morph, so a morph switch never refills, empties, or rescales them. They are in `data/player_stats.json` (values are open) and are not allowed in a form's `base_stats` (the validator rejects them). A form can still use Spirit: its skills have a Spirit cost that draws from the shared pool.
 
 - Size and footprint do **not** add stats. A tall (1x2) form is not stronger for being tall. Size changes the hitbox and how much room the form needs on the battle map (section 3d).
-- Heights above are draft and only the Human's range is decided (section 4b). A form's hitbox must fit its height range.
+- **Heights follow the tile category (Ziyue, 2026-11-29).** Every 1x2 humanoid uses the Human's range (1.51 to 2.01 m): Human, Elf, and Orc. The 1x1 humanoids (Dwarf, Gnome, Halfling) have estimates, marked `estimate` in the data, to confirm. A form's hitbox must fit its height range.
 
 - **Deferred:** **ogre**, giant, werewolf, and fox-person are out of the first set for now. They can come back later as new base types. A note is in `data/bases/humanoid.json`.
-- The five non-human base forms are **placeholders**: they reuse the Human's stats and skills so the data is complete and valid. Their looks, stats, skills, and presets are to be designed with Ziyue. Their earn recipes, bosses, and loot tables are placeholders too. Heights other than the Human's are placeholders to confirm.
+- The five non-human base forms are **placeholders**: they reuse the Human's skills so the data is complete and valid. Their looks, skills, and presets are to be designed with Ziyue. Their earn recipes, bosses, and loot tables are placeholders too. Heights other than the Human's are placeholders to confirm.
 - This replaces the old size nodes `humanoid.short`, `.medium`, and `.large`. All size nodes are gone (section 4b). Size is the footprint class plus size tags.
 - The `short` tag on dwarf, gnome, and halfling is described in section 3e.
 
@@ -493,7 +484,7 @@ A **body type** is a node in `data/bases/`. It is the group of forms that share 
 | Body type | Id | Color | Footprint | Forms and notes |
 |---|---|---|---|---|
 | Humanoid | `base.humanoid` | Red | by base type | Human, Elf, Orc, Dwarf, Gnome, Halfling (base types, section 4) |
-| Four-legged beast | `base.beast` | Green | long 2x1; `small` is 1x1 | Wolf (`canine`), Ember Fox (`canine`, `small`), Prism Stag (`hoofed`). Planned: cat and lion (`feline`), bear, skunk (no family tag yet) |
+| Four-legged beast | `base.beast` | Green | long 2x1; `small` is 1x1 | Wolf (`canine`), Ember Fox (`canine`, `small`), Prism Stag (`hoofed`). Planned: cat and lion (`feline`), bear (no family tag, 2x1), skunk (`small`, 1x1, no family tag) |
 | Shelled | `base.shelled` | Green | large 2x2 | Stone Tortoise |
 | Four-legged dinosaur | `base.quadruped_dino` | Green | large 2x2 | Planned |
 | Raptor | `base.raptor` | Green | standard 1x1 | Raptor (planned) |
@@ -504,20 +495,20 @@ A **body type** is a node in `data/bases/`. It is the group of forms that share 
 
 **Beast footprint (Ziyue, 2026-11-29):** beasts are `long` (2x1) by default, which covers wolf, lion, and bear. Fox, cat, and skunk carry the `small` tag and are `standard` (1x1).
 
-**Beast family tags (Ziyue, 2026-11-29):** fox and wolf carry `canine`. Cat and lion carry `feline`. These are added on top of the tags a form already has. **Bear and skunk have no family tag yet.** The `hoofed` tag is new: it keeps the Prism Stag's hoofed abilities now that the hoofed body type is gone. The `large` tag is new too (for a large shark or flier). Both names are open and need Ziyue's check.
+**Beast family tags (Ziyue, 2026-11-29):** fox and wolf carry `canine`. Cat and lion carry `feline`. These are added on top of the tags a form already has. **Bear and skunk carry the `beast` tag** (every beast does, from the body type) and **no family tag**, because Ziyue has none for them. The skunk also carries `small`, so it is 1x1. The bear has no `small`, so it is 2x1. Neither needs a special place in the tree: tags do the work. The `hoofed` tag is new: it keeps the Prism Stag's hoofed abilities now that the hoofed body type is gone. The `large` tag is new too (for a large shark or flier). Both names are open and need Ziyue's check.
 
 **Movement rule (Ziyue, earlier):** a creature that flies is a flier even if it can also walk (so the Gale Heron is Yellow). A seal needs its own swimmer body type later (Blue). **No otter for now.** A dragon is a Yellow flier for now. A werewolf and a fox-person are humanoids (Red). No winged humanoids or centaurs for now. Raptor and Tyrant stay Green.
 
-**Base type heights** (`height` on a base type, in meters): the real height a humanoid base type stands for, with `reference_m` averages, a `variation_pct`, and the resulting `min_m` and `max_m`. Hitboxes and skins are checked against it, and the validator checks that `min_m` and `max_m` match. Human (Ziyue): males 6 ft (1.83 m), females 5 ft 6 in (1.68 m), plus or minus 10 percent, so **1.51 to 2.01 m**. The other rows are placeholders.
+**Base type heights** (`height` on a base type, in meters): the real height a humanoid base type stands for, with `reference_m` averages, a `variation_pct`, and the resulting `min_m` and `max_m`. Hitboxes and skins are checked against it, and the validator checks that `min_m` and `max_m` match. Human (Ziyue): males 6 ft (1.83 m), females 5 ft 6 in (1.68 m), plus or minus 10 percent, so **1.51 to 2.01 m**. **Heights follow the tile category (Ziyue, 2026-11-29):** every 1x2 humanoid uses the Human's range. The 1x1 humanoids are estimates to confirm.
 
 | Base type | Id | Average | Range |
 |---|---|---|---|
 | Human | `base.humanoid.human` | 1.75 m | 1.51 to 2.01 m |
-| Elf | `base.humanoid.elf` | 1.8 m | 1.62 to 1.98 m |
-| Orc | `base.humanoid.orc` | 2.1 m | 1.89 to 2.31 m |
-| Dwarf | `base.humanoid.dwarf` | 1.3 m | 1.17 to 1.43 m |
-| Gnome | `base.humanoid.gnome` | 1.0 m | 0.90 to 1.10 m |
-| Halfling | `base.humanoid.halfling` | 1.1 m | 0.99 to 1.21 m |
+| Elf | `base.humanoid.elf` | 1.75 m (as Human) | 1.51 to 2.01 m |
+| Orc | `base.humanoid.orc` | 1.75 m (as Human) | 1.51 to 2.01 m |
+| Dwarf | `base.humanoid.dwarf` | 1.3 m | 1.17 to 1.43 m (estimate) |
+| Gnome | `base.humanoid.gnome` | 1.0 m | 0.90 to 1.10 m (estimate) |
+| Halfling | `base.humanoid.halfling` | 1.1 m | 0.99 to 1.21 m (estimate) |
 
 Non-humanoid heights were dropped with the size nodes. A form can get its own height later if a hitbox needs it. On screen, the 64 px rule (section 1b) sets the frame size.
 
@@ -874,9 +865,9 @@ Decided questions were removed. v0.70 answered the questions in the first list. 
 
 **Humanoid base types (draft, waiting for Ziyue)**
 1. Are the six base types right, and is the order of work right (Human first)?
-2. **Heights** for elf, orc, dwarf, gnome, and halfling (placeholders). The Human is decided at 1.51 to 2.01 m.
+2. **Heights** of the 1x1 humanoids (dwarf, gnome, halfling). They are estimates. The 1x2 humanoids use the Human's 1.51 to 2.01 m.
 3. **Footprints**: human, elf, and orc tall 1x2; dwarf, gnome, and halfling standard 1x1 (decided). Is the orc big enough at 1x2, or should it be wider?
-4. **Stats** in the draft table above (no roles), and the 20-point stat budget (speed, power, defense) with plus or minus 1. Also the player-level pools: health and energy values, and the energy name.
+4. **Stats** (speed, power, defense): not designed yet, so how they work is open. Also the player-level pools: the health and Spirit values.
 5. Do the base types need different **starting skills or rules** beyond stats (for example a dwarf that takes less damage, an elf with a ranged basic attack)? Or is it only stats and look for now?
 6. Should **elf, orc, dwarf, gnome, and halfling** be farmable like the Human, or do some need special rules (for example a boss for each)?
 

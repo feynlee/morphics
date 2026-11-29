@@ -10,7 +10,7 @@
     "unusable_actions": "skip_always",
     "statuses": "keep",
     "health": "player_pool_unchanged",
-    "energy": "player_pool_unchanged"
+    "spirit": "player_pool_unchanged"
   },
   "options": {
     "skill_cooldowns": [
@@ -45,7 +45,7 @@
     "abilities": [
       "use_new_form"
     ],
-    "energy": [
+    "spirit": [
       "player_pool_unchanged"
     ]
   }

@@ -4,11 +4,6 @@
   "lore": "A plain raptor. The starter bipedal dinosaur.",
   "rarity": "Common",
   "base": "base.raptor",
-  "base_stats": {
-    "speed": 9,
-    "power": 9,
-    "defense": 4
-  },
   "skills": [
     "skill.raptor.basic",
     "skill.raptor.lunge",

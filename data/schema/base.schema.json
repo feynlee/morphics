@@ -102,6 +102,13 @@
         "max_m": {
           "type": "number",
           "exclusiveMinimum": 0
+        },
+        "note": {
+          "type": "string"
+        },
+        "estimate": {
+          "type": "boolean",
+          "description": "True when the range is an estimate, not decided."
         }
       }
     },

@@ -4,11 +4,6 @@
   "lore": "Draft. Heavy hitter with lots of health, slow. Look, skills, and presets are still to be designed with Ziyue.",
   "rarity": "Common",
   "base": "base.humanoid.orc",
-  "base_stats": {
-    "speed": 5,
-    "power": 10,
-    "defense": 5
-  },
   "skills": [
     "skill.human.basic",
     "skill.human.guard_strike",

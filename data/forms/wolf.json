@@ -4,11 +4,6 @@
   "lore": "A plain wolf. The starter beast.",
   "rarity": "Common",
   "base": "base.beast",
-  "base_stats": {
-    "speed": 8,
-    "power": 9,
-    "defense": 5
-  },
   "skills": [
     "skill.wolf.basic",
     "skill.wolf.pounce",

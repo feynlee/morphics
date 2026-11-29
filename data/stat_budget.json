@@ -1,6 +1,6 @@
 {
-  "status": "draft",
-  "note": "DRAFT for Ziyue to review. Stat budget for base forms (forms with no variant_of) on the listed body types. Equal power for every base type (section 5): each base form's points must be within tolerance of the budget. Points = speed + power + defense. Health and mana/energy are player-level and are not counted. Numbers are proposals.",
+  "status": "not_designed",
+  "note": "NOT DESIGNED YET (Ziyue, 2026-11-29): speed, power and defense are not designed, so no form has them and nothing is balanced. The numbers below are an old proposal and the check is off while status is not_designed. Points = speed + power + defense. Health and Spirit are player-level and are never counted.",
   "budget": 20,
   "tolerance": 1,
   "body_types": [

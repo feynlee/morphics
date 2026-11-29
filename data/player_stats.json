@@ -1,6 +1,6 @@
 {
   "status": "draft",
-  "note": "DRAFT for Ziyue to review. Player-level pools. They belong to the player, not to a morph or base type, and carry across every morph. Values and the energy name are open (mana, energy, or other).",
+  "note": "DRAFT for Ziyue to review. Player-level pools. They belong to the player, not to a morph or base type, and carry across every morph. Values are open. The second pool is named Spirit (Ziyue, 2026-11-29).",
   "shared_across_morphs": true,
   "pools": [
     {
@@ -9,10 +9,9 @@
       "value": "pending"
     },
     {
-      "id": "energy",
-      "name": "Energy (mana)",
-      "value": "pending",
-      "note": "Name and rules open."
+      "id": "spirit",
+      "name": "Spirit",
+      "value": "pending"
     }
   ]
 }

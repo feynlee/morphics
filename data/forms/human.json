@@ -4,11 +4,6 @@
   "lore": "A plain, balanced traveler. The starter humanoid.",
   "rarity": "Common",
   "base": "base.humanoid.human",
-  "base_stats": {
-    "speed": 6,
-    "power": 8,
-    "defense": 6
-  },
   "skills": [
     "skill.human.basic",
     "skill.human.guard_strike",

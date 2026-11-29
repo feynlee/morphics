@@ -4,11 +4,6 @@
   "lore": "Draft. Quick and precise, light on health. Look, skills, and presets are still to be designed with Ziyue.",
   "rarity": "Common",
   "base": "base.humanoid.elf",
-  "base_stats": {
-    "speed": 8,
-    "power": 7,
-    "defense": 5
-  },
   "skills": [
     "skill.human.basic",
     "skill.human.guard_strike",
