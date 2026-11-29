@@ -23,7 +23,7 @@ import numpy as np
 from mathutils import Vector
 from PIL import Image, ImageFilter, ImageChops
 
-FRAMES = {"human": (int(os.environ.get("HUMAN_W", "96")), 128, "tall"), "wolf": (96, 96, "standard"), "hawk": (96, 96, "standard")}   # w, h, footprint class (design doc 1b)
+FRAMES = {"human": (int(os.environ.get("HUMAN_W", "64")), 128, "tall"), "wolf": (96, 96, "standard"), "hawk": (96, 96, "standard")}   # w, h, footprint class (design doc 1b)
 VF = 192              # virtual frame (px) used to measure every pose; the final crop is fitted to all poses
 SS = 2                # render at 2x the virtual frame, then reduce with class voting
 ELEV = math.radians(float(os.environ.get("ELEV", "30" if "human" in sys.argv else "45")))   # camera looks down at 45 degrees: faces, beaks and chins stay visible
@@ -260,26 +260,32 @@ for name in actions:
     print("clip", name)
 # one crop for every frame of the form, so nothing is cut off and nothing jitters
 def fit_group(keys):
-    """crop window for a group of frames: (box, window width, window height)"""
-    xs0, xs1, ys0, ys1 = VF, 0, VF, 0
+    """crop windows for a group of frames: ({direction: box}, window width, window height).
+    Each direction is centered on its own body, so a pose that leans or reaches does not push the scale down for the others."""
+    ext, ys0, ys1 = {}, VF, 0
     for k in keys:
         ys, xs = np.nonzero(rendered[k][0][..., 3] >= 0.5)
         if len(xs):
-            xs0, ys0 = min(xs0, xs.min() / SS), min(ys0, ys.min() / SS)
-            xs1, ys1 = max(xs1, xs.max() / SS + 1), max(ys1, ys.max() / SS + 1)
-    EH = max((xs1 - xs0 + 8) / ASP, (ys1 - ys0) + 8)             # window height in virtual pixels
+            lo, hi = ext.get(k[1], (VF, 0))
+            ext[k[1]] = (min(lo, xs.min() / SS), max(hi, xs.max() / SS + 1))
+            ys0, ys1 = min(ys0, ys.min() / SS), max(ys1, ys.max() / SS + 1)
+    EH = max(max(hi - lo for lo, hi in ext.values()) / ASP + 8 / ASP, (ys1 - ys0) + 8)   # window height (virtual px)
     E = EH * ASP
-    cx0, cy0 = (xs0 + xs1) / 2 - E / 2, (ys0 + ys1) / 2 - EH / 2
-    return (round(cx0), round(cy0), round(cx0 + E), round(cy0 + EH)), E, EH
+    cy0 = (ys0 + ys1) / 2 - EH / 2
+    boxes = {}
+    for d, (lo, hi) in ext.items():
+        cx0 = (lo + hi) / 2 - E / 2
+        boxes[d] = (round(cx0), round(cy0), round(cx0 + E), round(cy0 + EH))
+    return boxes, E, EH
 
 
 # One crop (one scale) for every frame, so nothing is cut off and nothing jitters. A tall form's lying death pose is
 # wider than the 64 px frame at the walking scale, so death gets its own, smaller scale.
 GROUP = {k: ("death" if k[0] == "death" and FOOT == "tall" else "main") for k in rendered}
 FITS = {g: fit_group([k for k in rendered if GROUP[k] == g]) for g in set(GROUP.values())}
-box, E, EH = FITS["main"]
+box, E, EH = FITS["main"][0]["down"], FITS["main"][1], FITS["main"][2]
 EFF_PPM = cfg["ppm"] * FH / EH
-origin = ((vorigin[0] - box[0]) * FW / E, (vorigin[1] - box[1]) * FH / EH)
+origin = (FW / 2, (vorigin[1] - box[1]) * FH / EH)   # the body is centered in the frame for every direction
 print("fit", form, {g: round(cfg["ppm"] * FH / f[2], 1) for g, f in FITS.items()}, "ppm")
 # the two-tone threshold: a surface is "in shade" when it is darker than 72% of the lit level, same for every frame
 lits = np.concatenate([(sh[..., :3] * LUMW).sum(-1)[sh[..., 3] > 0.99][::37] for _, sh in rendered.values()])
@@ -293,7 +299,7 @@ def crop(a, box):
 
 
 for key, (alb, shd) in list(rendered.items()):
-    bx = FITS[GROUP[key]][0]
+    bx = FITS[GROUP[key]][0][key[1]]
     rendered[key] = to_pixel(crop(alb, bx), crop(shd, bx), THR)
 for ri, (name, d) in enumerate(rows):
     for c in range(CLIPS[name][0]):

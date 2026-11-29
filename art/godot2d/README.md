@@ -57,9 +57,12 @@ Every sprite must show all major body parts. Check each form before you push.
 The renderer boosts small features (eyes, beak) and draws inner contour lines so parts that overlap stay readable.
 
 ## Human is a tall 1x2 form (design doc 1b)
-- Footprint: 1 x 2 tiles (64 x 128 px of ground and hitbox). Frame: 96 x 128 px (`human_meta.json` has `footprint: tall`, `frame_px: [96, 128]`).
-- The doc table says a 64 x 128 frame. A 64 px wide frame forces the human down to about 33 px per meter, because the attack arm reaches 0.9 m to the side. The 96 px wide frame keeps the figure at about 50 px per meter. The footprint is still 1 x 2. Nelson can change this. Set `HUMAN_W=64` to render the narrow frame.
+- Footprint 1 x 2 tiles. Frame 64 x 128 px, as in the doc (`human_meta.json`: `footprint: tall`, `frame_px: [64, 128]`).
+- Every pose, in all 8 directions, fits inside the 64 x 128 box. The renderer centers each direction on its own body and picks one scale for all clips. The check finds 0 frames that touch the frame edge.
+- The lying death pose is wider than the walking scale allows, so death has its own smaller scale (`death_pixels_per_meter` in the meta).
+- The side attack punch is shorter than before (arm raise 1.05 rad, was 1.5), so the sprite can be bigger in the narrow box. The FBX has the same shorter punch.
+- The body is centered in the frame in every direction. `origin_px` x is the frame center.
 - The camera for tall forms is 30 degrees, so the body is upright and the face shows. Wolf and hawk use 45 degrees.
-- Death uses its own scale (`death_pixels_per_meter` in the meta), because the lying body is wider than the frame at the walking scale.
-- Elf and orc are tall 1x2 too. They reuse this layout. Dwarf, gnome and halfling stay 1x1 (96 x 96 frame).
-- The preview `human_tall_preview.png` shows the 64 x 128 footprint as a white box.
+- Elf and orc are tall 1x2 too and reuse this layout. Dwarf, gnome and halfling stay 1x1 (96 x 96).
+- `HUMAN_W=96` renders a wider frame if you need one.
+- Preview: `human_tall_preview.png` (white box = the 64 x 128 frame).
