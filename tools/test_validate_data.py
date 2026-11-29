@@ -104,6 +104,38 @@ def main():
         lambda d: edit(d / "bases/walker.canine.json", lambda b: b.update(height={"basis": "shoulder", "reference_m": {"avg": 0.5}, "variation_pct": 0, "min_m": 0.5, "max_m": 0.5}))))
     results.append(case("size without a height", "a size needs a height range",
         lambda d: edit(d / "bases/walker.canine.small.json", lambda b: b.pop("height"))))
+    results.append(case("morph cooldown outside 5 to 10 seconds", "decided morph cooldown range",
+                        lambda d: edit(d / "morph_rules.json", lambda m: m["cooldown_s"].update({"max": 20, "default": 7}))))
+    results.append(case("morph input lock", "must not lock input",
+                        lambda d: edit(d / "morph_rules.json", lambda m: m.update({"input_lock_s": 0.5}))))
+    results.append(case("battle zones overlap", "zones must run left to right",
+                        lambda d: edit(d / "battle_rules.json", lambda m: m["zones"]["middle"].update({"col_min": 1}))))
+    results.append(case("battle map too crowded", "too many obstacles",
+                        lambda d: edit(d / "battle_rules.json", lambda m: m["generation"]["obstacle_count"].update({"max": 40}))))
+    results.append(case("too many enemies for the start zone", "enemy start zone is too small",
+                        lambda d: edit(d / "battle_rules.json", lambda m: m["sides"]["enemy"].update({"max": 20}))))
+    results.append(case("preset rule with an unknown option", "unknown option",
+                        lambda d: edit(d / "presets" / "kite.json", lambda m: m["rules"][0].update({"option": "teleport"}))))
+    results.append(case("preset rule with a target the option does not allow", "needs a target from its allowed list",
+                        lambda d: edit(d / "presets" / "kite.json", lambda m: m["rules"][1].update({"target": "own_start_zone"}))))
+    results.append(case("preset rule with a target on a no-target option", "takes no target",
+                        lambda d: edit(d / "presets" / "defensive.json", lambda m: m["rules"][3].update({"target": "self"}))))
+    results.append(case("player preset in the built-in folder", "built-in templates",
+                        lambda d: edit(d / "presets" / "kite.json", lambda m: m.update({"source": "player"}))))
+    results.append(case("preset rule missing its value", "if and only if",
+                        lambda d: edit(d / "presets" / "defensive.json", lambda m: m["rules"][0].pop("value"))))
+    results.append(case("preset loop over 20 actions", "is too long",
+                        lambda d: edit(d / "presets" / "kite.json", lambda m: m.update({"rules": m["rules"] * 5}))))
+    results.append(case("loop maximum above 20", "must not be above 20",
+                        lambda d: edit(d / "battle_rules.json", lambda m: m["player_presets"].update({"max_actions_per_loop": 30}))))
+    results.append(case("default on blocked is wait", "default_on_blocked must be skip",
+                        lambda d: edit(d / "battle_rules.json", lambda m: m["player_presets"].update({"default_on_blocked": "wait"}))))
+    results.append(case("bad on_blocked value", "is not one of",
+                        lambda d: edit(d / "presets" / "kite.json", lambda m: m["rules"][0].update({"on_blocked": "sulk"}))))
+    results.append(case("option names an unknown target", "unknown target",
+                        lambda d: edit(d / "battle_options.json", lambda m: m["options"][0]["allowed_targets"].append("moon"))))
+    results.append(case("option that skips the cooldown", "True was expected",
+                        lambda d: edit(d / "battle_options.json", lambda m: m["options"][0].update({"respects_cooldown": False}))))
     bad = results.count(False)
     print(f"{len(results) - bad} passed, {bad} failed")
     return 1 if bad else 0

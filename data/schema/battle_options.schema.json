@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Battle options and conditions",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "conditions",
+    "options"
+  ],
+  "properties": {
+    "note": {
+      "type": "string"
+    },
+    "conditions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "needs_value"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "needs_value": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "options": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "takes_target",
+          "allowed_targets",
+          "respects_cooldown",
+          "changes_stats"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "takes_target": {
+            "type": "boolean"
+          },
+          "allowed_targets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "respects_cooldown": {
+            "const": true
+          },
+          "changes_stats": {
+            "const": false
+          },
+          "param": {
+            "enum": [
+              "form",
+              "preset"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

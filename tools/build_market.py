@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the market list: Content/Data/Generated/Market.json.
+"""Build the market list: build/Market.json.
 
 Rules:
 - A limited morph (pass or event exclusive) is NOT listed, unless it has a market_override
@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "Content" / "Data" / "Generated" / "Market.json"
+OUT = ROOT / "build" / "Market.json"
 
 
 def listed(form):

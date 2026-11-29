@@ -1,0 +1,34 @@
+{
+  "id": "preset.kite",
+  "name": "Kite",
+  "description": "Keep distance and use ranged skills.",
+  "source": "built_in",
+  "range": "far",
+  "rules": [
+    {
+      "option": "move_away",
+      "target": "nearest_enemy",
+      "when": "enemy_in_range"
+    },
+    {
+      "option": "skill_1",
+      "target": "farthest_enemy_in_range",
+      "when": "always"
+    },
+    {
+      "option": "skill_2",
+      "target": "lowest_hp_enemy_in_range",
+      "when": "always"
+    },
+    {
+      "option": "basic_attack",
+      "target": "farthest_enemy_in_range",
+      "when": "always"
+    },
+    {
+      "option": "move_to_position",
+      "target": "own_start_zone",
+      "when": "always"
+    }
+  ]
+}

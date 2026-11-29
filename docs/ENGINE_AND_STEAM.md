@@ -1,5 +1,7 @@
 # Morphics: Engine and Steam plan
 
+> **Superseded in part by `DESIGN.md` v0.70: the engine is now Godot 4 and the game is top-down 2D. Sections 0 to 3 (Unreal) no longer apply. The Steam sections (4, 6) still apply, with GodotSteam instead of Unreal's Online Subsystem Steam.**
+
 Status: Engine DECIDED by Ziyue: **Unreal Engine** (visual quality sells the morphs).
 Extends `DESIGN.md`. Prices and license terms change. Check Epic's and Valve's current terms before you commit.
 

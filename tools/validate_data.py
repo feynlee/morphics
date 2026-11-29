@@ -485,6 +485,106 @@ def main():
     if cost.get("status") == "set" and not isinstance(cost.get("amount"), int):
         errors.append("data/respec.json: the respec cost is set, so it needs a whole-number amount")
 
+    mr = json.loads((DATA / "morph_rules.json").read_text())
+    mr_schema = json.loads((DATA / "schema" / "morph_rules.schema.json").read_text())
+    for err in Draft202012Validator(mr_schema).iter_errors(mr):
+        errors.append(f"data/morph_rules.json: {err.message}")
+    cd = mr.get("cooldown_s", {})
+    if all(isinstance(cd.get(k), (int, float)) for k in ("default", "min", "max")):
+        if not cd["min"] <= cd["default"] <= cd["max"]:
+            errors.append("data/morph_rules.json: cooldown_s.default must be between min and max")
+        if cd["min"] < 5 or cd["max"] > 10:
+            errors.append("data/morph_rules.json: the decided morph cooldown range is 5 to 10 seconds")
+    if mr.get("input_lock_s", 0) != 0:
+        errors.append("data/morph_rules.json: a morph must not lock input (seamless morph, input_lock_s is 0)")
+
+    br = json.loads((DATA / "battle_rules.json").read_text())
+    br_schema = json.loads((DATA / "schema" / "battle_rules.schema.json").read_text())
+    for err in Draft202012Validator(br_schema).iter_errors(br):
+        errors.append(f"data/battle_rules.json: {err.message}")
+    if not errors:
+        g, z, gen = br["grid"], br["zones"], br["generation"]
+        for name, zone in z.items():
+            if zone["col_min"] > zone["col_max"] or zone["col_max"] >= g["cols"]:
+                errors.append(f"data/battle_rules.json: zone {name} is outside the grid or reversed")
+        if not z["player_start"]["col_max"] < z["middle"]["col_min"] <= z["middle"]["col_max"] < z["enemy_start"]["col_min"]:
+            errors.append("data/battle_rules.json: zones must run left to right: player start, middle, enemy start, with no overlap")
+        if br["sides"]["enemy"]["min"] < 1 or br["sides"]["enemy"]["min"] > br["sides"]["enemy"]["max"]:
+            errors.append("data/battle_rules.json: enemy count needs 1 or more and min at or below max")
+        if br["sides"]["enemy"]["max"] > g["rows"] * (z["enemy_start"]["col_max"] - z["enemy_start"]["col_min"] + 1):
+            errors.append("data/battle_rules.json: the enemy start zone is too small for the enemy maximum")
+        if br["sides"]["player"]["helper_slots"] + br["sides"]["player"]["fighters"] > g["rows"] * (z["player_start"]["col_max"] - z["player_start"]["col_min"] + 1):
+            errors.append("data/battle_rules.json: the player start zone is too small for the player side")
+        mid_cells = (z["middle"]["col_max"] - z["middle"]["col_min"] + 1) * g["rows"]
+        for key in ("obstacle_count", "interactable_count"):
+            if gen[key]["min"] > gen[key]["max"]:
+                errors.append(f"data/battle_rules.json: {key}.min is above max")
+        if gen["obstacle_count"]["max"] + gen["interactable_count"]["max"] > mid_cells // 2:
+            errors.append("data/battle_rules.json: too many obstacles and items for the middle zone (keep it at half the cells or less)")
+
+    tg = json.loads((DATA / "battle_targets.json").read_text())
+    tg_schema = json.loads((DATA / "schema" / "battle_targets.schema.json").read_text())
+    for err in Draft202012Validator(tg_schema).iter_errors(tg):
+        errors.append(f"data/battle_targets.json: {err.message}")
+    bo = json.loads((DATA / "battle_options.json").read_text())
+    bo_schema = json.loads((DATA / "schema" / "battle_options.schema.json").read_text())
+    for err in Draft202012Validator(bo_schema).iter_errors(bo):
+        errors.append(f"data/battle_options.json: {err.message}")
+    target_ids = [x.get("id") for x in tg.get("targets", [])]
+    if len(target_ids) != len(set(target_ids)):
+        errors.append("data/battle_targets.json: target ids must be unique")
+    options = {o.get("id"): o for o in bo.get("options", [])}
+    if len(options) != len(bo.get("options", [])):
+        errors.append("data/battle_options.json: option ids must be unique")
+    conds = {c.get("id"): c for c in bo.get("conditions", [])}
+    for oid, o in options.items():
+        for tid in o.get("allowed_targets", []):
+            if tid not in target_ids:
+                errors.append(f"data/battle_options.json: option {oid} names unknown target {tid}")
+        if o.get("takes_target") and not o.get("allowed_targets"):
+            errors.append(f"data/battle_options.json: option {oid} takes a target but lists no allowed targets")
+        if not o.get("takes_target") and o.get("allowed_targets"):
+            errors.append(f"data/battle_options.json: option {oid} takes no target but lists allowed targets")
+    for need in ("basic_attack", "skill_1", "skill_2", "ultimate", "morph", "switch_preset", "move_toward", "use_interactable"):
+        if need not in options:
+            errors.append(f"data/battle_options.json: required option {need} is missing")
+    preset_schema = json.loads((DATA / "schema" / "preset.schema.json").read_text())
+    preset_ids = set()
+    for pf in sorted((DATA / "presets").glob("*.json")):
+        pr = json.loads(pf.read_text())
+        for err in Draft202012Validator(preset_schema).iter_errors(pr):
+            errors.append(f"{pf.name}: {err.message}")
+        if pr.get("source") != "built_in":
+            errors.append(f"{pf.name}: files in data/presets are built-in templates (source built_in). Player presets live in the save.")
+        for i, rule in enumerate(pr.get("rules", [])):
+            o = options.get(rule.get("option"))
+            if o is None:
+                errors.append(f"{pf.name}: rule {i + 1} uses unknown option {rule.get('option')}")
+                continue
+            c = conds.get(rule.get("when"))
+            if c is None:
+                errors.append(f"{pf.name}: rule {i + 1} uses unknown condition {rule.get('when')}")
+            elif c["needs_value"] != ("value" in rule):
+                errors.append(f"{pf.name}: rule {i + 1} needs a value if and only if its condition takes one")
+            if o["takes_target"]:
+                if rule.get("target") not in o["allowed_targets"]:
+                    errors.append(f"{pf.name}: rule {i + 1} option {o['id']} needs a target from its allowed list")
+            elif "target" in rule:
+                errors.append(f"{pf.name}: rule {i + 1} option {o['id']} takes no target")
+        preset_ids.add(pr.get("id"))
+    if br.get("player_presets", {}).get("default_on_blocked") != "skip":
+        errors.append("data/battle_rules.json: player_presets.default_on_blocked must be skip (decided: by default go to the next action)")
+    max_loop = br.get("player_presets", {}).get("max_actions_per_loop")
+    if max_loop is None or max_loop > 20:
+        errors.append("data/battle_rules.json: player_presets.max_actions_per_loop must be set and must not be above 20")
+    for pf in sorted((DATA / "presets").glob("*.json")):
+        n_actions = len(json.loads(pf.read_text()).get("rules", []))
+        if max_loop is not None and n_actions > min(max_loop, 20):
+            errors.append(f"{pf.name}: the action loop has {n_actions} actions, above the maximum of {min(max_loop, 20)}")
+    listed = {"preset." + x for x in br.get("presets", [])}
+    if listed != preset_ids:
+        errors.append("data/battle_rules.json: the presets list must match the built-in files in data/presets")
+
     tree = json.loads((DATA / "skill_tree.json").read_text())
     tree_schema = json.loads((DATA / "schema" / "skill_tree.schema.json").read_text())
     for err in Draft202012Validator(tree_schema).iter_errors(tree):

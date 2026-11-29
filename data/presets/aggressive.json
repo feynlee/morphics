@@ -1,0 +1,35 @@
+{
+  "id": "preset.aggressive",
+  "name": "Aggressive",
+  "description": "Close in and use skills at once.",
+  "source": "built_in",
+  "range": "close",
+  "rules": [
+    {
+      "option": "ultimate",
+      "target": "highest_hp_enemy_in_range",
+      "when": "target_hp_above_pct",
+      "value": 50
+    },
+    {
+      "option": "skill_1",
+      "target": "nearest_enemy_in_range",
+      "when": "always"
+    },
+    {
+      "option": "skill_2",
+      "target": "nearest_enemy_in_range",
+      "when": "always"
+    },
+    {
+      "option": "basic_attack",
+      "target": "nearest_enemy_in_range",
+      "when": "always"
+    },
+    {
+      "option": "move_toward",
+      "target": "nearest_enemy",
+      "when": "always"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "cooldown_s": {
+    "default": 7,
+    "min": 5,
+    "max": 10
+  },
+  "input_lock_s": 0,
+  "note": "Morph cooldown in seconds. Tunable: change default (or min and max) here, not in code. Decided by Ziyue 2026-11-29: a short cooldown of 5 to 10 seconds, and a seamless morph with no input lock."
+}

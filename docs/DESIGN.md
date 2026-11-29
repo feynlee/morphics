@@ -1,40 +1,68 @@
-# Morphics: Design Doc (v0.60)
+# Morphics: Design Doc (v0.70)
 
-Status: AGREED by Ziyue for M1. Later sections may still change.
+Status: v0.70 is a **direction change**: top-down 2D, Godot 4, single player first. It was agreed in the project chat and is waiting for Ziyue's final review in this PR. Sections 3 to 7 keep their rules except where a 3D term is replaced. Later sections may still change.
 All mechanics, names, and art are original.
-See also: `ENGINE_AND_STEAM.md`.
+See also: `ENGINE_AND_STEAM.md` (Unreal and Steam plan, **superseded in part**: the engine and 3D parts no longer apply; the Steam parts still apply) and the old 3D art pipeline (`ART_PIPELINE.md`, now **removed** along with the Unreal project, the 3D Wolf, Hawk and Human rigs, and the forest test level; they stay in git history on PR #1's branch). A 2D sprite pipeline is a follow-up.
+
+### What changed in v0.70
+| Topic | Before (v0.60) | Now (v0.70) |
+|---|---|---|
+| Dimension and camera | 3D, third-person | 2D, top-down |
+| Engine | Unreal Engine 5.8.4 | Godot 4 (free, no revenue threshold, built-in peer-to-peer) |
+| Art | Low-poly 3D models, rigs, Niagara VFX | 64 px sprites and tiles, palette per area, palette-swap skins |
+| Multiplayer | Co-op 2 to 4, no model set | **Single player.** Multiplayer is a later stage (section 10), after the single-player game is finished |
+| Data | JSON imported into Unreal Data Tables | Engine-neutral JSON (new design rule, section 2b) |
+| M1 | One arena, 3 forms, Steam login | One room or overworld area, 3 forms, morph action. **Single player**, with networking hooks built in (see 2d) |
+
+Not changed: the monetization model, Prisms and Spectrums, the body-type tree, starters, crafting, the skill tree, and the market (sections 3 to 7 and their sub-sections).
 
 ## 1. Pitch
-Morphics is a 3D game for Windows (sold on Steam) where the player changes into different **forms**.
+Morphics is a top-down 2D game for Windows (sold on Steam) where the player changes into different **forms**.
 Each form has its own look, skills, and abilities.
-Forms and skins are the main product the studio sells. Visual quality is the key selling point.
+Forms and skins are the main product the studio sells. Readable, attractive sprites are the key selling point.
 
 ## 1b. Visual style
-- **Decided by Ziyue (2026-11-26, after seeing the first Wolf): a stylized look closer to Palworld.** This reverses the earlier "more realistic" decision. Creatures have a bold readable silhouette, friendly proportions (a larger head, thicker limbs), simple clean shapes, and hand-painted style textures. The reason is data: the realistic Wolf with real fur needed dense geometry and fur strands, which is a lot of data for little gain. **Detail comes from textures, not from triangles or strands.**
-- **Per-form budget (proposal, Ziyue to confirm):** a medium creature is about 8,000 to 12,000 triangles at the top level of detail, with 3 lower levels of detail. One material per form, with a 2K base color texture (1K for small forms) and a 1K normal map. No dense fur, no hair strands, no Groom. Fur is painted into the texture. A few simple low-poly tufts are allowed on the neck and tail for the silhouette. Skins reuse the same mesh and swap textures and material parameters, so a skin costs texture data only.
-- Mood and lighting stay rich and warm (Unreal Lumen and soft shadows), because the lighting is what makes simple shapes look good. The earlier ARK: Survival Ascended look remains a mood reference only, not the model detail target.
-- **All art is original.** We use these games only as a rough guide to quality and mood. We do not copy any creature, character, name, design, texture, or asset from them or from any other game.
-- Readability first: because skins are the product, every morph needs a clear silhouette and a distinct main color (section 4b).
-- Unreal fits this look: Lumen for light, Niagara for effects, material instances for skin variants. Nanite is not required because the meshes are low poly.
+- **Pixel style (decided by Ziyue, 2026-11-29): hard pixel art.** Crisp edges, flat colors, a dark outline, no soft gradients or anti-aliasing. Art is drawn in **indexed color slots** (for example fur, fur shade, belly, dark, eyes) so a skin can swap them.
+- **Style: top-down 2D with a friendly, stylized look** (the Palworld-like direction stays, now in 2D). Creatures have a bold silhouette, a larger head, and thick limbs. These shapes read well at small sizes. **Detail comes from color and shading, not from many pixels.**
+- **Scale (decided): the base unit is a 64 px tile.** Sprites and tiles use 64 px as the base. A medium form must keep a **readable silhouette inside a 64 to 96 px frame**. Small forms use the low end. Bigger forms use more tiles (footprint classes, below).
+- **Footprint classes (decided by Ziyue, 2026-11-29).** Size is shown by how many 64 px tiles a form covers. Width is across the screen, length is along the facing, and tiles are counted as wide x tall on screen.
+
+| Class | Footprint (tiles, wide x tall) | Frame | Use |
+|---|---|---|---|
+| `standard` | 1 x 1 | 64 to 96 px | Small and medium forms, most humanoids |
+| `tall` | 1 x 2 | 64 x 128 px | Tall, upright forms (a large orc) |
+| `long` | 2 x 1 | 128 x 64 px | Four-legged creatures and mounts that are not small |
+| `large` | 2 x 2 | 128 x 128 px | Large forms |
+| `massive` | up to 3 x 3 | up to 192 x 192 px | Gargantuan and massive forms (a rex type) |
+
+  The class is stored on each size node in `data/bases/*.json` as `footprint` (engine-neutral, just a class name). The engine adapter turns it into tiles, hitbox size, and frame size. The class assignments in the data now are proposals: shelled, four-legged dinosaur, large flier, large shark = `large`; heavy beast, hoofed, medium shark = `long`; large humanoid (orc, ogre) = `tall` (Ziyue, 2026-11-29); the heron (wader) and everything else = `standard` (Ziyue, 2026-11-29); tyrant = `massive`; Ziyue can change any of them. A bigger footprint costs more art per animation frame, so use it only where size matters.
+- **Palette (decided): each area uses a palette of 64 to 128 colors.** A palette keeps an area consistent and keeps art cheap to make and to check. Form sprites use their own small set of color slots so a skin can swap them. **Skin swap rule: the starting target is 6 color slots per form** (the Wolf sample uses 6), with up to 12 slots for complex forms. A skin is one palette file that maps each slot to a new color. Overlay sprites (armor, horns) are separate and also use slots. A form must still look good in every area palette. Ziyue to confirm the numbers.
+- **Skins are mostly palette swaps** (section 2c). A skin costs a small palette file in most cases. Some skins add overlay sprites (armor, horns) on the same frame grid.
+- Mood and light: warm, rich color. Godot 2D lights and a per-area color grade can add mood. This is optional polish, not a requirement for M1.
+- **All art is original.** We use other games only as a rough guide to quality and mood. We do not copy any creature, character, name, design, texture, or asset from them or from any other game.
+- Readability first: because skins are the product, every morph needs a clear silhouette and a distinct main color (section 4b). Test it at the real size (64 to 96 px), at 1x and 2x zoom.
+- Sprite facing (proposal): 4 directions (down, up, and side mirrored) for M1. Eight directions may come later for hero forms.
 
 ## 2. Decisions and assumptions
 Decided by Ziyue:
 - Platform: Windows PC, sold on Steam.
-- Visuals: 3D, high visual quality.
-- Engine: Unreal Engine 5.8.4.
-- Form data: plain JSON files.
-- Camera: third-person, so players always see the skins they buy.
-- Mode: PvE with co-op. No PvP for now.
+- Visuals: **top-down 2D** (changed in v0.70, was 3D).
+- Engine: **Godot 4** (changed in v0.70, was Unreal Engine 5.8.4). Godot is free, has no revenue threshold, and has built-in peer-to-peer networking. See section 2b.
+- Form data: plain JSON files. **Engine-neutral** (design rule, section 2b).
+- Camera: top-down, so players always see the skins they buy. A form is a sprite set. The player sees it from above and in front, at a fixed angle.
+- Mode: **single-player PvE** (co-op is a later stage, section 10). No PvP for now.
+- Multiplayer: **later stage, out of scope until single player is finished** (section 10). If it is built, it uses no dedicated servers and a trusted peer host.
+- **Single-player first (decided 2026-11-29).** M1 and the early milestones focus on single player. We build the "networking hooks" now (section 2d) so multiplayer can be added later without a rewrite.
 - Morphs have **no time limit**. A player keeps a form until the player picks another.
 - Launch content: as many forms as possible. Ziyue and Claude design the forms together.
 - Monetization: forms are sold for an in-game currency. Currency bundles are sold on Steam.
 - Audience: teen and older (teen+).
-- Body types are a **tree**. Every form declares one body type (a node in the tree). Forms under one subcategory share a skeleton, gait and mesh. See section 4b.
-- Art: Claude makes the 3D art and animations (models, rigs, animations, VFX briefs), with Ziyue's direction and approval.
+- Body types are a **tree**. Every form declares one body type (a node in the tree). Forms under one subcategory share a sprite rig, gait and sprite set. See section 4b.
+- Art: Claude makes the 2D art and animations (sprites, tiles, palettes, animation frames, VFX briefs), with Ziyue's direction and approval.
 - Budget and timeline: none set. Work is scoped by milestones, not by dates.
 - Storefronts: Steam first. Epic Games Store is added as a later storefront.
 - Opening: the player starts as an amorphic spirit. The spirit is for **game setup and storytelling only**, with no gameplay. The player picks a starter form during setup, so gameplay always starts in a form. Inhabiting the first form unlocks gaining more forms and morphing at will. See section 3a.
-- Visual style: **stylized, closer to Palworld** (decided after the first Wolf), with low-poly models and texture-based detail. Rich lighting. All art is original (section 1b).
+- Visual style: **stylized, friendly, Palworld-like in 2D**, with 64 px tiles and sprites and a palette of 64 to 128 colors per area. All art is original (section 1b).
 - Starters are **very plain and basic archetypes**. Themed variants (such as Ember Fox) are farmable, not starters.
 - Roles come from a **skill tree**. Ziyue will detail it later (section 4c, pending).
 - Skins are **named after the morph** (section 4).
@@ -44,9 +72,43 @@ Decided by Ziyue:
 
 Assumed (to confirm):
 - Genre: action game with missions or runs (short, repeatable sessions).
-- Co-op size: 2 to 4 players.
 - Input: keyboard and mouse, plus gamepad support.
-- Style: high-fidelity 3D with readable silhouettes. Each form must be easy to tell apart from far away.
+- Style: readable 2D silhouettes. Each form must be easy to tell apart at a glance, at 64 to 96 px.
+- Camera zoom: fixed, pixel-perfect (whole-number scale).
+
+## 2b. Engine and data rule
+**Engine: Godot 4.** Reasons: free with no revenue threshold, built-in peer-to-peer networking (high-level multiplayer API), small builds, fast iteration, and a good fit for 2D. GDScript or C# for game code. Pin one Godot 4.x version for the whole project, and do not upgrade in the middle of a milestone. Steam features use the GodotSteam plugin (check that it supports the pinned version).
+
+**Design rule (new): game rules and content are engine-neutral JSON.**
+- Forms, skins, skills, body types, drops, loot tables, prices, the skill tree, and market lists live in plain JSON files in `data/`. They use ids and plain values only.
+- JSON never holds an engine type, an engine path, or an engine-only effect id. Asset references are neutral ids (for example `sprite_set: "wolf"`, `morph_in: "fx.morph.spark"`). A thin **engine adapter** maps each id to a real asset in the engine.
+- Game rules that can be data are data (stat formulas, cooldowns, effect lists, drop odds). Engine code only runs them.
+- The validator (`tools/validate_data.py`) and CI stay engine-neutral and keep working.
+- Why: a later move to Unity should mostly be a code rewrite, not a data rewrite. Designers and tools (including AI tools) edit JSON without opening an editor.
+- Check: a new engine adapter must load all of `data/` with no change to the JSON.
+
+**Impact on existing files (follow-up work, not part of this change).** The Unreal scaffold (`Morphics.uproject`, `Source/`, `Content/`, `tools/build_datatable.py`) and the 3D art were removed in this PR. Some JSON still has Unreal values (the `model` path, Niagara effect ids). A later task replaces them with neutral ids and adds a Godot project. The data fields `rig`, `mesh`, `skeleton` on body types keep their names for now and are read as **sprite rig, base sprite set, and frame layout**. Rename them when the data is migrated.
+
+## 2c. Camera, morphing, and skins in 2D
+- **Camera:** top-down, fixed angle, whole-number zoom. The camera follows the player in the overworld and fits the room in a small dungeon room.
+- **Form = sprite set.** Each form has a sprite set: idle, walk, run, attack, skills, hit, death, and morph frames, for each facing. Forms in one subcategory share a **frame layout and animation timing**, so animations stay consistent (the 2D version of "shared skeleton"). Sizes scale or override a few animations, as in section 4b.
+- **Morph action:** a **sprite-set swap with a short transition** (a flash, burst, or dissolve effect, about 0.3 to 0.6 s, visual only, no input lock). The player keeps position, facing, and health fraction. The cooldown (5 to 10 s, tunable) is in the morph rules in section 3. The transition must look great, because it is the key moment.
+- **Skins are mostly palette swaps.** The form sprites are drawn with indexed color regions (fur, belly, eyes, accents), so a skin file is a palette plus optional overlay sprites. A palette swap needs no new animation work, which keeps skins cheap, in line with "narrow skins are the main way we grow the catalog" (section 4b).
+- Rules stay: skins never change stats, skills, or hitbox. A skin's silhouette stays inside the form's hitbox size range.
+- The **hitbox is a 2D shape** (circle or capsule) on the ground plane. It must match the gameplay size, not only the sprite.
+- **Flyers** (open, section 9): in top-down 2D a Flyer moves over water and low obstacles on a flying layer. It is proposed as a collision layer, not a height.
+
+## 2d. Single player first, with engine-neutral hooks
+**Decided (Ziyue, 2026-11-29): the game is single player. The multiplayer plan comes much later, after the single-player game is FINISHED, and only if Ziyue raises it. Until then, do not spend work or discussion on it.** The only multiplayer work now is to keep a few **hooks** in the code, so that adding it later is not a rewrite:
+- Every gameplay change (move, attack, morph, damage, loot roll) goes through one **command and event layer**. Input makes a command. The game rules run it and send events. The screen only reads events.
+- Single player is a **local host with one player**. The same code path runs in multiplayer, where the host is another machine.
+- Every entity has an **owner id** (the player). No code assumes "the one player". No global "the player" variable.
+- Loot rolls, Spectrum drops, and saves are **per player** from the start.
+- Time and randomness come from the host's game state (a seeded random source), not from local calls scattered in the code.
+- A **transport interface** exists with one stub (local loopback). Steam, EOS, or a relay plug in later.
+- Check: a test runs a second local "player" through the same host with no code change to the rules.
+
+The old multiplayer plan is kept as a note in section 10 (later stage, not scheduled).
 
 ## 3a. Opening: the spirit (setup and story only)
 The spirit is a **setup and storytelling state, not a gameplay state.** By the time the player is playing, they have already picked a starting form. Gameplay always starts in a form.
@@ -54,7 +116,7 @@ The spirit is a **setup and storytelling state, not a gameplay state.** By the t
 **Spirit state**
 - The player starts as an **amorphic spirit**: a formless, glowing presence with no body, no skin, and no body type.
 - It exists only in the setup and story sequence at the start of a new game. It has no combat, no skills, no threats, and no fail state.
-- The spirit is not a form. It is a presentation state outside the body-type tree. It needs a light visual and simple camera or movement for the sequence, but no skeleton or animation set from the tree, and no balance work.
+- The spirit is not a form. It is a presentation state outside the body-type tree. It needs a simple glowing sprite and simple movement for the sequence, but no sprite rig or animation set from the tree, and no balance work.
 - The player can never return to spirit state during play. (This answers the earlier question. If the story needs a spirit scene later, it is a cutscene, not a playable state.)
 
 **Setup sequence (short)**
@@ -71,8 +133,8 @@ Target length: a few minutes. It is mostly presentation, so it is cheap to build
 - The collection screen and the Hub open in steps after inhabitation, so the first mission is not overwhelming. The **market is open from the start** (see section 6b). The first gameplay teaches movement, combat, and then morphing, all as a form.
 - Story idea (placeholder): the spirit "remembers" how to take forms as it learns each body. Each new form adds to the collection.
 
-**Co-op and repeat play**
-- Setup is per player. Each player does the setup once per save and picks their own starter. A player who joins a co-op game with a finished save skips it.
+**Repeat play** (co-op is a later stage, section 10)
+- Setup is per player. Each player does the setup once per save and picks their own starter. A player who joins a host's session with a finished save skips it. Setup runs on the player's own machine, not in the host's session.
 - A new player joining a friend's game does the setup in their own short scene, then joins in their chosen form.
 - The spirit is never shown to other players during gameplay, because it is not a playable state.
 
@@ -107,16 +169,74 @@ Open questions for Ziyue:
 - Does the spirit get cosmetics (aura, trail) that are sold? (Default: no. The spirit is setup-only and not seen in play, so it would not sell.)
 
 ## 3. Core loop
-1. Pick a mission (alone or with co-op friends). Choose a starting form.
-2. Fight and explore. Collect crafting drops and loot. A dungeon ends in a boss (section 3c).
-3. **Morph** between owned forms at any time. A morph has no time limit. A short cooldown after a morph stops swap spam.
+1. Explore the overworld, and pick a mission or enter a dungeon. Choose a starting form.
+2. Explore. Touching an enemy starts a **battle** on a full-screen battle map (section 3d). Collect crafting drops and loot. A dungeon ends in a boss battle (section 3c).
+3. **Morph** between owned forms at any time. A morph has no time limit. A short cooldown after a morph stops swap spam (see the morph rules below).
 4. Finish the mission. Get rewards: form XP, materials, gear. Spectrums drop from wild enemies, not from missions.
 5. Spend rewards in the Hub: level up forms, unlock skills, equip skins, craft or buy forms.
 6. Start the next mission.
 
-Because morphs do not expire, **form choice is a build choice**. A player can stay in a favorite form, and the skin is on screen all the time. That is why the camera is third-person.
+Because morphs do not expire, **form choice is a build choice**. A player can stay in a favorite form, and the skin is on screen all the time. That is why the camera is close and top-down, with the sprite always visible.
 
 The "morph" action is still the key moment. It must feel fast and good to watch.
+
+### Morph rules (decided by Ziyue, 2026-11-29)
+- **Morphing must feel seamless.** The player presses the morph key (or picks a form from a quick wheel) and the form changes at once. The transition effect (about 0.3 to 0.6 s) is visual only. **There is no input lock.** The player keeps moving and can use skills during the effect. Position, facing, and health fraction carry over.
+- **Short cooldown: 5 to 10 seconds.** After a morph, the player cannot morph again until the cooldown ends. The default is 7 seconds, and it is **tunable**. It lives in `data/morph_rules.json` (`cooldown_s.default`, with `min` 5 and `max` 10), not in code. The validator rejects a cooldown outside 5 to 10 seconds and any input lock.
+- The cooldown shows as a ring on the HUD and on the form icon. It does not stop the player from acting in any other way.
+- No time limit on a form (section 3a). The cooldown only limits how fast the player can swap.
+- Tuning note: the cooldown is a balance and feel number. Test 5, 7, and 10 seconds in the prototype (M1) and pick by play. Any change to the range needs Ziyue.
+- Cooldown is per player and runs in game time, so it works the same if multiplayer is added later.
+
+## 3d. Battle system (decided by Ziyue, 2026-11-29)
+Fights do not happen in the open world. They happen on a **battle map**.
+
+**1. Battle start**
+- Starting a fight from the overworld or from a dungeon (for example by touching an enemy or a boss) opens a **battle map that fills the whole screen**. A short transition plays. When the battle ends, the player returns to the same place on the overworld or in the dungeon.
+- A dungeon boss uses the same system. **Bosses can have unique maps** (decided): a hand-made map set in data, with the same grid, start sides, and rules.
+
+**2. Battle map**
+- The map is a tile grid. **Decided (Ziyue, 2026-11-29): 12 long by 6 high, that is 12 columns by 6 rows.** The long side runs left to right, because the player starts on the left and the enemy on the right. At the 64 px base tile (section 1b) the map is 768 x 384 px, shown at a whole-number zoom (at 1080p, 2x = 1536 x 768, with a free strip for the battle UI).
+- **Players start on the left** (columns 0 and 1). **Enemies start on the right** (columns 10 and 11).
+- **The middle holds auto-generated obstacles and interactable environment items** (columns 3 to 8). Obstacles block movement (rocks, logs, walls). Interactables can be used or triggered for an effect. **The first three (decided): explosive barrel, healing spring, pit trap.** More come later. Names and designs are original, and their effects are data.
+- The generator uses a **seed per battle**. It keeps at least one open path between the two sides, so the battle can never be blocked.
+- **Sides (decided):** the left side has **1 fighter, the player's active form**. **Helper units may come later**, so the data has a reserved `helper_slots` value (0 now). They are not built yet. The right side has **1 to 4 enemies**.
+- Large footprints (section 1b) occupy several tiles, so a 3x3 form needs open space. The generator and the start zones must leave room for the largest enemy.
+- The terrain look (grass, cave, snow) comes from the area the battle started in.
+- **All grid size and placement rules are data, not code:** `data/battle_rules.json` (columns, rows, tile size, the start zones, the middle zone, obstacle and item counts, and the preset ids). The validator checks that the zones do not overlap and run left to right, that the counts are valid, and that the middle zone is not overfilled.
+
+**3. Auto-battle with presets**
+- A battle is **automatic**. The form fights by itself, following a **style preset**.
+- **Each form has style presets** (data field `presets[]`, the built-in templates it offers). Starting set: `aggressive` (close in and use skills at once), `defensive` (hold position and guard), `kite` (keep distance and use ranged skills), `support` (heal and buff first). A form may offer only some of them, and a form may add its own.
+- A preset is data: a list of rules (option, target, condition) and a range preference. It is not code.
+- **Player-made presets (decided by Ziyue, 2026-11-29): players make their own presets with a built-in preset creator in the game.** The built-in presets are **starting templates**: the player copies one and edits it, or starts from empty.
+  - **Same data format for built-in and player presets** (`data/schema/preset.schema.json`). The only difference is `source`: `built_in` (files in `data/presets/`) or `player` (stored in the player's save, with an optional `base_template`). The same validator and the same battle code run both.
+  - **A preset offers every in-battle option (decided by Ziyue, 2026-11-29).** A preset is an **action loop**: an ordered list of **actions**. Each action is: an **option**, a **target** (if the option takes one), and a **condition**. **The player sets how many actions are in the loop, up to a maximum of 20 (decided by Ziyue, 2026-11-29).** The fighter runs the actions in order, then starts again from the first. **Blocked actions (decided by Ziyue, 2026-11-29):** each action has an `on_blocked` option, **skip** or **wait**, for when its condition is false or its option is on cooldown. **The default is skip**: the fighter goes to the next action in order. With **wait**, the fighter holds on that action until it can run, for at most `max_wait_s` (10 s for now, in `data/battle_rules.json`) and then skips, so a loop can never get stuck. The default is data (`default_on_blocked: skip`), and the validator rejects any other default. The preset also sets a preferred `range` (close, mid, far) for when no rule moves the fighter.
+  - **Options** (`data/battle_options.json`, data-driven): basic attack, skill 1, skill 2, ultimate, move toward, move away from, go to a position, use interactable, guard, hold position, **morph** (to a chosen owned form), and **switch preset**. Options use skill **slots**, not skill ids, so one preset works on many forms.
+  - **Every option that takes a target also offers a target choice.** The target list is data (`data/battle_targets.json`) and each option lists which targets it accepts. Starting targets: self, lowest-health ally, highest-health ally, nearest ally, nearest enemy, farthest enemy, lowest-health enemy, highest-health enemy, strongest enemy, and the "in range" versions (nearest, farthest, lowest-health, highest-health enemy within range), nearest interactable, nearest obstacle, and own start zone. Add a target in the data file, not in code.
+  - **Conditions** (data-driven too): always, enemy in range, my health above or below a percent, target health above or below a percent, enemy count above a number, morph ready, skill ready.
+  - **The validator checks the data:** every option's target list names real targets; an option that takes a target has a non-empty list, and one that takes none has an empty list; each preset rule uses a real option and condition, a target from that option's list (and no target for a no-target option), and a value only if the condition takes one.
+  - **Limits stay:** no option changes stats (`changes_stats` is always false) and no option skips a cooldown or cost (`respects_cooldown` is always true, and the morph cooldown of 5 to 10 s always applies). A preset can never use a skill the form does not have. The validator rejects an option that breaks either limit.
+  - Open (small): a skill has its own valid targets (a heal does not target an enemy). For now the preset offers the allowed list per slot, and the battle code skips a rule whose target does not fit the skill. A later change can put target kinds on each skill.
+  - A form can limit which presets it accepts (`allowed_forms` on the preset, or the form's own `presets[]` list). A preset can never use a skill the form does not have, never ignore cooldowns or costs, and never change stats.
+  - Limits are data (`data/battle_rules.json`, `player_presets`): enabled, a maximum per form (8 for now), **`max_actions_per_loop` (20)**, and whether the creator is in M1. **The validator rejects a loop of more than 20 actions**, and rejects a `max_actions_per_loop` above 20.
+  - **The creator UI is not in M1** (`creator_in_m1: false`). M1 uses the built-in templates only, so the data format and the battle code are ready. The creator is a small screen on top of the same format (pick a template, change the values, name it, save), so it can come soon after M1. If it turns out cheap while building the battle screen, it can move into M1.
+  - Preset editing is per player and part of the save, so it stays valid if multiplayer is added later. A shared or imported preset must pass the same validator.
+- **The player's choices during a fight:** pick or switch a preset at any time, and **morph** to another owned form (a swap of the whole character, with the 5 to 10 s cooldown from the morph rules in section 3). So form choice and preset choice are the player's tactics. There is no input lock.
+- **Manual override** (the player controls movement and skills directly) can come **later**. It is not in M1. The auto layer must not block it. `data/battle_rules.json` has `manual_override: later`.
+- Each preset and skill must still be fair: a preset never uses more than the form's skills, and a skill's cost and cooldown apply as normal.
+
+**4. Rewards and drops**
+- Drops, Spectrums, and boss loot follow the existing rules (sections 3c and 6c). Spectrums drop from wild enemy battles. Boss components drop from boss battles.
+
+**5. Why this design (notes)**
+- Auto-battle with presets fits a collection game: the player builds a roster of forms and picks the right one and the right style for each fight. It makes forms and morphing matter, which is what sells.
+- A small fixed grid makes the art, the camera, and the AI simple. It fits the 2D top-down style and the 64 px base.
+
+**6. Notes for later and for checking**
+- Time model (decided, Ziyue): battles run in **real time** with positions on the grid. Because battles are automatic, real time does not need fast input. `data/battle_rules.json` has `time_model: real_time`.
+- The command and event layer (section 2d) carries every battle action, so replays, tests, and later multiplayer stay possible.
+- In M1 the battle has one map style, 3 forms, 2 built-in presets each (no creator yet) (`aggressive` and `defensive`), and one enemy group of 1 to 4 enemies, and the three interactables.
 
 ## 3c. Earning a morph: bosses, components, Morphics
 Decided by Ziyue. Every earned morph is unlocked by crafting its **Morphic** and consuming it.
@@ -181,22 +301,23 @@ Goal: a player at any level has a next target.
 
 ## 4. Form data model
 A **Form** is data, not code. Forms live in plain JSON files in the repo.
-A build step imports them into Unreal Data Assets or Data Tables.
+The game loads them through the engine adapter (section 2b). No engine type appears in the JSON.
 This lets us add forms without code changes.
 
 | Field | Meaning |
 |---|---|
 | id | Stable unique key |
 | name, lore | Display text |
+| presets[] | Auto-battle style presets the form offers (see section 3d). Data only. |
 | role | Tank, Striker, Support, Scout, Controller. **Placeholder** until the skill tree is defined (section 4c). |
-| base | Body type: a node in the body-type tree (see section 4b). Sets skeleton and shared animations. |
+| base | Body type: a node in the body-type tree (see section 4b). Sets the sprite rig and shared animations. |
 | extra_animations[] | Optional form-specific animations on top of the base set |
 | base_stats | HP, speed, power, defense |
 | skills[] | 1 basic attack, 2 active skills, 1 ultimate |
 | passives[] | Always-on traits (for example: "faster on water") |
-| model | Asset path: skeletal mesh, skeleton, animation set |
-| hitbox | Collision shape. It must match the gameplay size, not only the mesh. |
-| morph_in / morph_out | Transition effect ids (Niagara systems) |
+| sprite_set | Neutral id of the form's sprite set: frames for each animation and facing. (Replaces `model`, which held an Unreal asset path.) |
+| hitbox | 2D collision shape on the ground plane. It must match the gameplay size, not only the sprite. |
+| morph_in / morph_out | Neutral transition effect ids (resolved by the engine adapter) |
 | default_skin | Skin id of the form's default look. Must be made for the form's base. |
 | unlock | Unlock rule (see section 6) |
 | rarity | Common, Rare, Epic, Legendary (sets cosmetic tier, NOT power tier) |
@@ -209,14 +330,14 @@ A **Skin** is cosmetic only, and it is made for **one base** (body type):
 | base | The body-type node the skin is made for (required) |
 | fit | `node` (default, narrow): fits only forms of exactly that node. `subtree` (broad, opt-in): also fits every node below it. |
 | form_id | Optional: makes the skin exclusive to one form (for example a form's default look) |
-| look | Material instance, textures, optional mesh parts, VFX set |
+| look | Palette (the main part), optional overlay sprites, optional VFX set |
 | sfx_pack | Optional sound set |
 | unlock | Purchase, event, or earned |
 
 Rules:
 - **Skins never change stats, skills, or hitbox.**
 - **Skins are named after the morph.** A form's default skin has the same name as the form (the Wolf form has the "Wolf" skin). A form-exclusive skin name starts with the morph's name (for example "Ember Fox" or "Ember Fox: Frostbite"). The validator checks this. A skin for a body type (not tied to one form) is named after the morph look it shows.
-- A skin is made for one base and uses that base's skeleton, so all base animations work on it.
+- A skin is made for one base and uses that base's sprite rig and frame layout, so all base animations work on it.
 - **A skin works on any form in its base, and never on a form in another base.** A skin made for a humanoid would look out of proportion on a beast body. The validator rejects it.
 
 A **Skill** has: id, type (attack, buff, move, summon), cooldown, cost, effect list, and VFX id.
@@ -228,11 +349,12 @@ A JSON schema checks every data file in CI before import.
 ## 4b. Body types (a tree)
 A **body type** is a node in a tree with three levels: **top category > subcategory > size**. A form declares one node.
 A new form is a new look plus skills on an existing subcategory, not a new animation set.
+In 2D, "rig" means a shared **frame layout and animation timing**. A subcategory can be drawn frame by frame or with cut-out parts, as long as its forms share the layout.
 
 Decided by Ziyue (applied in v0.50):
-- The **top categories** are **Walker, Swimmer and Flyer**. They only group subcategories. They have no skeleton, gait, mesh or color.
-- A **subcategory** is a unique **skeleton (rig), gait set, base mesh and Spectrum color**. Skins attach to the subcategory mesh. A morph is a skin plus skills on a subcategory.
-- A **size** (small, medium, large) is a scale of the subcategory mesh. It inherits the rig, gait, mesh and color, and may override a few animations.
+- The **top categories** are **Walker, Swimmer and Flyer**. They only group subcategories. They have no rig, gait, sprite set or color.
+- A **subcategory** is a unique **sprite rig, gait set, base sprite set and Spectrum color**. Skins apply to the subcategory sprite set. A morph is a skin plus skills on a subcategory.
+- A **size** (small, medium, large) is a scale of the subcategory sprite set, drawn at its own frame size. It inherits the rig, gait, sprite set and color, and may override a few animations.
 - A creature that flies is a Flyer, even if it can also walk. So the Gale Heron is a Flier.
 - **Movement rule (Ziyue):** if it flies, it is a Flyer, even if it can also walk. If it has legs and walks, it is a Walker. If it has fins or flippers, it is a Swimmer. So a **seal has flippers and is a Swimmer (Blue)**. **No otter for now** (Ziyue). A seal needs its own swimmer subcategory later. **For now a dragon is a Flyer (Yellow)** (Ziyue). **A werewolf is a Humanoid (Red)** (Ziyue). Other beast-people with a human body, such as a fox-person, follow the same rule and are Humanoids (confirmed). **No winged humanoids or centaurs for now** (Ziyue will say when he decides). **Raptor and Tyrant stay Green** (confirmed). It uses the Flier subcategory, large size, until a better fit is designed.
 - Four-legged dinosaurs are large beasts. Raptor and Tyrant are counted as beasts for now. All of these are Green.
@@ -294,10 +416,12 @@ Size ranges (`height` on a size node, in meters):
 | Medium shark | `base.swimmer.shark.medium` | length | 2.5 m | 2.25 to 2.75 m | Reef shark, hammerhead. |
 | Large shark | `base.swimmer.shark.large` | length | 5 m | 4.5 to 5.5 m | Great white. |
 
+On screen, a size does not draw the real height at scale. Frame size is set by the 64 px rule (section 1b): small and medium forms fit a 64 to 96 px frame, and the range above sets the **relative** size and the hitbox. Large forms use the footprint classes in section 1b.
+
 These are in `data/bases` as `height` entries on each size. Some are game sizes, not real ones (Stone Tortoise, Raptor). Change a row by editing its size file.
 
 Why this split: if one animation set had to suit very different animals, a wolf, a bear and a tortoise would not all walk well. A subcategory groups morphs that can share a good gait. A new species that fits an existing subcategory costs no animation work. A species with a different gait or spine needs its own subcategory.
-- Test for a new species: its bones map to the subcategory rig, and the shared animations play with only a scale change.
+- Test for a new species: its sprite parts map to the subcategory frame layout, and the shared animations play with only a redraw or a scale change.
 - Example: a Frost Wolf is a new skin plus skills under `base.walker.canine`. A jackal fits too.
 
 Old ids (before v0.50) and where they went: `base.humanoid.*` became `base.walker.humanoid.*`. `base.quadruped.small` and `.medium` became `base.walker.canine.small` and `.medium`, except Prism Stag (`base.walker.hoofed.medium`). `base.quadruped.large` became `base.walker.shelled.large`. `base.bird.medium` became `base.flyer.flier.medium` (Hawk) and `base.flyer.wader.medium` (Gale Heron). `base.biped_dino.*` became `base.walker.raptor.medium` and `base.walker.tyrant.large`.
@@ -308,29 +432,29 @@ Data rules (`data/bases/*.json`, checked by `tools/validate_data.py`, with negat
 - A node has `id`, `name` and `status` (active or planned). A subcategory and a size also have `parent` and `examples`.
 - A child id is its parent's id plus one segment (`base.walker` > `base.walker.canine` > `base.walker.canine.small`). The top categories are `base.walker`, `base.swimmer` and `base.flyer`.
 - A top category has none of the rig fields and no `spectrum`.
-- A subcategory has `rig`, `mesh`, `gait`, `skeleton`, `required_animations` (idle, walk, run, jump, basic attack, 2 skills, ultimate, morph in, morph out, hit, death) and `spectrum`.
+- A subcategory has `rig`, `mesh`, `gait`, `skeleton`, `required_animations` (idle, walk, run, jump, basic attack, 2 skills, ultimate, morph in, morph out, hit, death) and `spectrum`. (In 2D these are read as sprite rig, base sprite set, and frame layout. Top-down play may drop `jump` for ground forms. Decide when the data is migrated.)
 - A size has none of those. It may list `animation_overrides` (for example, a small canine has its own run and jump). An override must name an animation from the subcategory's required list. Everything not listed is inherited.
 - A size sits under a subcategory only. A size under a top category, or a size under a size, is an error.
 - Fix a shared animation problem at the subcategory, so all sizes gain. Fix a size-specific problem as an override.
 - A form may add `extra_animations` on top, for its own signature moves. Order of lookup: form extra, then size override, then subcategory.
 - A node cannot be `active` under a `planned` parent.
 - Every form declares `base`. The validator rejects an unknown node.
-- New subcategories are added as data. A new subcategory needs a new rig, a full animation set and a mesh, so it is a bigger task than a new form or a new size.
+- New subcategories are added as data. A new subcategory needs a new rig, a full animation set and a sprite set, so it is a bigger task than a new form or a new size.
 - Gameplay: the node sets default movement feel and hitbox size range. A form can change them within limits.
 
 ### Skins and what players see
-- The **look is a skin worn over the body type**. The body type is a gameplay detail. It sets skeleton, animations, and movement feel.
-- **Every player sees every other player's skin**, in co-op and in shared spaces. Skins are the way teammates recognize each other in the 3D world.
-- Skins are always shown. Players cannot turn off other players' skins or replace them with a default look. (A "reduce effects" option may lower VFX, but the model and colors stay.)
+- The **look is a skin worn over the body type**. The body type is a gameplay detail. It sets the sprite rig, animations, and movement feel.
+- **Every player sees every other player's skin**, in co-op and in the shared overworld. Skins are the way teammates recognize each other.
+- Skins are always shown. Players cannot turn off other players' skins or replace them with a default look. (A "reduce effects" option may lower VFX, but the sprite and colors stay.)
 - Skin readability rules: a skin keeps a clear silhouette and a distinct main color. It must still read from far away, and two teammates in different skins must be easy to tell apart.
 - Fairness rule: a skin's silhouette must stay inside the form's hitbox size range. A skin cannot make a player look smaller or larger than the real hitbox. (Teammates and enemies read hitboxes from the look.)
-- Because skins are the main product, the **hub, the store preview, and co-op lobbies** all show the full 3D skin.
+- Because skins are the main product, the **hub, the store preview, and co-op lobbies** all show the full skin, enlarged and animated.
 
 Body-type cue (recommendation, for Ziyue to decide):
 - Show a **small role icon** on the teammate nameplate (Tank, Striker, Support, Scout, Controller). Role helps co-op play. It is a small icon and does not cover the skin.
 - Do NOT show the body type as an icon. The silhouette already shows it, and it is not useful information for a teammate.
 - The nameplate is hidden or small by default, so the skin stays the main identity. Players can show or hide nameplates.
-- Optional: ping or highlight outline on a teammate when they are off screen or behind cover.
+- Optional: an edge-of-screen arrow or an outline on a teammate when they are off screen or behind cover.
 
 ### Skins are sold per body type, and narrow by default (decided)
 - Each skin is made for one body-type node. **Narrow is the default: a skin fits forms of exactly that node.** It never fits another branch of the tree.
@@ -344,7 +468,7 @@ Body-type cue (recommendation, for Ziyue to decide):
 - Store UI: show the skin on every owned form it fits, and show which body type it fits.
 - Each form has a `default_skin` that fits its body type, so a form always has a look.
 - Ownership: a player owns skins and forms separately. Equipping checks the fit rule.
-- Art cost: a narrow skin is tested on one node only, which keeps each skin cheap to make and check. Many narrow variations are the main way we grow the skin catalog.
+- Art cost: a narrow skin is tested on one node only, and most skins are palette swaps, which keeps each skin cheap to make and check. Many narrow variations are the main way we grow the skin catalog.
 
 ## 4c. Roles and the skill tree
 **Direction decided by Ziyue. The detailed tree layout is pending Ziyue's design.**
@@ -511,7 +635,7 @@ Principles:
 1. Anything that changes power can be earned in play. Paid forms give variety, not advantage.
 2. Skins are cosmetic, so they can be sold without balance risk.
 3. Show real prices: every Prism price also shows the cost in money (bundle value). No hidden odds. **No loot boxes** (recommended for a teen+ audience and for platform and legal safety).
-4. Offer a **preview** (3D try-on viewer) for every form and skin before purchase.
+4. Offer a **preview** (a try-on viewer with the animated sprite) for every form and skin before purchase.
 5. Seasonal pass (optional): one free track, one paid track. Both give forms or skins.
 6. Teen+ care: clear spending totals, a purchase confirmation step, and a refund policy that follows Steam rules.
 7. Bundle sizes should not leave odd Prism leftovers that push players to buy more.
@@ -522,7 +646,9 @@ Revenue levers (in order of priority):
 3. Seasonal pass.
 4. Supporter or starter packs.
 
-Platform notes: Steam is the storefront. Steam takes a share of sales, so plan bundle prices with that fee. See `ENGINE_AND_STEAM.md`. Currency sold on Steam must follow Steam's rules for virtual items. Check the current rules before the store page goes live.
+**Ownership and Prisms (decided, 2026-11-29): the Steam Inventory Service.** Prisms, bought morphs, and bought skins are Steam inventory items, kept on Valve's servers. The game reads and changes them only through the one ownership interface (see the sketch in section 9, item 2). Needed from M3.
+
+Platform notes: Steam is the storefront. Steam takes a share of sales, so plan bundle prices with that fee. See `ENGINE_AND_STEAM.md` (the Steam sections still apply). In Godot, Steam features use the GodotSteam plugin. Prism balance and purchases are checked against Steam, never against a peer (section 2d). Currency sold on Steam must follow Steam's rules for virtual items. Check the current rules before the store page goes live.
 
 ## 6c. Spectrum drops (wild enemies only)
 Decided by Ziyue: players **earn Spectrums as rare drops by defeating regular enemies of a morph category out in the wild** (for example regular Ember Foxes). **Bosses never drop Spectrums.** Bosses drop only crafting components (section 3c). This keeps Spectrum farming in the open world and component farming in dungeons.
@@ -533,7 +659,7 @@ Decided by Ziyue: players **earn Spectrums as rare drops by defeating regular en
 - **Subcategory decides the color (confirmed by Ziyue).** The match is on the color of the enemy's subcategory, and every size under it inherits it. A wild canine drops Green, including a small canine (for example a regular Ember Fox) and a medium canine. A new size needs no new drop entry. A new subcategory with an existing color needs none either. A new color needs its own drop entry.
 - Drops are **rare**. The validator caps the drop chance at 10 percent per defeated enemy.
 - Enemies never drop another category's Spectrum. (Spectrums cannot be converted, so battle is the way to earn each one.)
-- A drop shows as a small glowing colored mote the player picks up. In co-op, each player gets their own drop, so players do not compete for them.
+- A drop shows as a small glowing colored mote the player picks up. In co-op, each player gets their own drop, rolled by the host, so players do not compete for them.
 - Drops are tied to battle, not to the form the player is wearing. A player can earn Green from canines while playing as a humanoid.
 - Wild enemies are the only Spectrum source. A boss never drops a Spectrum, and the validator rejects it.
 
@@ -564,7 +690,7 @@ Decided by Ziyue: there is an **in-game market that players can use from the beg
 **Access**
 - Open from the start of gameplay: the first mission ends, or the player walks into the Hub, and the market is there. It is not locked behind progress.
 - It is not part of the setup sequence (section 3a). The spirit never sees the market.
-- Players can preview any item in 3D before buying (a full try-on, with their equipped skin and any skin on sale).
+- Players can preview any item before buying (an animated try-on, with their equipped skin and any skin on sale).
 
 **How it fits the other rules**
 - Buying an earned form in the market is the same as skipping farming (section 6). The same price rules apply: every `earn` item has a `skip` price. A `buy` item has a Prisms price.
@@ -596,37 +722,93 @@ Other open questions for the market:
 Milestone note: the market is built in M3. M1 has no market.
 
 ## 7. Content pipeline
-- Forms and skins are JSON data plus 3D art assets.
+- Forms and skins are engine-neutral JSON data plus 2D art assets (sprite sheets and palettes).
 - **Forms are made together**: Ziyue sets the idea, and Claude drafts the form (role, stats, skills, lore, look brief) as JSON. The validator checks it. Ziyue approves.
-- **Goal: as many forms as possible at launch.** Plan a form "factory": a template, a stat budget per role, and a checklist per form (design, JSON, model, rig, animations, VFX, skin, test).
-- **Art pipeline is the main production task.** See `ART_PIPELINE.md`. Claude makes the 3D art and animations, so the pipeline must be scriptable and repeatable.
-- Set a per-form budget early (triangle count, texture size, material cost, animation count). 3D art and animation are the bottleneck, not design or data.
-- Reuse where it is cheap and still reads as different: shared skeletons per body type, shared animation sets, material-based skin variants.
+- **Goal: as many forms as possible at launch.** Plan a form "factory": a template, a stat budget per role, and a checklist per form (design, JSON, sprite set, animations, VFX, skin palette, test).
+- **Art production (decided by Ziyue, 2026-11-29): Claude makes all of the art.** What that means:
+  - *Generated by Claude with scripts and tools:* sprite frames and sprite sheets for every form, animation frames, tiles and tile sets, skin palettes and palette-swap variants, overlay sprites, simple effects (morph transition, hit, Spectrum mote), UI icons, and the automatic checks (frame size, color slot count, footprint, silhouette contrast, sheet layout).
+  - *Needs a human pass (Ziyue):* approving the first version of each hero form and each body-type animation set, deciding if the look is good enough, and spot checks of animation feel in the game. Claude can look at its own images and fix problems, but taste and final approval stay with Ziyue.
+  - *Honest limit:* scripted pixel art can be consistent and cheap, but it is weaker at complex organic shapes and expressive animation. The Wolf is the quality test. If it is not good enough, we change the method (more hand-tuned frames, or help from an artist for hero forms). Nothing in the data or code depends on who draws the sprites.
+- **Art pipeline is the main production task.** The old 3D plan (`ART_PIPELINE.md`) was removed. A 2D sprite pipeline doc is a follow-up. Claude makes the 2D art, so the pipeline must be scriptable and repeatable (for example: generate frames, check the palette, pack sprite sheets).
+- Set a per-form budget early (frame size 64 to 96 px, frames per animation, colors per skin, animation count). Art and animation are the bottleneck, not design or data. 2D sprites are cheaper than 3D models, and a palette-swap skin is far cheaper than a new mesh.
+- Reuse where it is cheap and still reads as different: shared frame layouts per body type, shared animation timing, palette-swap skin variants.
 - New content can ship as DLC or store items, without a full game update where possible.
 
 ## 8. Milestones
-1. **M0 Design agreed** (this doc).
-2. **M1 Prototype**: one arena, 3 forms (placeholder models), the morph action (no timer), Steam login. No store.
-3. **M2 Vertical slice**: hub, progression, form mastery, 6 forms, 2 skins each, JSON importer, co-op for 2 players.
-4. **M3 Store**: Prism bundles on Steam, form and skin purchase, 3D preview.
+1. **M0 Design agreed** (this doc, v0.70).
+2. **M1 Prototype**: one room or one overworld area, 3 forms (placeholder sprites), the morph action (a sprite swap with a short transition, 5 to 10 s cooldown, no input lock), and **one full-screen battle map with auto-battle and 2 presets** (section 3d). **Single player**, with the networking hooks from section 2d. **No store.** No Steam login and no network play in M1.
+3. **M2 Vertical slice**: hub, progression, form mastery, 6 forms, 2 skins each, Steam login, the JSON loader and data migration to neutral ids.
+4. **M3 Store**: Prism bundles on Steam, form and skin purchase, preview, and ownership through the Steam Inventory Service (section 6).
 5. **M4 Content scale-up**: the form factory, seasonal structure, many forms.
 6. **M5 Playtest and Steam page**, then tune balance and prices.
+7. **Later (not scheduled)**: multiplayer (section 10), only after the single-player game is finished and only if Ziyue raises it.
 
 ## 9. Open questions for Ziyue
-Decided questions were removed. Still open:
+Decided questions were removed. v0.70 answered the questions in the first list. Items still open are in the second and third lists.
 
-**Design questions (body types), first priority.** The first build is a proof of concept with three forms: a human, a canine (Wolf) and a hawk.
-- **Swimmer order:** decided. The first swimmer is the Shark. Which swimmer subcategory comes next (fish, sea mammals, crustaceans, eels) is open and not urgent.
-- **Hybrids:** a dragon is a Flyer for now (decided). Does it need its own Flyer subcategory later, since no flier rig has four legs? Winged humanoids and centaurs are on hold: Ziyue will say when he decides.
-- **Build order after the proof of concept:** decided. **Feline next, then Shark** (Ziyue). Hoofed and shelled wait.
+**Answered by v0.70**
+- ~~Genre and camera~~: top-down 2D.
+- ~~Engine~~: Godot 4, with engine-neutral JSON so a later move to Unity is mostly a code rewrite.
+- ~~Single-player, co-op, or PvP~~: **single-player PvE.** Multiplayer is a later stage (section 10), after the single-player game is finished. No PvP.
+- ~~Servers~~: none. Players host others on their own machine. The host is trusted.
+- ~~Art style and scale~~: 64 px base, a palette of 64 to 128 colors per area, readable silhouettes in a 64 to 96 px frame, skins mostly palette swaps.
+- ~~Minimum PC spec~~: no longer a concern for 2D. Set a low target at M2.
+- ~~M1 scope~~: one room or area, 3 forms, morph, **single player** with networking hooks, no store.
+- ~~Pixel look~~: hard pixel art with indexed color slots (section 1b).
+- ~~Large forms~~: footprint classes up to 3x3 tiles (section 1b).
+- ~~Flyers in top-down~~: yes, Flyers cross water and pits on a flying layer (Ziyue, 2026-11-29).
+- ~~Relay choice~~: Steam first (Steam Networking), behind one transport interface.
+- ~~Session size~~: not now. Single player first. The defaults (overworld 2 to 8, dungeon 2 to 4) wait until M2b.
+- ~~Art by ourselves?~~: yes, see the answer below.
 
-Other open questions:
-1. **Art quality bar**: Claude's art is made with scripts and tools (see `ART_PIPELINE.md`). Visual quality is the product, so Ziyue should judge the first form and set the bar. If it is not enough, we change the plan (for example: add a human artist for hero forms, or use licensed assets).
-2. **Epic Games Store**: ownership and currency use one interface, so adding Epic later is planned. When should Epic be added (after launch, or at launch)?
+**Explained, waiting for a decision (and decided items)**
+
+1. ~~Large forms~~ **Decided (Ziyue, 2026-11-29):** footprint classes `standard` 1x1, `tall` 1x2, `long` 2x1 (four-legged creatures and mounts that are not small), `large` 2x2, and `massive` up to 3x3 (section 1b). Open detail: a large animated sprite costs more art, so check the art budget when the first large form is made.
+2. ~~Prism storage~~ **Decided (Ziyue, 2026-11-29): use the Steam Inventory Service** for Prisms and for morph and skin ownership. How it works: Prisms are what players pay money for. If the Prism count lived only in a save file on the player's PC, a player could edit the file and give themselves free Prisms. The Steam Inventory Service is a list of items that **Valve keeps on Steam's servers** for each player. We define items there (for example "Prism" and each bought morph or skin). The game asks Steam "how many Prisms does this player have?" and tells Steam "spend 300 Prisms". Steam checks the rules and saves the result. A player cannot edit it on their own PC. We do not run any server, and Steam is already our store, so it costs no extra hosting. Limits: it works only on Steam (Epic needs its own version later, behind our one ownership interface), and we must set it up in Steamworks. Earned things (Spectrums, progress, skill points) stay in the local save, and cheating there is accepted in a PvE game. Default: use it for Prisms and bought items. It is only needed from M3 (the store), so there is no work for it now.
+   **How it would work in Morphics (sketch):** (a) In Steamworks we define items: one `Prism` item that stacks, plus one item per bought morph and skin. (b) Prism bundles are sold through Steam checkout. After payment, Steam adds the Prisms to the player's inventory on its servers. (c) When the player buys a morph in the market, the game asks Steam to **exchange** Prisms for that morph's item (an exchange recipe in the item definitions). Steam checks the player has enough Prisms, takes them, and grants the morph. A player cannot fake this on their own PC. (d) On start, and after each purchase, the game reads the inventory and shows the owned items through our one ownership interface. (e) The game needs the internet for purchases. It can cache the last known inventory for offline play. (f) Small Prism drops from play (if we allow them) can be granted by Steam item drops, so they are also checked by Steam. (g) The JSON in `data/` still defines every morph and its price. A small script keeps the Steam item definitions in step with it.
+3. ~~Pixel look~~ **Decided (Ziyue, 2026-11-29): hard pixel art** (Option A). Samples are in `art/style_samples/` (rough sketches made by script). Smooth painted art (Option B) is not used.
+4. **Can we make the art ourselves? Yes, with limits.**
+   - Claude can generate sprites, palettes, frames, and sprite sheets with scripts (the samples above are an example), and can check them (colors, frame size, silhouette). This is repeatable and cheap, and it suits Option A. For hero forms the quality bar is a judgment call: Ziyue should review the first form (the Wolf) and decide if the look is good enough. If not, hire or license art for hero forms, and keep scripts for the many palette-swap skins.
+   - Free tools for editing by hand: **LibreSprite** (free Aseprite fork) or **Aseprite** (about USD 20, the standard tool), **Pixelorama** (free, built with Godot), **Krita** (free, for painted art), **Tiled** (free tile map editor, Godot reads it), and **Godot itself** for palette-swap shaders and animation. AI image generators are not recommended for sprite sheets: they do not keep the same character and frame layout across frames, and the license rules are unclear.
+
+**New: battle system questions (section 3d)**
+1. ~~Grid reading~~ **Decided (Ziyue, 2026-11-29): 12 long by 6 high.**
+2. ~~Real time or turn-based~~ **Decided: real time.**
+3. ~~Fighters per side~~ **Decided:** 1 on the left (the player's form, helper slots reserved for later), 1 to 4 enemies on the right.
+4. ~~First interactables~~ **Decided:** explosive barrel, healing spring, pit trap.
+5. ~~Boss maps~~ **Decided:** bosses can have unique maps.
+
+**Other open questions**
+
+1. **Epic Games Store**: ownership and currency use one interface, so adding Epic later is planned. Epic Online Services could also be the relay. When should Epic be added (after launch, or at launch)?
+2. Design questions (body types) from before stay open: the next swimmer subcategory after Shark, whether a dragon needs its own Flyer subcategory, and winged humanoids and centaurs (on hold). The build order after the proof of concept is decided: Feline, then Shark.
 
 Smaller points, with a default if you do not answer:
 - Free-to-play or a paid base game? (Default: free-to-play, because currency bundles carry the revenue.)
 - Can Prisms drop from play? (Default: yes, in small amounts.)
 - Seasonal pass? (Default: add in M4.)
-- Co-op size? (Default: 2 to 4.)
-- Minimum PC spec? (Default: decide at M2.)
+- Godot scripting language: GDScript or C#? (Default: GDScript for speed of iteration, C# only if a team skill needs it.)
+
+## 10. Later stage: multiplayer (not scheduled)
+**Out of scope until the single-player game is finished, unless Ziyue raises it.** This is the earlier plan, kept so the idea is not lost. Nothing here is a task now.
+
+**Model (decided):**
+- The **overworld is shared** by the players in one session.
+- **Dungeons are group-instanced.** A party enters its own private copy of a dungeon. Other players do not see it.
+- **No dedicated servers.** A player can **host** others on their own machine. The host runs the session and is **trusted** (host-authoritative, a "listen server"). Solo play is a session with one player.
+- Players join a host by an invite (Steam friend invite or a code). Co-op is PvE only.
+
+**Data and authority rules (proposal):**
+- The host decides combat results, spawns, and loot rolls (section 3c, per player). Guests send input only.
+- Spectrum drops and loot rolls are **per player** (section 6c), rolled by the host.
+- **Premium items are never granted by a host.** Prism balance, bought morphs and bought skins go through the one ownership interface, checked against Steam, not against a peer. The host can only see what a guest owns, not change it.
+- Each player keeps their own save (forms, progress, skill points). A guest brings their save to the host's session. See the open question on cheating below.
+
+**Trade-offs we accept:**
+- **NAT.** Most home networks block incoming connections. Peers need a **relay or rendezvous**. Options: Steam Networking (Steam Datagram Relay, through GodotSteam; fits a Steam-first launch), Epic Online Services (a relay that also fits the later Epic storefront), or a small self-run relay (costs money to run, but is not a game server). Direct connect over LAN or IP works for testing (M1).
+- **Cheating is easier.** A host, or a guest who edits a local save, can cheat. Because the game is PvE, the harm is limited. We guard what is sold: Prisms and bought items are never trusted from a peer. We accept some risk for earned progress. (Open question, section 9.)
+- **Host leaves ends the run.** The session and any instance end for everyone. Each player keeps progress saved up to the last checkpoint. **Host migration** (another player takes over) is a possible later feature, not in M1 or M2.
+- **Host advantage** in latency. Accepted in PvE.
+- **Support burden.** Without our own servers, connection problems depend on players' networks. A relay reduces this.
+
+**Design rule:** all network transport (direct, Steam, EOS, self-run relay) sits behind one transport interface, like the ownership interface. Swapping the relay is a back-end change.

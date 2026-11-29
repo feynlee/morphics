@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Battle map and auto-battle rules",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "grid",
+    "zones",
+    "generation",
+    "presets",
+    "manual_override",
+    "time_model",
+    "sides",
+    "interactables",
+    "boss_maps",
+    "player_presets"
+  ],
+  "$defs": {
+    "zone": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "col_min",
+        "col_max"
+      ],
+      "properties": {
+        "col_min": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "col_max": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max"
+      ],
+      "properties": {
+        "min": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "properties": {
+    "grid": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cols",
+        "rows",
+        "tile_px"
+      ],
+      "properties": {
+        "cols": {
+          "type": "integer",
+          "minimum": 4
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "tile_px": {
+          "type": "integer",
+          "minimum": 16
+        }
+      }
+    },
+    "zones": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "player_start",
+        "enemy_start",
+        "middle"
+      ],
+      "properties": {
+        "player_start": {
+          "$ref": "#/$defs/zone"
+        },
+        "enemy_start": {
+          "$ref": "#/$defs/zone"
+        },
+        "middle": {
+          "$ref": "#/$defs/zone"
+        }
+      }
+    },
+    "generation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seed",
+        "obstacle_count",
+        "interactable_count",
+        "keep_path_open"
+      ],
+      "properties": {
+        "seed": {
+          "enum": [
+            "per_battle"
+          ]
+        },
+        "obstacle_count": {
+          "$ref": "#/$defs/range"
+        },
+        "interactable_count": {
+          "$ref": "#/$defs/range"
+        },
+        "keep_path_open": {
+          "type": "boolean"
+        }
+      }
+    },
+    "presets": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "manual_override": {
+      "enum": [
+        "later",
+        "on",
+        "off"
+      ]
+    },
+    "note": {
+      "type": "string"
+    },
+    "time_model": {
+      "enum": [
+        "real_time",
+        "turn_based"
+      ]
+    },
+    "sides": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "player",
+        "enemy"
+      ],
+      "properties": {
+        "player": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fighters",
+            "helper_slots"
+          ],
+          "properties": {
+            "fighters": {
+              "const": 1
+            },
+            "helper_slots": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "helper_slots_note": {
+              "type": "string"
+            }
+          }
+        },
+        "enemy": {
+          "$ref": "#/$defs/range"
+        }
+      }
+    },
+    "interactables": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "boss_maps": {
+      "enum": [
+        "unique",
+        "shared"
+      ]
+    },
+    "player_presets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "max_per_form",
+        "creator_in_m1",
+        "max_actions_per_loop",
+        "default_on_blocked",
+        "max_wait_s"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "max_per_form": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "creator_in_m1": {
+          "type": "boolean"
+        },
+        "max_actions_per_loop": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "default_on_blocked": {
+          "enum": [
+            "skip",
+            "wait"
+          ]
+        },
+        "max_wait_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 60
+        }
+      }
+    }
+  }
+}

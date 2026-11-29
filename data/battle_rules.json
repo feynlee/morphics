@@ -1,0 +1,67 @@
+{
+  "grid": {
+    "cols": 12,
+    "rows": 6,
+    "tile_px": 64
+  },
+  "time_model": "real_time",
+  "sides": {
+    "player": {
+      "fighters": 1,
+      "helper_slots": 0,
+      "helper_slots_note": "Reserved for helper units later. Keep 0 until Ziyue decides."
+    },
+    "enemy": {
+      "min": 1,
+      "max": 4
+    }
+  },
+  "zones": {
+    "player_start": {
+      "col_min": 0,
+      "col_max": 1
+    },
+    "enemy_start": {
+      "col_min": 10,
+      "col_max": 11
+    },
+    "middle": {
+      "col_min": 3,
+      "col_max": 8
+    }
+  },
+  "generation": {
+    "seed": "per_battle",
+    "obstacle_count": {
+      "min": 4,
+      "max": 10
+    },
+    "interactable_count": {
+      "min": 1,
+      "max": 3
+    },
+    "keep_path_open": true
+  },
+  "interactables": [
+    "explosive_barrel",
+    "healing_spring",
+    "pit_trap"
+  ],
+  "boss_maps": "unique",
+  "presets": [
+    "aggressive",
+    "defensive",
+    "kite",
+    "support"
+  ],
+  "player_presets": {
+    "enabled": true,
+    "max_per_form": 8,
+    "creator_in_m1": false,
+    "max_actions_per_loop": 20,
+    "default_on_blocked": "skip",
+    "max_wait_s": 10
+  },
+  "manual_override": "later",
+  "note": "Battle map rules. Decided by Ziyue 2026-11-29: the map fills the screen, the player starts on the left, enemies on the right, and obstacles and interactable items sit in the middle. The 12 x 6 grid (12 long, 6 high) is confirmed by Ziyue 2026-11-29. Change numbers here, not in code."
+}

@@ -1,5 +1,7 @@
 # M1 prototype: scope and status
 
+> **Superseded by `DESIGN.md` v0.70 (section 8): M1 is now one room or overworld area, 3 forms, the morph action, and a two-player peer-hosted test, in Godot 4. The Unreal scaffold below is kept only as history until it is replaced.**
+
 Goal: one arena, 3 forms, the morph action, Steam login. No store.
 
 ## Proof of concept scope (Ziyue, 2026-11-26)
