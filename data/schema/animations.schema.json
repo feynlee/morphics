@@ -4,7 +4,9 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "animations"
+    "animations",
+    "facings",
+    "categories"
   ],
   "properties": {
     "status": {
@@ -24,7 +26,11 @@
         "additionalProperties": false,
         "required": [
           "id",
-          "category"
+          "category",
+          "frames",
+          "loop",
+          "scope",
+          "core"
         ],
         "properties": {
           "id": {
@@ -33,17 +39,78 @@
           },
           "category": {
             "enum": [
-              "core",
+              "locomotion",
+              "idle_emote",
+              "reaction",
+              "transition",
               "combat",
               "magic",
-              "utility",
-              "movement"
+              "support",
+              "interaction"
             ]
           },
           "description": {
             "type": "string"
+          },
+          "frames": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "loop": {
+            "type": "boolean"
+          },
+          "scope": {
+            "enum": [
+              "shared",
+              "specific"
+            ]
+          },
+          "core": {
+            "type": "boolean"
+          },
+          "body_types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
           }
         }
+      }
+    },
+    "facings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unique",
+        "mirror_side",
+        "fps"
+      ],
+      "properties": {
+        "unique": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "mirror_side": {
+          "type": "boolean"
+        },
+        "fps": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "categories": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
       }
     }
   }

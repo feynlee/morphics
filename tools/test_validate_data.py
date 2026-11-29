@@ -172,6 +172,16 @@ def main():
                         lambda d: edit(d / "forms" / "wanderer.json", lambda m: m.update({"extra_abilities": [{"ability": "bite", "approved_by": "Claude"}]}))))
     results.append(case("missing core animation in a body type", "required_animations must include all core",
                         lambda d: edit(d / "bases" / "walker.canine.json", lambda m: m["required_animations"].remove("hit"))))
+    results.append(case("ability not allowed or denied", "must either allow or deny",
+                        lambda d: edit(d / "body_type_abilities.json", lambda m: m["body_types"][0]["denied"].pop())))
+    results.append(case("body type allows and denies the same ability", "both allows and denies",
+                        lambda d: edit(d / "body_type_abilities.json", lambda m: m["body_types"][0]["denied"][0]["abilities"].append(m["body_types"][0]["allowed"][0]))))
+    results.append(case("specific animation without body types", "must list body_types",
+                        lambda d: edit(d / "animations.json", lambda m: next(a for a in m["animations"] if a["scope"] == "specific").pop("body_types"))))
+    results.append(case("allowed ability whose animation is not made for the body type", "is not made for that body type",
+                        lambda d: edit(d / "animations.json", lambda m: next(a for a in m["animations"] if a["id"] == "bite")["body_types"].remove("base.walker.canine"))))
+    results.append(case("morph rule with a value outside its options", "which is not one of",
+                        lambda d: edit(d / "morph_ability_rules.json", lambda m: m["on_morph"].update({"skill_cooldowns": "free_refresh"}))))
     results.append(case("option names an unknown target", "unknown target",
                         lambda d: edit(d / "battle_options.json", lambda m: m["options"][0]["allowed_targets"].append("moon"))))
     results.append(case("option that skips the cooldown", "True was expected",

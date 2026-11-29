@@ -1,216 +1,615 @@
 {
   "status": "draft",
-  "note": "DRAFT for Ziyue to review. Do not treat as final. The list of animations the game can use. 'core' animations are required for every body type (they match required_animations in data/bases). Others are used by abilities (data/body_type_abilities.json).",
+  "note": "DRAFT for Ziyue to review. Do not treat as final. Animation list grouped by category. 'shared' animations exist for every body type. 'specific' animations exist only for the body types listed. 'core' animations are required for every body type. 'frames' is the frame count per facing, and the art cost is frames x unique facings (see 'facings'). Frame counts are proposals.",
+  "facings": {
+    "unique": [
+      "down",
+      "up",
+      "side"
+    ],
+    "mirror_side": true,
+    "fps": 10,
+    "note": "Down, up, and side are drawn. The other side is mirrored. Cost of an animation = frames x 3."
+  },
+  "categories": {
+    "locomotion": "Moving around.",
+    "idle_emote": "Standing, fidgets, and emotes.",
+    "reaction": "Hit, death, victory, stun.",
+    "transition": "Morph in and out.",
+    "combat": "Attacks.",
+    "magic": "Spells and bursts.",
+    "support": "Heals, buffs, voice, and defense.",
+    "interaction": "Using things on the battle map."
+  },
   "animations": [
     {
       "id": "idle",
-      "category": "core",
-      "description": "Standing still."
+      "category": "idle_emote",
+      "frames": 4,
+      "loop": true,
+      "description": "Standing still.",
+      "scope": "shared",
+      "core": true
+    },
+    {
+      "id": "idle_alt",
+      "category": "idle_emote",
+      "frames": 6,
+      "loop": false,
+      "description": "A fidget or look-around, played now and then while idle.",
+      "scope": "shared",
+      "core": false
     },
     {
       "id": "walk",
-      "category": "core",
-      "description": "Normal movement."
+      "category": "locomotion",
+      "frames": 6,
+      "loop": true,
+      "description": "Normal movement.",
+      "scope": "shared",
+      "core": true
     },
     {
       "id": "run",
-      "category": "core",
-      "description": "Fast movement."
+      "category": "locomotion",
+      "frames": 6,
+      "loop": true,
+      "description": "Fast movement.",
+      "scope": "shared",
+      "core": true
     },
     {
       "id": "jump",
-      "category": "core",
-      "description": "Hop or leap over a small gap."
+      "category": "locomotion",
+      "frames": 5,
+      "loop": false,
+      "description": "Hop or leap over a small gap.",
+      "scope": "shared",
+      "core": true
     },
     {
-      "id": "attack_basic",
-      "category": "core",
-      "description": "The basic attack."
+      "id": "dodge_roll",
+      "category": "locomotion",
+      "frames": 5,
+      "loop": false,
+      "description": "A quick roll or side-step.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.flyer.flier",
+        "base.swimmer.shark",
+        "base.walker.canine",
+        "base.walker.feline",
+        "base.walker.hoofed",
+        "base.walker.humanoid",
+        "base.walker.raptor"
+      ]
     },
     {
-      "id": "skill_1",
-      "category": "core",
-      "description": "First active skill."
+      "id": "fly",
+      "category": "locomotion",
+      "frames": 6,
+      "loop": true,
+      "description": "Flapping flight.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.flyer.flier",
+        "base.flyer.wader"
+      ]
     },
     {
-      "id": "skill_2",
-      "category": "core",
-      "description": "Second active skill."
+      "id": "glide",
+      "category": "locomotion",
+      "frames": 4,
+      "loop": true,
+      "description": "Glide without flapping.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.flyer.flier",
+        "base.flyer.wader"
+      ]
     },
     {
-      "id": "ultimate",
-      "category": "core",
-      "description": "The ultimate."
-    },
-    {
-      "id": "morph_in",
-      "category": "core",
-      "description": "Appear in this form."
-    },
-    {
-      "id": "morph_out",
-      "category": "core",
-      "description": "Leave this form."
+      "id": "swim",
+      "category": "locomotion",
+      "frames": 6,
+      "loop": true,
+      "description": "Swimming movement.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.swimmer.shark"
+      ]
     },
     {
       "id": "hit",
-      "category": "core",
-      "description": "Take a hit."
+      "category": "reaction",
+      "frames": 3,
+      "loop": false,
+      "description": "Take a hit.",
+      "scope": "shared",
+      "core": true
     },
     {
       "id": "death",
-      "category": "core",
-      "description": "Defeated."
+      "category": "reaction",
+      "frames": 6,
+      "loop": false,
+      "description": "Defeated.",
+      "scope": "shared",
+      "core": true
+    },
+    {
+      "id": "victory",
+      "category": "reaction",
+      "frames": 6,
+      "loop": false,
+      "description": "Cheer or pose after a won battle.",
+      "scope": "shared",
+      "core": false
+    },
+    {
+      "id": "stun",
+      "category": "reaction",
+      "frames": 4,
+      "loop": true,
+      "description": "Stunned or dazed loop.",
+      "scope": "shared",
+      "core": false
+    },
+    {
+      "id": "morph_in",
+      "category": "transition",
+      "frames": 6,
+      "loop": false,
+      "description": "Appear in this form.",
+      "scope": "shared",
+      "core": true
+    },
+    {
+      "id": "morph_out",
+      "category": "transition",
+      "frames": 6,
+      "loop": false,
+      "description": "Leave this form.",
+      "scope": "shared",
+      "core": true
+    },
+    {
+      "id": "attack_basic",
+      "category": "combat",
+      "frames": 5,
+      "loop": false,
+      "description": "The basic attack.",
+      "scope": "shared",
+      "core": true
+    },
+    {
+      "id": "skill_1",
+      "category": "combat",
+      "frames": 6,
+      "loop": false,
+      "description": "First active skill.",
+      "scope": "shared",
+      "core": true
+    },
+    {
+      "id": "skill_2",
+      "category": "combat",
+      "frames": 6,
+      "loop": false,
+      "description": "Second active skill.",
+      "scope": "shared",
+      "core": true
+    },
+    {
+      "id": "ultimate",
+      "category": "combat",
+      "frames": 10,
+      "loop": false,
+      "description": "The ultimate.",
+      "scope": "shared",
+      "core": true
     },
     {
       "id": "bite",
       "category": "combat",
-      "description": "Close-range bite."
+      "frames": 5,
+      "loop": false,
+      "description": "Close-range bite.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.swimmer.shark",
+        "base.walker.canine",
+        "base.walker.feline",
+        "base.walker.heavy",
+        "base.walker.quadruped_dino",
+        "base.walker.raptor",
+        "base.walker.shelled",
+        "base.walker.tyrant"
+      ]
     },
     {
       "id": "scratch",
       "category": "combat",
-      "description": "Claw or scratch swipe."
+      "frames": 5,
+      "loop": false,
+      "description": "Claw or scratch swipe.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.walker.canine",
+        "base.walker.feline",
+        "base.walker.heavy",
+        "base.walker.raptor"
+      ]
     },
     {
       "id": "pounce",
       "category": "combat",
-      "description": "Leap onto a target."
+      "frames": 7,
+      "loop": false,
+      "description": "Leap onto a target.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.walker.canine",
+        "base.walker.feline",
+        "base.walker.raptor"
+      ]
     },
     {
       "id": "tail_swipe",
       "category": "combat",
-      "description": "Sweep with the tail."
+      "frames": 5,
+      "loop": false,
+      "description": "Sweep with the tail.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.swimmer.shark",
+        "base.walker.quadruped_dino",
+        "base.walker.raptor",
+        "base.walker.tyrant"
+      ]
     },
     {
       "id": "charge",
       "category": "combat",
-      "description": "Run forward and ram."
+      "frames": 6,
+      "loop": true,
+      "description": "Run forward and ram.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.walker.heavy",
+        "base.walker.hoofed",
+        "base.walker.quadruped_dino",
+        "base.walker.shelled",
+        "base.walker.tyrant"
+      ]
     },
     {
       "id": "gore",
       "category": "combat",
-      "description": "Hit with horns or antlers."
+      "frames": 5,
+      "loop": false,
+      "description": "Hit with horns or antlers.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.walker.hoofed",
+        "base.walker.quadruped_dino"
+      ]
     },
     {
       "id": "stomp",
       "category": "combat",
-      "description": "Stamp the ground, hitting nearby targets."
+      "frames": 6,
+      "loop": false,
+      "description": "Stamp the ground, hitting nearby targets.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.walker.heavy",
+        "base.walker.hoofed",
+        "base.walker.quadruped_dino",
+        "base.walker.shelled",
+        "base.walker.tyrant"
+      ]
     },
     {
       "id": "kick",
       "category": "combat",
-      "description": "Kick or buck."
+      "frames": 5,
+      "loop": false,
+      "description": "Kick or buck.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.walker.hoofed",
+        "base.walker.humanoid"
+      ]
     },
     {
       "id": "peck",
       "category": "combat",
-      "description": "Fast beak strike."
+      "frames": 4,
+      "loop": false,
+      "description": "Fast beak strike.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.flyer.flier",
+        "base.flyer.wader"
+      ]
     },
     {
       "id": "talon_strike",
       "category": "combat",
-      "description": "Strike with talons."
+      "frames": 5,
+      "loop": false,
+      "description": "Strike with talons.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.flyer.flier"
+      ]
     },
     {
       "id": "dive_attack",
       "category": "combat",
-      "description": "Swoop down from above onto a target."
+      "frames": 7,
+      "loop": false,
+      "description": "Swoop down from above onto a target.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.flyer.flier"
+      ]
     },
     {
       "id": "wing_buffet",
       "category": "combat",
-      "description": "Beat the wings to push or hit."
+      "frames": 6,
+      "loop": false,
+      "description": "Beat the wings to push or hit.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.flyer.flier",
+        "base.flyer.wader"
+      ]
     },
     {
       "id": "ram",
       "category": "combat",
-      "description": "Body-slam a target (swimmers)."
+      "frames": 5,
+      "loop": false,
+      "description": "Body-slam a target (swimmers).",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.swimmer.shark"
+      ]
     },
     {
       "id": "grab",
       "category": "combat",
-      "description": "Grab and hold or throw."
+      "frames": 6,
+      "loop": false,
+      "description": "Grab and hold or throw.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.walker.humanoid"
+      ]
     },
     {
       "id": "melee_weapon",
       "category": "combat",
-      "description": "Swing a held weapon."
+      "frames": 6,
+      "loop": false,
+      "description": "Swing a held weapon.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.walker.humanoid"
+      ]
     },
     {
       "id": "ranged_weapon",
       "category": "combat",
-      "description": "Shoot a bow or throw."
+      "frames": 6,
+      "loop": false,
+      "description": "Shoot a bow or throw.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.walker.humanoid"
+      ]
     },
     {
       "id": "cast_spell",
       "category": "magic",
-      "description": "Cast a spell with hands or a staff."
-    },
-    {
-      "id": "channel_heal",
-      "category": "magic",
-      "description": "Channel to heal a target."
-    },
-    {
-      "id": "cast_buff",
-      "category": "magic",
-      "description": "Cast a buff or ward on a target."
+      "frames": 8,
+      "loop": false,
+      "description": "Cast a spell with hands or a staff.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.walker.humanoid"
+      ]
     },
     {
       "id": "summon",
       "category": "magic",
-      "description": "Call a helper or an effect."
+      "frames": 8,
+      "loop": false,
+      "description": "Call a helper or an effect.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.walker.humanoid"
+      ]
     },
     {
       "id": "elemental_burst",
       "category": "magic",
-      "description": "Beast-style burst of fire, frost, or similar from the body, with no spell casting."
+      "frames": 7,
+      "loop": false,
+      "description": "Beast-style burst of fire, frost, or similar from the body, with no spell casting.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.flyer.flier",
+        "base.walker.canine",
+        "base.walker.feline",
+        "base.walker.hoofed"
+      ]
+    },
+    {
+      "id": "channel_heal",
+      "category": "support",
+      "frames": 8,
+      "loop": false,
+      "description": "Channel to heal a target.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.walker.humanoid"
+      ]
+    },
+    {
+      "id": "cast_buff",
+      "category": "support",
+      "frames": 6,
+      "loop": false,
+      "description": "Cast a buff or ward on a target.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.walker.humanoid"
+      ]
     },
     {
       "id": "howl",
-      "category": "utility",
-      "description": "A howl that buffs or scares."
+      "category": "support",
+      "frames": 7,
+      "loop": false,
+      "description": "A howl that buffs or scares.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.walker.canine"
+      ]
     },
     {
       "id": "roar",
-      "category": "utility",
-      "description": "A roar that scares or buffs."
+      "category": "support",
+      "frames": 7,
+      "loop": false,
+      "description": "A roar that scares or buffs.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.walker.feline",
+        "base.walker.heavy",
+        "base.walker.quadruped_dino",
+        "base.walker.tyrant"
+      ]
     },
     {
       "id": "screech",
-      "category": "utility",
-      "description": "A shriek, for example from a bird."
+      "category": "support",
+      "frames": 6,
+      "loop": false,
+      "description": "A shriek, for example from a bird.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.flyer.flier",
+        "base.flyer.wader",
+        "base.walker.raptor"
+      ]
     },
     {
       "id": "guard",
-      "category": "utility",
-      "description": "Guard with a shield, arms, or body."
+      "category": "support",
+      "frames": 3,
+      "loop": true,
+      "description": "Guard with a shield, arms, or body.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.walker.heavy",
+        "base.walker.humanoid",
+        "base.walker.shelled"
+      ]
     },
     {
       "id": "shell_withdraw",
-      "category": "utility",
-      "description": "Pull into a shell for defense."
+      "category": "support",
+      "frames": 6,
+      "loop": false,
+      "description": "Pull into a shell for defense.",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.walker.shelled"
+      ]
     },
     {
-      "id": "dodge_roll",
-      "category": "movement",
-      "description": "A quick roll or side-step."
+      "id": "use_interactable",
+      "category": "interaction",
+      "frames": 5,
+      "loop": false,
+      "description": "Use or trigger an interactable item on the battle map.",
+      "scope": "shared",
+      "core": false
     },
     {
-      "id": "fly",
-      "category": "movement",
-      "description": "Flapping flight."
+      "id": "emote_wave",
+      "category": "idle_emote",
+      "frames": 6,
+      "loop": false,
+      "description": "A wave or greeting (humanoids).",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.walker.humanoid"
+      ]
     },
     {
-      "id": "glide",
-      "category": "movement",
-      "description": "Glide without flapping."
+      "id": "emote_sniff",
+      "category": "idle_emote",
+      "frames": 6,
+      "loop": false,
+      "description": "Sniff the air (beasts).",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.walker.canine",
+        "base.walker.feline",
+        "base.walker.heavy",
+        "base.walker.hoofed"
+      ]
     },
     {
-      "id": "swim",
-      "category": "movement",
-      "description": "Swimming movement."
+      "id": "emote_preen",
+      "category": "idle_emote",
+      "frames": 6,
+      "loop": false,
+      "description": "Preen the feathers (birds).",
+      "scope": "specific",
+      "core": false,
+      "body_types": [
+        "base.flyer.flier",
+        "base.flyer.wader"
+      ]
     }
   ]
 }

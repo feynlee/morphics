@@ -1,6 +1,6 @@
 {
   "status": "draft",
-  "note": "DRAFT for Ziyue to review. Do not treat as final. Which abilities each body type (subcategory) can use. A size inherits its subcategory's list. A skill with an 'ability' field must use an ability its form's body type allows. Example from Ziyue 2026-11-29: humanoids can cast spells but cannot bite or scratch, and beasts can bite and scratch. A form can add an ability the body type does not allow only with extra_abilities approved by Ziyue (for example a werewolf).",
+  "note": "DRAFT for Ziyue to review. Do not treat as final. Which abilities each body type (subcategory) can use, and which it cannot, with a reason. A size inherits its subcategory's lists. A skill with an 'ability' field must use an ability its form's body type allows. Example from Ziyue 2026-11-29: humanoids can cast spells but cannot bite or scratch, and beasts can bite and scratch. A form can add an ability its body type does not allow only with extra_abilities approved by Ziyue (for example a werewolf). Reasons marked as generic are placeholders to review.",
   "abilities": [
     {
       "id": "melee_weapon",
@@ -197,6 +197,128 @@
         "kick",
         "guard",
         "dodge_roll"
+      ],
+      "allowed_kinds": [
+        "buff",
+        "defense",
+        "heal",
+        "magic",
+        "melee",
+        "movement",
+        "ranged",
+        "summon"
+      ],
+      "denied": [
+        {
+          "abilities": [
+            "bite"
+          ],
+          "reason": "Humanoids cannot bite (Ziyue, 2026-11-29)."
+        },
+        {
+          "abilities": [
+            "scratch"
+          ],
+          "reason": "Humanoids cannot scratch (Ziyue, 2026-11-29)."
+        },
+        {
+          "abilities": [
+            "pounce"
+          ],
+          "reason": "Body is not built for leaping attacks."
+        },
+        {
+          "abilities": [
+            "tail_swipe"
+          ],
+          "reason": "No strong tail."
+        },
+        {
+          "abilities": [
+            "charge"
+          ],
+          "reason": "Body is not built for ramming."
+        },
+        {
+          "abilities": [
+            "gore"
+          ],
+          "reason": "No horns or antlers."
+        },
+        {
+          "abilities": [
+            "stomp"
+          ],
+          "reason": "Body is too light to stomp."
+        },
+        {
+          "abilities": [
+            "peck"
+          ],
+          "reason": "No beak."
+        },
+        {
+          "abilities": [
+            "talon_strike"
+          ],
+          "reason": "No talons."
+        },
+        {
+          "abilities": [
+            "dive_attack",
+            "fly",
+            "glide"
+          ],
+          "reason": "Cannot fly."
+        },
+        {
+          "abilities": [
+            "wing_buffet"
+          ],
+          "reason": "No wings."
+        },
+        {
+          "abilities": [
+            "ram"
+          ],
+          "reason": "Not a swimmer."
+        },
+        {
+          "abilities": [
+            "elemental_burst"
+          ],
+          "reason": "Not part of this body type in the draft."
+        },
+        {
+          "abilities": [
+            "howl"
+          ],
+          "reason": "No howl."
+        },
+        {
+          "abilities": [
+            "roar"
+          ],
+          "reason": "No roar."
+        },
+        {
+          "abilities": [
+            "screech"
+          ],
+          "reason": "No screech."
+        },
+        {
+          "abilities": [
+            "shell_withdraw"
+          ],
+          "reason": "No shell."
+        },
+        {
+          "abilities": [
+            "swim"
+          ],
+          "reason": "Cannot swim."
+        }
       ]
     },
     {
@@ -208,6 +330,128 @@
         "howl",
         "elemental_burst",
         "dodge_roll"
+      ],
+      "allowed_kinds": [
+        "buff",
+        "melee",
+        "movement",
+        "ranged"
+      ],
+      "denied": [
+        {
+          "abilities": [
+            "melee_weapon",
+            "ranged_weapon"
+          ],
+          "reason": "No hands to hold a weapon."
+        },
+        {
+          "abilities": [
+            "cast_spell",
+            "channel_heal",
+            "cast_buff",
+            "summon"
+          ],
+          "reason": "Spellcasting is for humanoids (Ziyue, 2026-11-29)."
+        },
+        {
+          "abilities": [
+            "grab"
+          ],
+          "reason": "No hands."
+        },
+        {
+          "abilities": [
+            "tail_swipe"
+          ],
+          "reason": "No strong tail."
+        },
+        {
+          "abilities": [
+            "charge"
+          ],
+          "reason": "Body is not built for ramming."
+        },
+        {
+          "abilities": [
+            "gore"
+          ],
+          "reason": "No horns or antlers."
+        },
+        {
+          "abilities": [
+            "stomp"
+          ],
+          "reason": "Body is too light to stomp."
+        },
+        {
+          "abilities": [
+            "kick"
+          ],
+          "reason": "Legs are not built for kicks."
+        },
+        {
+          "abilities": [
+            "peck"
+          ],
+          "reason": "No beak."
+        },
+        {
+          "abilities": [
+            "talon_strike"
+          ],
+          "reason": "No talons."
+        },
+        {
+          "abilities": [
+            "dive_attack",
+            "fly",
+            "glide"
+          ],
+          "reason": "Cannot fly."
+        },
+        {
+          "abilities": [
+            "wing_buffet"
+          ],
+          "reason": "No wings."
+        },
+        {
+          "abilities": [
+            "ram"
+          ],
+          "reason": "Not a swimmer."
+        },
+        {
+          "abilities": [
+            "roar"
+          ],
+          "reason": "No roar."
+        },
+        {
+          "abilities": [
+            "screech"
+          ],
+          "reason": "No screech."
+        },
+        {
+          "abilities": [
+            "guard"
+          ],
+          "reason": "This body type does not guard."
+        },
+        {
+          "abilities": [
+            "shell_withdraw"
+          ],
+          "reason": "No shell."
+        },
+        {
+          "abilities": [
+            "swim"
+          ],
+          "reason": "Cannot swim."
+        }
       ]
     },
     {
@@ -219,6 +463,128 @@
         "roar",
         "elemental_burst",
         "dodge_roll"
+      ],
+      "allowed_kinds": [
+        "buff",
+        "melee",
+        "movement",
+        "ranged"
+      ],
+      "denied": [
+        {
+          "abilities": [
+            "melee_weapon",
+            "ranged_weapon"
+          ],
+          "reason": "No hands to hold a weapon."
+        },
+        {
+          "abilities": [
+            "cast_spell",
+            "channel_heal",
+            "cast_buff",
+            "summon"
+          ],
+          "reason": "Spellcasting is for humanoids (Ziyue, 2026-11-29)."
+        },
+        {
+          "abilities": [
+            "grab"
+          ],
+          "reason": "No hands."
+        },
+        {
+          "abilities": [
+            "tail_swipe"
+          ],
+          "reason": "No strong tail."
+        },
+        {
+          "abilities": [
+            "charge"
+          ],
+          "reason": "Body is not built for ramming."
+        },
+        {
+          "abilities": [
+            "gore"
+          ],
+          "reason": "No horns or antlers."
+        },
+        {
+          "abilities": [
+            "stomp"
+          ],
+          "reason": "Body is too light to stomp."
+        },
+        {
+          "abilities": [
+            "kick"
+          ],
+          "reason": "Legs are not built for kicks."
+        },
+        {
+          "abilities": [
+            "peck"
+          ],
+          "reason": "No beak."
+        },
+        {
+          "abilities": [
+            "talon_strike"
+          ],
+          "reason": "No talons."
+        },
+        {
+          "abilities": [
+            "dive_attack",
+            "fly",
+            "glide"
+          ],
+          "reason": "Cannot fly."
+        },
+        {
+          "abilities": [
+            "wing_buffet"
+          ],
+          "reason": "No wings."
+        },
+        {
+          "abilities": [
+            "ram"
+          ],
+          "reason": "Not a swimmer."
+        },
+        {
+          "abilities": [
+            "howl"
+          ],
+          "reason": "No howl."
+        },
+        {
+          "abilities": [
+            "screech"
+          ],
+          "reason": "No screech."
+        },
+        {
+          "abilities": [
+            "guard"
+          ],
+          "reason": "This body type does not guard."
+        },
+        {
+          "abilities": [
+            "shell_withdraw"
+          ],
+          "reason": "No shell."
+        },
+        {
+          "abilities": [
+            "swim"
+          ],
+          "reason": "Cannot swim."
+        }
       ]
     },
     {
@@ -230,6 +596,127 @@
         "stomp",
         "roar",
         "guard"
+      ],
+      "allowed_kinds": [
+        "buff",
+        "defense",
+        "melee"
+      ],
+      "denied": [
+        {
+          "abilities": [
+            "melee_weapon",
+            "ranged_weapon"
+          ],
+          "reason": "No hands to hold a weapon."
+        },
+        {
+          "abilities": [
+            "cast_spell",
+            "channel_heal",
+            "cast_buff",
+            "summon"
+          ],
+          "reason": "Spellcasting is for humanoids (Ziyue, 2026-11-29)."
+        },
+        {
+          "abilities": [
+            "grab"
+          ],
+          "reason": "No hands."
+        },
+        {
+          "abilities": [
+            "pounce"
+          ],
+          "reason": "Body is not built for leaping attacks."
+        },
+        {
+          "abilities": [
+            "tail_swipe"
+          ],
+          "reason": "No strong tail."
+        },
+        {
+          "abilities": [
+            "gore"
+          ],
+          "reason": "No horns or antlers."
+        },
+        {
+          "abilities": [
+            "kick"
+          ],
+          "reason": "Legs are not built for kicks."
+        },
+        {
+          "abilities": [
+            "peck"
+          ],
+          "reason": "No beak."
+        },
+        {
+          "abilities": [
+            "talon_strike"
+          ],
+          "reason": "No talons."
+        },
+        {
+          "abilities": [
+            "dive_attack",
+            "fly",
+            "glide"
+          ],
+          "reason": "Cannot fly."
+        },
+        {
+          "abilities": [
+            "wing_buffet"
+          ],
+          "reason": "No wings."
+        },
+        {
+          "abilities": [
+            "ram"
+          ],
+          "reason": "Not a swimmer."
+        },
+        {
+          "abilities": [
+            "elemental_burst"
+          ],
+          "reason": "Not part of this body type in the draft."
+        },
+        {
+          "abilities": [
+            "howl"
+          ],
+          "reason": "No howl."
+        },
+        {
+          "abilities": [
+            "screech"
+          ],
+          "reason": "No screech."
+        },
+        {
+          "abilities": [
+            "shell_withdraw"
+          ],
+          "reason": "No shell."
+        },
+        {
+          "abilities": [
+            "dodge_roll"
+          ],
+          "reason": "Body is not agile enough for a roll."
+        },
+        {
+          "abilities": [
+            "swim"
+          ],
+          "reason": "Cannot swim."
+        }
       ]
     },
     {
@@ -241,6 +728,127 @@
         "stomp",
         "elemental_burst",
         "dodge_roll"
+      ],
+      "allowed_kinds": [
+        "melee",
+        "movement",
+        "ranged"
+      ],
+      "denied": [
+        {
+          "abilities": [
+            "melee_weapon",
+            "ranged_weapon"
+          ],
+          "reason": "No hands to hold a weapon."
+        },
+        {
+          "abilities": [
+            "cast_spell",
+            "channel_heal",
+            "cast_buff",
+            "summon"
+          ],
+          "reason": "Spellcasting is for humanoids (Ziyue, 2026-11-29)."
+        },
+        {
+          "abilities": [
+            "grab"
+          ],
+          "reason": "No hands."
+        },
+        {
+          "abilities": [
+            "bite"
+          ],
+          "reason": "Jaw shape does not fit this body."
+        },
+        {
+          "abilities": [
+            "scratch"
+          ],
+          "reason": "No claws on this body."
+        },
+        {
+          "abilities": [
+            "pounce"
+          ],
+          "reason": "Body is not built for leaping attacks."
+        },
+        {
+          "abilities": [
+            "tail_swipe"
+          ],
+          "reason": "No strong tail."
+        },
+        {
+          "abilities": [
+            "peck"
+          ],
+          "reason": "No beak."
+        },
+        {
+          "abilities": [
+            "talon_strike"
+          ],
+          "reason": "No talons."
+        },
+        {
+          "abilities": [
+            "dive_attack",
+            "fly",
+            "glide"
+          ],
+          "reason": "Cannot fly."
+        },
+        {
+          "abilities": [
+            "wing_buffet"
+          ],
+          "reason": "No wings."
+        },
+        {
+          "abilities": [
+            "ram"
+          ],
+          "reason": "Not a swimmer."
+        },
+        {
+          "abilities": [
+            "howl"
+          ],
+          "reason": "No howl."
+        },
+        {
+          "abilities": [
+            "roar"
+          ],
+          "reason": "No roar."
+        },
+        {
+          "abilities": [
+            "screech"
+          ],
+          "reason": "No screech."
+        },
+        {
+          "abilities": [
+            "guard"
+          ],
+          "reason": "This body type does not guard."
+        },
+        {
+          "abilities": [
+            "shell_withdraw"
+          ],
+          "reason": "No shell."
+        },
+        {
+          "abilities": [
+            "swim"
+          ],
+          "reason": "Cannot swim."
+        }
       ]
     },
     {
@@ -251,6 +859,132 @@
         "charge",
         "shell_withdraw",
         "guard"
+      ],
+      "allowed_kinds": [
+        "defense",
+        "melee"
+      ],
+      "denied": [
+        {
+          "abilities": [
+            "melee_weapon",
+            "ranged_weapon"
+          ],
+          "reason": "No hands to hold a weapon."
+        },
+        {
+          "abilities": [
+            "cast_spell",
+            "channel_heal",
+            "cast_buff",
+            "summon"
+          ],
+          "reason": "Spellcasting is for humanoids (Ziyue, 2026-11-29)."
+        },
+        {
+          "abilities": [
+            "grab"
+          ],
+          "reason": "No hands."
+        },
+        {
+          "abilities": [
+            "scratch"
+          ],
+          "reason": "No claws on this body."
+        },
+        {
+          "abilities": [
+            "pounce"
+          ],
+          "reason": "Body is not built for leaping attacks."
+        },
+        {
+          "abilities": [
+            "tail_swipe"
+          ],
+          "reason": "No strong tail."
+        },
+        {
+          "abilities": [
+            "gore"
+          ],
+          "reason": "No horns or antlers."
+        },
+        {
+          "abilities": [
+            "kick"
+          ],
+          "reason": "Legs are not built for kicks."
+        },
+        {
+          "abilities": [
+            "peck"
+          ],
+          "reason": "No beak."
+        },
+        {
+          "abilities": [
+            "talon_strike"
+          ],
+          "reason": "No talons."
+        },
+        {
+          "abilities": [
+            "dive_attack",
+            "fly",
+            "glide"
+          ],
+          "reason": "Cannot fly."
+        },
+        {
+          "abilities": [
+            "wing_buffet"
+          ],
+          "reason": "No wings."
+        },
+        {
+          "abilities": [
+            "ram"
+          ],
+          "reason": "Not a swimmer."
+        },
+        {
+          "abilities": [
+            "elemental_burst"
+          ],
+          "reason": "Not part of this body type in the draft."
+        },
+        {
+          "abilities": [
+            "howl"
+          ],
+          "reason": "No howl."
+        },
+        {
+          "abilities": [
+            "roar"
+          ],
+          "reason": "No roar."
+        },
+        {
+          "abilities": [
+            "screech"
+          ],
+          "reason": "No screech."
+        },
+        {
+          "abilities": [
+            "dodge_roll"
+          ],
+          "reason": "Body is not agile enough for a roll."
+        },
+        {
+          "abilities": [
+            "swim"
+          ],
+          "reason": "Cannot swim."
+        }
       ]
     },
     {
@@ -262,6 +996,126 @@
         "stomp",
         "tail_swipe",
         "roar"
+      ],
+      "allowed_kinds": [
+        "buff",
+        "melee"
+      ],
+      "denied": [
+        {
+          "abilities": [
+            "melee_weapon",
+            "ranged_weapon"
+          ],
+          "reason": "No hands to hold a weapon."
+        },
+        {
+          "abilities": [
+            "cast_spell",
+            "channel_heal",
+            "cast_buff",
+            "summon"
+          ],
+          "reason": "Spellcasting is for humanoids (Ziyue, 2026-11-29)."
+        },
+        {
+          "abilities": [
+            "grab"
+          ],
+          "reason": "No hands."
+        },
+        {
+          "abilities": [
+            "scratch"
+          ],
+          "reason": "No claws on this body."
+        },
+        {
+          "abilities": [
+            "pounce"
+          ],
+          "reason": "Body is not built for leaping attacks."
+        },
+        {
+          "abilities": [
+            "kick"
+          ],
+          "reason": "Legs are not built for kicks."
+        },
+        {
+          "abilities": [
+            "peck"
+          ],
+          "reason": "No beak."
+        },
+        {
+          "abilities": [
+            "talon_strike"
+          ],
+          "reason": "No talons."
+        },
+        {
+          "abilities": [
+            "dive_attack",
+            "fly",
+            "glide"
+          ],
+          "reason": "Cannot fly."
+        },
+        {
+          "abilities": [
+            "wing_buffet"
+          ],
+          "reason": "No wings."
+        },
+        {
+          "abilities": [
+            "ram"
+          ],
+          "reason": "Not a swimmer."
+        },
+        {
+          "abilities": [
+            "elemental_burst"
+          ],
+          "reason": "Not part of this body type in the draft."
+        },
+        {
+          "abilities": [
+            "howl"
+          ],
+          "reason": "No howl."
+        },
+        {
+          "abilities": [
+            "screech"
+          ],
+          "reason": "No screech."
+        },
+        {
+          "abilities": [
+            "guard"
+          ],
+          "reason": "This body type does not guard."
+        },
+        {
+          "abilities": [
+            "shell_withdraw"
+          ],
+          "reason": "No shell."
+        },
+        {
+          "abilities": [
+            "dodge_roll"
+          ],
+          "reason": "Body is not agile enough for a roll."
+        },
+        {
+          "abilities": [
+            "swim"
+          ],
+          "reason": "Cannot swim."
+        }
       ]
     },
     {
@@ -273,6 +1127,127 @@
         "tail_swipe",
         "screech",
         "dodge_roll"
+      ],
+      "allowed_kinds": [
+        "buff",
+        "melee",
+        "movement"
+      ],
+      "denied": [
+        {
+          "abilities": [
+            "melee_weapon",
+            "ranged_weapon"
+          ],
+          "reason": "No hands to hold a weapon."
+        },
+        {
+          "abilities": [
+            "cast_spell",
+            "channel_heal",
+            "cast_buff",
+            "summon"
+          ],
+          "reason": "Spellcasting is for humanoids (Ziyue, 2026-11-29)."
+        },
+        {
+          "abilities": [
+            "grab"
+          ],
+          "reason": "No hands."
+        },
+        {
+          "abilities": [
+            "charge"
+          ],
+          "reason": "Body is not built for ramming."
+        },
+        {
+          "abilities": [
+            "gore"
+          ],
+          "reason": "No horns or antlers."
+        },
+        {
+          "abilities": [
+            "stomp"
+          ],
+          "reason": "Body is too light to stomp."
+        },
+        {
+          "abilities": [
+            "kick"
+          ],
+          "reason": "Legs are not built for kicks."
+        },
+        {
+          "abilities": [
+            "peck"
+          ],
+          "reason": "No beak."
+        },
+        {
+          "abilities": [
+            "talon_strike"
+          ],
+          "reason": "No talons."
+        },
+        {
+          "abilities": [
+            "dive_attack",
+            "fly",
+            "glide"
+          ],
+          "reason": "Cannot fly."
+        },
+        {
+          "abilities": [
+            "wing_buffet"
+          ],
+          "reason": "No wings."
+        },
+        {
+          "abilities": [
+            "ram"
+          ],
+          "reason": "Not a swimmer."
+        },
+        {
+          "abilities": [
+            "elemental_burst"
+          ],
+          "reason": "Not part of this body type in the draft."
+        },
+        {
+          "abilities": [
+            "howl"
+          ],
+          "reason": "No howl."
+        },
+        {
+          "abilities": [
+            "roar"
+          ],
+          "reason": "No roar."
+        },
+        {
+          "abilities": [
+            "guard"
+          ],
+          "reason": "This body type does not guard."
+        },
+        {
+          "abilities": [
+            "shell_withdraw"
+          ],
+          "reason": "No shell."
+        },
+        {
+          "abilities": [
+            "swim"
+          ],
+          "reason": "Cannot swim."
+        }
       ]
     },
     {
@@ -283,6 +1258,132 @@
         "stomp",
         "tail_swipe",
         "roar"
+      ],
+      "allowed_kinds": [
+        "buff",
+        "melee"
+      ],
+      "denied": [
+        {
+          "abilities": [
+            "melee_weapon",
+            "ranged_weapon"
+          ],
+          "reason": "No hands to hold a weapon."
+        },
+        {
+          "abilities": [
+            "cast_spell",
+            "channel_heal",
+            "cast_buff",
+            "summon"
+          ],
+          "reason": "Spellcasting is for humanoids (Ziyue, 2026-11-29)."
+        },
+        {
+          "abilities": [
+            "grab"
+          ],
+          "reason": "No hands."
+        },
+        {
+          "abilities": [
+            "scratch"
+          ],
+          "reason": "No claws on this body."
+        },
+        {
+          "abilities": [
+            "pounce"
+          ],
+          "reason": "Body is not built for leaping attacks."
+        },
+        {
+          "abilities": [
+            "gore"
+          ],
+          "reason": "No horns or antlers."
+        },
+        {
+          "abilities": [
+            "kick"
+          ],
+          "reason": "Legs are not built for kicks."
+        },
+        {
+          "abilities": [
+            "peck"
+          ],
+          "reason": "No beak."
+        },
+        {
+          "abilities": [
+            "talon_strike"
+          ],
+          "reason": "No talons."
+        },
+        {
+          "abilities": [
+            "dive_attack",
+            "fly",
+            "glide"
+          ],
+          "reason": "Cannot fly."
+        },
+        {
+          "abilities": [
+            "wing_buffet"
+          ],
+          "reason": "No wings."
+        },
+        {
+          "abilities": [
+            "ram"
+          ],
+          "reason": "Not a swimmer."
+        },
+        {
+          "abilities": [
+            "elemental_burst"
+          ],
+          "reason": "Not part of this body type in the draft."
+        },
+        {
+          "abilities": [
+            "howl"
+          ],
+          "reason": "No howl."
+        },
+        {
+          "abilities": [
+            "screech"
+          ],
+          "reason": "No screech."
+        },
+        {
+          "abilities": [
+            "guard"
+          ],
+          "reason": "This body type does not guard."
+        },
+        {
+          "abilities": [
+            "shell_withdraw"
+          ],
+          "reason": "No shell."
+        },
+        {
+          "abilities": [
+            "dodge_roll"
+          ],
+          "reason": "Body is not agile enough for a roll."
+        },
+        {
+          "abilities": [
+            "swim"
+          ],
+          "reason": "Cannot swim."
+        }
       ]
     },
     {
@@ -293,6 +1394,132 @@
         "tail_swipe",
         "dodge_roll",
         "swim"
+      ],
+      "allowed_kinds": [
+        "melee",
+        "movement"
+      ],
+      "denied": [
+        {
+          "abilities": [
+            "melee_weapon",
+            "ranged_weapon"
+          ],
+          "reason": "No hands to hold a weapon."
+        },
+        {
+          "abilities": [
+            "cast_spell",
+            "channel_heal",
+            "cast_buff",
+            "summon"
+          ],
+          "reason": "Spellcasting is for humanoids (Ziyue, 2026-11-29)."
+        },
+        {
+          "abilities": [
+            "grab"
+          ],
+          "reason": "No hands."
+        },
+        {
+          "abilities": [
+            "scratch"
+          ],
+          "reason": "No claws on this body."
+        },
+        {
+          "abilities": [
+            "pounce"
+          ],
+          "reason": "Body is not built for leaping attacks."
+        },
+        {
+          "abilities": [
+            "charge"
+          ],
+          "reason": "Body is not built for ramming."
+        },
+        {
+          "abilities": [
+            "gore"
+          ],
+          "reason": "No horns or antlers."
+        },
+        {
+          "abilities": [
+            "stomp"
+          ],
+          "reason": "Body is too light to stomp."
+        },
+        {
+          "abilities": [
+            "kick"
+          ],
+          "reason": "Legs are not built for kicks."
+        },
+        {
+          "abilities": [
+            "peck"
+          ],
+          "reason": "No beak."
+        },
+        {
+          "abilities": [
+            "talon_strike"
+          ],
+          "reason": "No talons."
+        },
+        {
+          "abilities": [
+            "dive_attack",
+            "fly",
+            "glide"
+          ],
+          "reason": "Cannot fly."
+        },
+        {
+          "abilities": [
+            "wing_buffet"
+          ],
+          "reason": "No wings."
+        },
+        {
+          "abilities": [
+            "elemental_burst"
+          ],
+          "reason": "Not part of this body type in the draft."
+        },
+        {
+          "abilities": [
+            "howl"
+          ],
+          "reason": "No howl."
+        },
+        {
+          "abilities": [
+            "roar"
+          ],
+          "reason": "No roar."
+        },
+        {
+          "abilities": [
+            "screech"
+          ],
+          "reason": "No screech."
+        },
+        {
+          "abilities": [
+            "guard"
+          ],
+          "reason": "This body type does not guard."
+        },
+        {
+          "abilities": [
+            "shell_withdraw"
+          ],
+          "reason": "No shell."
+        }
       ]
     },
     {
@@ -307,6 +1534,120 @@
         "dodge_roll",
         "fly",
         "glide"
+      ],
+      "allowed_kinds": [
+        "buff",
+        "melee",
+        "movement",
+        "ranged"
+      ],
+      "denied": [
+        {
+          "abilities": [
+            "melee_weapon",
+            "ranged_weapon"
+          ],
+          "reason": "No hands to hold a weapon."
+        },
+        {
+          "abilities": [
+            "cast_spell",
+            "channel_heal",
+            "cast_buff",
+            "summon"
+          ],
+          "reason": "Spellcasting is for humanoids (Ziyue, 2026-11-29)."
+        },
+        {
+          "abilities": [
+            "grab"
+          ],
+          "reason": "No hands."
+        },
+        {
+          "abilities": [
+            "bite"
+          ],
+          "reason": "Jaw shape does not fit this body."
+        },
+        {
+          "abilities": [
+            "scratch"
+          ],
+          "reason": "No claws on this body."
+        },
+        {
+          "abilities": [
+            "pounce"
+          ],
+          "reason": "Body is not built for leaping attacks."
+        },
+        {
+          "abilities": [
+            "tail_swipe"
+          ],
+          "reason": "No strong tail."
+        },
+        {
+          "abilities": [
+            "charge"
+          ],
+          "reason": "Body is not built for ramming."
+        },
+        {
+          "abilities": [
+            "gore"
+          ],
+          "reason": "No horns or antlers."
+        },
+        {
+          "abilities": [
+            "stomp"
+          ],
+          "reason": "Body is too light to stomp."
+        },
+        {
+          "abilities": [
+            "kick"
+          ],
+          "reason": "Legs are not built for kicks."
+        },
+        {
+          "abilities": [
+            "ram"
+          ],
+          "reason": "Not a swimmer."
+        },
+        {
+          "abilities": [
+            "howl"
+          ],
+          "reason": "No howl."
+        },
+        {
+          "abilities": [
+            "roar"
+          ],
+          "reason": "No roar."
+        },
+        {
+          "abilities": [
+            "guard"
+          ],
+          "reason": "This body type does not guard."
+        },
+        {
+          "abilities": [
+            "shell_withdraw"
+          ],
+          "reason": "No shell."
+        },
+        {
+          "abilities": [
+            "swim"
+          ],
+          "reason": "Cannot swim."
+        }
       ]
     },
     {
@@ -317,6 +1658,143 @@
         "screech",
         "fly",
         "glide"
+      ],
+      "allowed_kinds": [
+        "buff",
+        "melee",
+        "movement"
+      ],
+      "denied": [
+        {
+          "abilities": [
+            "melee_weapon",
+            "ranged_weapon"
+          ],
+          "reason": "No hands to hold a weapon."
+        },
+        {
+          "abilities": [
+            "cast_spell",
+            "channel_heal",
+            "cast_buff",
+            "summon"
+          ],
+          "reason": "Spellcasting is for humanoids (Ziyue, 2026-11-29)."
+        },
+        {
+          "abilities": [
+            "grab"
+          ],
+          "reason": "No hands."
+        },
+        {
+          "abilities": [
+            "bite"
+          ],
+          "reason": "Jaw shape does not fit this body."
+        },
+        {
+          "abilities": [
+            "scratch"
+          ],
+          "reason": "No claws on this body."
+        },
+        {
+          "abilities": [
+            "pounce"
+          ],
+          "reason": "Body is not built for leaping attacks."
+        },
+        {
+          "abilities": [
+            "tail_swipe"
+          ],
+          "reason": "No strong tail."
+        },
+        {
+          "abilities": [
+            "charge"
+          ],
+          "reason": "Body is not built for ramming."
+        },
+        {
+          "abilities": [
+            "gore"
+          ],
+          "reason": "No horns or antlers."
+        },
+        {
+          "abilities": [
+            "stomp"
+          ],
+          "reason": "Body is too light to stomp."
+        },
+        {
+          "abilities": [
+            "kick"
+          ],
+          "reason": "Legs are not built for kicks."
+        },
+        {
+          "abilities": [
+            "talon_strike"
+          ],
+          "reason": "No talons."
+        },
+        {
+          "abilities": [
+            "dive_attack"
+          ],
+          "reason": "Cannot fly."
+        },
+        {
+          "abilities": [
+            "ram"
+          ],
+          "reason": "Not a swimmer."
+        },
+        {
+          "abilities": [
+            "elemental_burst"
+          ],
+          "reason": "Not part of this body type in the draft."
+        },
+        {
+          "abilities": [
+            "howl"
+          ],
+          "reason": "No howl."
+        },
+        {
+          "abilities": [
+            "roar"
+          ],
+          "reason": "No roar."
+        },
+        {
+          "abilities": [
+            "guard"
+          ],
+          "reason": "This body type does not guard."
+        },
+        {
+          "abilities": [
+            "shell_withdraw"
+          ],
+          "reason": "No shell."
+        },
+        {
+          "abilities": [
+            "dodge_roll"
+          ],
+          "reason": "Body is not agile enough for a roll."
+        },
+        {
+          "abilities": [
+            "swim"
+          ],
+          "reason": "Cannot swim."
+        }
       ]
     }
   ]

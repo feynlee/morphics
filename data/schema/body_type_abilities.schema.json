@@ -63,7 +63,9 @@
         "additionalProperties": false,
         "required": [
           "base",
-          "allowed"
+          "allowed",
+          "allowed_kinds",
+          "denied"
         ],
         "properties": {
           "base": {
@@ -75,6 +77,46 @@
               "type": "string"
             },
             "uniqueItems": true
+          },
+          "allowed_kinds": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "melee",
+                "ranged",
+                "magic",
+                "heal",
+                "buff",
+                "summon",
+                "defense",
+                "movement"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "denied": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "abilities",
+                "reason"
+              ],
+              "properties": {
+                "abilities": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 3
+                }
+              }
+            }
           }
         }
       }

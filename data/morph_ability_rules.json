@@ -1,0 +1,48 @@
+{
+  "status": "draft",
+  "note": "DRAFT for Ziyue to review. Do not treat as final. What changes in battle when the player morphs (data/morph_rules.json has the cooldown).",
+  "on_morph": {
+    "abilities": "use_new_form",
+    "skill_cooldowns": "per_form_keep_running",
+    "current_action": "cancel",
+    "active_preset": "switch_to_default_if_not_offered",
+    "loop_position": "restart",
+    "unusable_actions": "skip_always",
+    "statuses": "keep",
+    "health": "keep_fraction"
+  },
+  "options": {
+    "skill_cooldowns": [
+      "per_form_keep_running",
+      "per_form_pause",
+      "shared",
+      "reset"
+    ],
+    "current_action": [
+      "cancel",
+      "finish_first"
+    ],
+    "active_preset": [
+      "switch_to_default_if_not_offered",
+      "keep_and_skip_unusable"
+    ],
+    "loop_position": [
+      "restart",
+      "keep"
+    ],
+    "unusable_actions": [
+      "skip_always",
+      "use_on_blocked"
+    ],
+    "statuses": [
+      "keep",
+      "clear"
+    ],
+    "health": [
+      "keep_fraction"
+    ],
+    "abilities": [
+      "use_new_form"
+    ]
+  }
+}

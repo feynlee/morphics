@@ -627,13 +627,24 @@ def main():
         anim_ids = [a["id"] for a in an["animations"]]
         if len(anim_ids) != len(set(anim_ids)):
             errors.append("data/animations.json: animation ids must be unique")
-        core = {a["id"] for a in an["animations"] if a["category"] == "core"}
+        core = {a["id"] for a in an["animations"] if a.get("core")}
         for b in bases.values():
             for name in b.get("required_animations", []):
                 if name not in anim_ids:
                     errors.append(f"{b['id']}: required animation {name} is not in data/animations.json")
             if level(bases, b["id"]) == 1 and not core <= set(b.get("required_animations", [])):
                 errors.append(f"{b['id']}: required_animations must include all core animations {sorted(core)}")
+        anim_by_id = {a["id"]: a for a in an["animations"]}
+        for a in an["animations"]:
+            if a["scope"] == "shared" and "body_types" in a:
+                errors.append(f"data/animations.json: shared animation {a['id']} must not list body_types")
+            if a["scope"] == "specific" and not a.get("body_types"):
+                errors.append(f"data/animations.json: specific animation {a['id']} must list body_types")
+            if a.get("core") and a["scope"] != "shared":
+                errors.append(f"data/animations.json: core animation {a['id']} must be shared")
+            for bt_id in a.get("body_types", []):
+                if bt_id not in bases or level(bases, bt_id) != 1:
+                    errors.append(f"data/animations.json: animation {a['id']} lists {bt_id}, which is not a subcategory")
         ability_ids = [a["id"] for a in ab["abilities"]]
         if len(ability_ids) != len(set(ability_ids)):
             errors.append("data/body_type_abilities.json: ability ids must be unique")
@@ -649,9 +660,27 @@ def main():
             if entry["base"] in mapped:
                 errors.append(f"data/body_type_abilities.json: {entry['base']} is listed twice")
             mapped[entry["base"]] = set(entry["allowed"])
+            kinds_of = {a["id"]: a["kind"] for a in ab["abilities"]}
             for aid in entry["allowed"]:
                 if aid not in ability_ids:
                     errors.append(f"data/body_type_abilities.json: {entry['base']} allows unknown ability {aid}")
+                    continue
+                anim = anim_by_id.get(next((a["animation"] for a in ab["abilities"] if a["id"] == aid), None))
+                if anim and anim["scope"] == "specific" and entry["base"] not in anim.get("body_types", []):
+                    errors.append(f"data/body_type_abilities.json: {entry['base']} allows {aid}, but its animation {anim['id']} is not made for that body type")
+            if set(entry["allowed_kinds"]) != {kinds_of[a] for a in entry["allowed"] if a in kinds_of}:
+                errors.append(f"data/body_type_abilities.json: {entry['base']} allowed_kinds does not match its allowed abilities")
+            denied = [x for grp in entry["denied"] for x in grp["abilities"]]
+            if len(denied) != len(set(denied)):
+                errors.append(f"data/body_type_abilities.json: {entry['base']} denies an ability twice")
+            for x in denied:
+                if x not in ability_ids:
+                    errors.append(f"data/body_type_abilities.json: {entry['base']} denies unknown ability {x}")
+                if x in entry["allowed"]:
+                    errors.append(f"data/body_type_abilities.json: {entry['base']} both allows and denies {x}")
+            for x in ability_ids:
+                if x not in entry["allowed"] and x not in denied:
+                    errors.append(f"data/body_type_abilities.json: {entry['base']} must either allow or deny {x} (with a reason)")
         for b in bases.values():
             if level(bases, b["id"]) == 1 and b["id"] not in mapped:
                 errors.append(f"data/body_type_abilities.json: subcategory {b['id']} has no ability list")
@@ -668,6 +697,17 @@ def main():
                 ability = skills.get(sid, {}).get("ability")
                 if ability is not None and ability not in allowed:
                     errors.append(f"{form['id']}: skill {sid} uses ability {ability}, which the body type {sub} does not allow")
+
+    mar = json.loads((DATA / "morph_ability_rules.json").read_text())
+    mar_schema = json.loads((DATA / "schema" / "morph_ability_rules.schema.json").read_text())
+    mar_errors = [e.message for e in Draft202012Validator(mar_schema).iter_errors(mar)]
+    errors.extend(f"data/morph_ability_rules.json: {m}" for m in mar_errors)
+    if not mar_errors:
+        for key, val in mar["on_morph"].items():
+            if key not in mar["options"]:
+                errors.append(f"data/morph_ability_rules.json: {key} has no option list")
+            elif val not in mar["options"][key]:
+                errors.append(f"data/morph_ability_rules.json: {key} is {val}, which is not one of {mar['options'][key]}")
 
     tree = json.loads((DATA / "skill_tree.json").read_text())
     tree_schema = json.loads((DATA / "schema" / "skill_tree.schema.json").read_text())

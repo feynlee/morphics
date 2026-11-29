@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Morph ability rules",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "on_morph",
+    "options"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "draft",
+        "agreed"
+      ]
+    },
+    "note": {
+      "type": "string"
+    },
+    "on_morph": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

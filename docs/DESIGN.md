@@ -238,6 +238,94 @@ Fights do not happen in the open world. They happen on a **battle map**.
 - The command and event layer (section 2d) carries every battle action, so replays, tests, and later multiplayer stay possible.
 - In M1 the battle has one map style, 3 forms, 2 built-in presets each (no creator yet) (`aggressive` and `defensive`), and one enemy group of 1 to 4 enemies, and the three interactables.
 
+## 3e. Animations and abilities by body type (DRAFT for Ziyue to review)
+**Status: DRAFT. Nothing in this section is final until Ziyue approves it.** Ziyue's direction (2026-11-29): the game needs more animations, such as casting spells, healing, and other unique movements. Abilities must also be limited by body type. A humanoid can cast spells but cannot scratch or bite. A beast can bite and scratch. The lists below are first drafts, and all of them live in data files:
+- `data/animations.json`: every animation, with category, frame count, loop, and scope.
+- `data/body_type_abilities.json`: every ability, and for each body type what it can use and cannot use, with a reason.
+- `data/morph_ability_rules.json`: what changes when the player morphs in a battle.
+
+**1. Animation categories.** Eight categories (draft): locomotion, idle and emote, reaction, transition, combat, magic, support, and interaction.
+
+| Category | Animations (frames per facing, x3 for total) | Total frames |
+|---|---|---|
+| locomotion | `walk` (6), `run` (6), `jump` (5), `dodge_roll` (5*), `fly` (6*), `glide` (4*), `swim` (6*) | 114 |
+| idle_emote | `idle` (4), `idle_alt` (6), `emote_wave` (6*), `emote_sniff` (6*), `emote_preen` (6*) | 84 |
+| reaction | `hit` (3), `death` (6), `victory` (6), `stun` (4) | 57 |
+| transition | `morph_in` (6), `morph_out` (6) | 36 |
+| combat | `attack_basic` (5), `skill_1` (6), `skill_2` (6), `ultimate` (10), `bite` (5*), `scratch` (5*), `pounce` (7*), `tail_swipe` (5*), `charge` (6*), `gore` (5*), `stomp` (6*), `kick` (5*), `peck` (4*), `talon_strike` (5*), `dive_attack` (7*), `wing_buffet` (6*), `ram` (5*), `grab` (6*), `melee_weapon` (6*), `ranged_weapon` (6*) | 348 |
+| magic | `cast_spell` (8*), `summon` (8*), `elemental_burst` (7*) | 69 |
+| support | `channel_heal` (8*), `cast_buff` (6*), `howl` (7*), `roar` (7*), `screech` (6*), `guard` (3*), `shell_withdraw` (6*) | 129 |
+| interaction | `use_interactable` (5) | 15 |
+
+`*` = made only for some body types. Frame counts are proposals. Cost of an animation = frames per facing x 3 unique facings (down, up, side; the other side is mirrored).
+
+**2. Shared and body-type-specific animations.**
+- **Shared (every body type gets them): 16 animations, 270 frames.** The 12 **core** animations (idle, walk, run, jump, basic attack, skill 1, skill 2, ultimate, morph in, morph out, hit, death; the validator requires them on every body type) plus idle_alt, victory, stun, and use_interactable. A shared animation is drawn once per body type, because each body looks different, but every body type has it.
+- **Body-type specific:** all other combat, magic, and support animations (for example bite, cast_spell, dive_attack), and the emotes. A body type gets only the animations for the abilities it allows (see section 3 below). Each specific animation lists the body types that have it. The validator rejects an allowed ability whose animation is not made for that body type.
+
+**3. Abilities each body type can and cannot use (draft).** An ability uses one animation. A skill can name an `ability`, and the validator rejects a skill that uses an ability its form's body type does not allow. Sizes inherit their subcategory's list. The "why" text for most denials is a generic placeholder for Ziyue to review. The two rules Ziyue gave are marked.
+
+| Body type | Can use | Cannot use, and why |
+|---|---|---|
+| Humanoid | melee_weapon, ranged_weapon, cast_spell, channel_heal, cast_buff, summon, grab, kick, guard, dodge_roll | bite (Humanoids cannot bite (Ziyue, 2026-11-29)); scratch (Humanoids cannot scratch (Ziyue, 2026-11-29)); pounce (Body is not built for leaping attacks); tail_swipe (No strong tail); charge (Body is not built for ramming); gore (No horns or antlers); stomp (Body is too light to stomp); peck (No beak); talon_strike (No talons); dive_attack, fly, glide (Cannot fly); wing_buffet (No wings); ram (Not a swimmer); elemental_burst (Not part of this body type in the draft); howl (No howl); roar (No roar); screech (No screech); shell_withdraw (No shell); swim (Cannot swim) |
+| Canine (wolf, fox) | bite, scratch, pounce, howl, elemental_burst, dodge_roll | melee_weapon, ranged_weapon (No hands to hold a weapon); cast_spell, channel_heal, cast_buff, summon (Spellcasting is for humanoids (Ziyue, 2026-11-29)); grab (No hands); tail_swipe (No strong tail); charge (Body is not built for ramming); gore (No horns or antlers); stomp (Body is too light to stomp); kick (Legs are not built for kicks); peck (No beak); talon_strike (No talons); dive_attack, fly, glide (Cannot fly); wing_buffet (No wings); ram (Not a swimmer); roar (No roar); screech (No screech); guard (This body type does not guard); shell_withdraw (No shell); swim (Cannot swim) |
+| Feline | bite, scratch, pounce, roar, elemental_burst, dodge_roll | melee_weapon, ranged_weapon (No hands to hold a weapon); cast_spell, channel_heal, cast_buff, summon (Spellcasting is for humanoids (Ziyue, 2026-11-29)); grab (No hands); tail_swipe (No strong tail); charge (Body is not built for ramming); gore (No horns or antlers); stomp (Body is too light to stomp); kick (Legs are not built for kicks); peck (No beak); talon_strike (No talons); dive_attack, fly, glide (Cannot fly); wing_buffet (No wings); ram (Not a swimmer); howl (No howl); screech (No screech); guard (This body type does not guard); shell_withdraw (No shell); swim (Cannot swim) |
+| Heavy beast (bear, boar) | bite, scratch, charge, stomp, roar, guard | melee_weapon, ranged_weapon (No hands to hold a weapon); cast_spell, channel_heal, cast_buff, summon (Spellcasting is for humanoids (Ziyue, 2026-11-29)); grab (No hands); pounce (Body is not built for leaping attacks); tail_swipe (No strong tail); gore (No horns or antlers); kick (Legs are not built for kicks); peck (No beak); talon_strike (No talons); dive_attack, fly, glide (Cannot fly); wing_buffet (No wings); ram (Not a swimmer); elemental_burst (Not part of this body type in the draft); howl (No howl); screech (No screech); shell_withdraw (No shell); dodge_roll (Body is not agile enough for a roll); swim (Cannot swim) |
+| Hoofed (stag) | charge, gore, kick, stomp, elemental_burst, dodge_roll | melee_weapon, ranged_weapon (No hands to hold a weapon); cast_spell, channel_heal, cast_buff, summon (Spellcasting is for humanoids (Ziyue, 2026-11-29)); grab (No hands); bite (Jaw shape does not fit this body); scratch (No claws on this body); pounce (Body is not built for leaping attacks); tail_swipe (No strong tail); peck (No beak); talon_strike (No talons); dive_attack, fly, glide (Cannot fly); wing_buffet (No wings); ram (Not a swimmer); howl (No howl); roar (No roar); screech (No screech); guard (This body type does not guard); shell_withdraw (No shell); swim (Cannot swim) |
+| Shelled (tortoise) | bite, stomp, charge, shell_withdraw, guard | melee_weapon, ranged_weapon (No hands to hold a weapon); cast_spell, channel_heal, cast_buff, summon (Spellcasting is for humanoids (Ziyue, 2026-11-29)); grab (No hands); scratch (No claws on this body); pounce (Body is not built for leaping attacks); tail_swipe (No strong tail); gore (No horns or antlers); kick (Legs are not built for kicks); peck (No beak); talon_strike (No talons); dive_attack, fly, glide (Cannot fly); wing_buffet (No wings); ram (Not a swimmer); elemental_burst (Not part of this body type in the draft); howl (No howl); roar (No roar); screech (No screech); dodge_roll (Body is not agile enough for a roll); swim (Cannot swim) |
+| Four-legged dinosaur | bite, charge, gore, stomp, tail_swipe, roar | melee_weapon, ranged_weapon (No hands to hold a weapon); cast_spell, channel_heal, cast_buff, summon (Spellcasting is for humanoids (Ziyue, 2026-11-29)); grab (No hands); scratch (No claws on this body); pounce (Body is not built for leaping attacks); kick (Legs are not built for kicks); peck (No beak); talon_strike (No talons); dive_attack, fly, glide (Cannot fly); wing_buffet (No wings); ram (Not a swimmer); elemental_burst (Not part of this body type in the draft); howl (No howl); screech (No screech); guard (This body type does not guard); shell_withdraw (No shell); dodge_roll (Body is not agile enough for a roll); swim (Cannot swim) |
+| Raptor (bipedal dinosaur) | bite, scratch, pounce, tail_swipe, screech, dodge_roll | melee_weapon, ranged_weapon (No hands to hold a weapon); cast_spell, channel_heal, cast_buff, summon (Spellcasting is for humanoids (Ziyue, 2026-11-29)); grab (No hands); charge (Body is not built for ramming); gore (No horns or antlers); stomp (Body is too light to stomp); kick (Legs are not built for kicks); peck (No beak); talon_strike (No talons); dive_attack, fly, glide (Cannot fly); wing_buffet (No wings); ram (Not a swimmer); elemental_burst (Not part of this body type in the draft); howl (No howl); roar (No roar); guard (This body type does not guard); shell_withdraw (No shell); swim (Cannot swim) |
+| Tyrant (bipedal dinosaur) | bite, charge, stomp, tail_swipe, roar | melee_weapon, ranged_weapon (No hands to hold a weapon); cast_spell, channel_heal, cast_buff, summon (Spellcasting is for humanoids (Ziyue, 2026-11-29)); grab (No hands); scratch (No claws on this body); pounce (Body is not built for leaping attacks); gore (No horns or antlers); kick (Legs are not built for kicks); peck (No beak); talon_strike (No talons); dive_attack, fly, glide (Cannot fly); wing_buffet (No wings); ram (Not a swimmer); elemental_burst (Not part of this body type in the draft); howl (No howl); screech (No screech); guard (This body type does not guard); shell_withdraw (No shell); dodge_roll (Body is not agile enough for a roll); swim (Cannot swim) |
+| Shark | bite, ram, tail_swipe, dodge_roll, swim | melee_weapon, ranged_weapon (No hands to hold a weapon); cast_spell, channel_heal, cast_buff, summon (Spellcasting is for humanoids (Ziyue, 2026-11-29)); grab (No hands); scratch (No claws on this body); pounce (Body is not built for leaping attacks); charge (Body is not built for ramming); gore (No horns or antlers); stomp (Body is too light to stomp); kick (Legs are not built for kicks); peck (No beak); talon_strike (No talons); dive_attack, fly, glide (Cannot fly); wing_buffet (No wings); elemental_burst (Not part of this body type in the draft); howl (No howl); roar (No roar); screech (No screech); guard (This body type does not guard); shell_withdraw (No shell) |
+| Flier (bird) | peck, talon_strike, dive_attack, wing_buffet, screech, elemental_burst, dodge_roll, fly, glide | melee_weapon, ranged_weapon (No hands to hold a weapon); cast_spell, channel_heal, cast_buff, summon (Spellcasting is for humanoids (Ziyue, 2026-11-29)); grab (No hands); bite (Jaw shape does not fit this body); scratch (No claws on this body); pounce (Body is not built for leaping attacks); tail_swipe (No strong tail); charge (Body is not built for ramming); gore (No horns or antlers); stomp (Body is too light to stomp); kick (Legs are not built for kicks); ram (Not a swimmer); howl (No howl); roar (No roar); guard (This body type does not guard); shell_withdraw (No shell); swim (Cannot swim) |
+| Wader (bird) | peck, wing_buffet, screech, fly, glide | melee_weapon, ranged_weapon (No hands to hold a weapon); cast_spell, channel_heal, cast_buff, summon (Spellcasting is for humanoids (Ziyue, 2026-11-29)); grab (No hands); bite (Jaw shape does not fit this body); scratch (No claws on this body); pounce (Body is not built for leaping attacks); tail_swipe (No strong tail); charge (Body is not built for ramming); gore (No horns or antlers); stomp (Body is too light to stomp); kick (Legs are not built for kicks); talon_strike (No talons); dive_attack (Cannot fly); ram (Not a swimmer); elemental_burst (Not part of this body type in the draft); howl (No howl); roar (No roar); guard (This body type does not guard); shell_withdraw (No shell); dodge_roll (Body is not agile enough for a roll); swim (Cannot swim) |
+
+- **Exceptions:** a form can add an ability its body type does not allow with `extra_abilities`, **approved by Ziyue** (for example a werewolf, which is a humanoid, could be approved to bite). The validator rejects any other approver. Claude does not add one on its own.
+- **Beasts and "spells":** beasts do not cast spells. To keep forms such as the Ember Fox, a beast-style **elemental burst** (fire, frost, and so on, from the body, with no casting pose) is allowed for canine, feline, hoofed, and flier. This is a proposal. See the open questions.
+
+**4. What happens to abilities when the player morphs in a battle (draft, in `data/morph_ability_rules.json`).** The 5 to 10 s morph cooldown from section 3 always applies.
+- **Abilities:** the new form's abilities apply at once. Actions in the preset loop that use an ability the new form does not have are **skipped**, even if the action was set to wait (waiting would never end).
+- **Cooldowns:** each form keeps its own skill cooldowns, and they **keep running** while the form is not active. So morphing back and forth does not refresh skills.
+- **Current action:** an action in progress (for example a cast) is **cancelled** by the morph.
+- **Preset:** if the active preset is not offered by the new form, the game switches to that form's default built-in preset. The loop **restarts** from the first action, because the actions differ.
+- **Statuses and health:** statuses on the fighter stay. Health keeps its fraction (as in section 2c).
+- Every one of these is a draft option, and the data lists the other options.
+
+**5. Frame cost (art cost per body type, from `tools/animation_cost.py`).**
+
+Shared animations: 16, 270 frames (x3 facings included).
+
+| Body type | Specific animations | Specific frames | Total animations | Total frames |
+|---|---|---|---|---|
+| `base.walker.humanoid` | 11 | 201 | 27 | 471 |
+| `base.walker.canine` | 7 | 126 | 23 | 396 |
+| `base.walker.feline` | 7 | 126 | 23 | 396 |
+| `base.walker.heavy` | 7 | 114 | 23 | 384 |
+| `base.walker.hoofed` | 7 | 120 | 23 | 390 |
+| `base.walker.shelled` | 5 | 78 | 21 | 348 |
+| `base.walker.quadruped_dino` | 6 | 102 | 22 | 372 |
+| `base.walker.raptor` | 6 | 99 | 22 | 369 |
+| `base.walker.tyrant` | 5 | 87 | 21 | 357 |
+| `base.swimmer.shark` | 5 | 78 | 21 | 348 |
+| `base.flyer.flier` | 10 | 168 | 26 | 438 |
+| `base.flyer.wader` | 6 | 96 | 22 | 366 |
+
+- Total frames include the 3 unique facings. Example: one new body-type-specific ability animation of 6 frames costs 18 sprite frames. A new body type costs about **350 to 470 frames** with the draft list, plus its skill effects.
+- Palette-swap skins and variants (section 4, "Base forms and variants") add **no** frames. A variant that adds signature moves adds only those animations.
+- Cost control ideas: share frames between near-identical animations (for example `skill_1` and a specific attack can reuse the same frames), lower frame counts for small forms, and ship the magic and support animations for humanoids first (the base human).
+
+**Open questions for Ziyue (nothing here is decided)**
+1. Are the eight animation categories and the first list right? What is missing (for example climb, sit, sleep, eat, mount and ride)?
+2. Should beasts get the **elemental burst** (fire, frost, and so on without casting)? Or do only humanoids use elemental effects?
+3. Humanoids cannot bite or scratch (your rule). Should they get a basic **unarmed strike** (punch) and **kick**, with and without weapons? Is a **grab** for humanoids only?
+4. Can beasts **guard** or **dodge**? The draft lets heavy beasts and shelled forms guard, and agile ones roll.
+5. Birds: may they **cast** anything? The draft gives fliers screech, dive, and elemental burst, and waders only peck, wing buffet, and screech.
+6. Should **swimmers** have anything beyond bite, ram, and tail swipe?
+7. Morph in a fight: do you agree with the draft (cooldowns keep running per form, the current action is cancelled, the loop restarts, unusable actions are skipped)?
+8. Frame counts: are 4 to 10 frames per animation (at 10 fps) the right level of smoothness for hard pixel art?
+9. Which body types need animations first for M1 (the human, the wolf, and the hawk)?
+10. Werewolf-type exceptions: do you want to approve each one by hand, or allow a class (for example all beast-people humanoids may bite)?
+
 ## 3c. Earning a morph: bosses, components, Morphics
 Decided by Ziyue. Every earned morph is unlocked by crafting its **Morphic** and consuming it.
 
