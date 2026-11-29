@@ -85,18 +85,18 @@
     ]
   },
   {
-    "id": "loot.boss.wanderer.materials",
+    "id": "loot.boss.human.materials",
     "entries": [
       {
-        "item": "item.wanderer.charm",
+        "item": "item.human.charm",
         "weight": 50
       },
       {
-        "item": "item.wanderer.cloth",
+        "item": "item.human.cloth",
         "weight": 25
       },
       {
-        "item": "item.wanderer.essence",
+        "item": "item.human.essence",
         "weight": 25
       }
     ]
@@ -114,6 +114,91 @@
       },
       {
         "item": "item.wolf.essence",
+        "weight": 25
+      }
+    ]
+  },
+  {
+    "id": "loot.boss.dwarf.materials",
+    "entries": [
+      {
+        "item": "item.dwarf.charm",
+        "weight": 50
+      },
+      {
+        "item": "item.dwarf.cloth",
+        "weight": 25
+      },
+      {
+        "item": "item.dwarf.essence",
+        "weight": 25
+      }
+    ]
+  },
+  {
+    "id": "loot.boss.gnome.materials",
+    "entries": [
+      {
+        "item": "item.gnome.charm",
+        "weight": 50
+      },
+      {
+        "item": "item.gnome.cloth",
+        "weight": 25
+      },
+      {
+        "item": "item.gnome.essence",
+        "weight": 25
+      }
+    ]
+  },
+  {
+    "id": "loot.boss.halfling.materials",
+    "entries": [
+      {
+        "item": "item.halfling.charm",
+        "weight": 50
+      },
+      {
+        "item": "item.halfling.cloth",
+        "weight": 25
+      },
+      {
+        "item": "item.halfling.essence",
+        "weight": 25
+      }
+    ]
+  },
+  {
+    "id": "loot.boss.elf.materials",
+    "entries": [
+      {
+        "item": "item.elf.charm",
+        "weight": 50
+      },
+      {
+        "item": "item.elf.cloth",
+        "weight": 25
+      },
+      {
+        "item": "item.elf.essence",
+        "weight": 25
+      }
+    ]
+  },
+  {
+    "id": "loot.boss.orc.materials",
+    "entries": [
+      {
+        "item": "item.orc.charm",
+        "weight": 50
+      },
+      {
+        "item": "item.orc.cloth",
+        "weight": 25
+      },
+      {
+        "item": "item.orc.essence",
         "weight": 25
       }
     ]

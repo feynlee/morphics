@@ -3,7 +3,7 @@
   "name": "Humanoid",
   "parent": "base.walker",
   "status": "active",
-  "examples": "Human, orc, elf, dwarf, gnome, halfling, ogre, giant, werewolf, fox-person",
+  "examples": "Human, elf, dwarf, gnome, halfling, orc. Deferred: ogre, giant, werewolf, fox-person.",
   "rig": "rig.walker.humanoid",
   "mesh": "mesh.walker.humanoid",
   "skeleton": "",

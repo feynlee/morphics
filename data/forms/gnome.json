@@ -1,0 +1,54 @@
+{
+  "id": "form.gnome",
+  "name": "Gnome",
+  "lore": "Placeholder. A gnome variant of the Human. Its look, stats, skills, and presets are still to be designed with Ziyue.",
+  "role": "Striker",
+  "rarity": "Common",
+  "base": "base.walker.humanoid.short",
+  "base_stats": {
+    "hp": 120,
+    "speed": 6,
+    "power": 8,
+    "defense": 6
+  },
+  "skills": [
+    "skill.human.basic",
+    "skill.human.guard_strike",
+    "skill.human.sprint",
+    "skill.human.rally"
+  ],
+  "passives": [],
+  "model": "",
+  "default_skin": "skin.gnome.default",
+  "unlock": {
+    "type": "earn",
+    "craft": {
+      "morphic": "Gnome Morphic",
+      "source_boss": "boss.gnome",
+      "components": [
+        {
+          "item": "item.gnome.charm",
+          "count": 2
+        },
+        {
+          "item": "item.gnome.cloth",
+          "count": 1
+        },
+        {
+          "item": "item.gnome.essence",
+          "count": 1
+        }
+      ],
+      "spectrum": {
+        "id": "red",
+        "amount": 50
+      }
+    },
+    "skip": {
+      "prisms": "deferred"
+    }
+  },
+  "starter": false,
+  "tree_start": "node.origin",
+  "variant_of": "form.human"
+}

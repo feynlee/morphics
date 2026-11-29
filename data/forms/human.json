@@ -1,6 +1,6 @@
 {
-  "id": "form.wanderer",
-  "name": "Wanderer",
+  "id": "form.human",
+  "name": "Human",
   "lore": "A plain, balanced traveler. The starter humanoid.",
   "role": "Striker",
   "rarity": "Common",
@@ -12,30 +12,30 @@
     "defense": 6
   },
   "skills": [
-    "skill.wanderer.basic",
-    "skill.wanderer.guard_strike",
-    "skill.wanderer.sprint",
-    "skill.wanderer.rally"
+    "skill.human.basic",
+    "skill.human.guard_strike",
+    "skill.human.sprint",
+    "skill.human.rally"
   ],
   "passives": [],
   "model": "",
-  "default_skin": "skin.wanderer.default",
+  "default_skin": "skin.human.default",
   "unlock": {
     "type": "earn",
     "craft": {
-      "morphic": "Wanderer Morphic",
-      "source_boss": "boss.wanderer",
+      "morphic": "Human Morphic",
+      "source_boss": "boss.human",
       "components": [
         {
-          "item": "item.wanderer.charm",
+          "item": "item.human.charm",
           "count": 2
         },
         {
-          "item": "item.wanderer.cloth",
+          "item": "item.human.cloth",
           "count": 1
         },
         {
-          "item": "item.wanderer.essence",
+          "item": "item.human.essence",
           "count": 1
         }
       ],

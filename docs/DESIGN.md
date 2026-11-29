@@ -30,12 +30,12 @@ Forms and skins are the main product the studio sells. Readable, attractive spri
 | Class | Footprint (tiles, wide x tall) | Frame | Use |
 |---|---|---|---|
 | `standard` | 1 x 1 | 64 to 96 px | Small and medium forms, most humanoids |
-| `tall` | 1 x 2 | 64 x 128 px | Tall, upright forms (a large orc) |
+| `tall` | 1 x 2 | 64 x 128 px | Tall, upright forms (human, elf, orc) |
 | `long` | 2 x 1 | 128 x 64 px | Four-legged creatures and mounts that are not small |
 | `large` | 2 x 2 | 128 x 128 px | Large forms |
 | `massive` | up to 3 x 3 | up to 192 x 192 px | Gargantuan and massive forms (a rex type) |
 
-  The class is stored on each size node in `data/bases/*.json` as `footprint` (engine-neutral, just a class name). The engine adapter turns it into tiles, hitbox size, and frame size. The class assignments in the data now are proposals: shelled, four-legged dinosaur, large flier, large shark = `large`; heavy beast, hoofed, medium shark = `long`; large humanoid (orc, ogre) = `tall` (Ziyue, 2026-11-29); the heron (wader) and everything else = `standard` (Ziyue, 2026-11-29); tyrant = `massive`; Ziyue can change any of them. A bigger footprint costs more art per animation frame, so use it only where size matters.
+  The class is stored on each size node in `data/bases/*.json` as `footprint` (engine-neutral, just a class name). The engine adapter turns it into tiles, hitbox size, and frame size. Humanoid sizes are decided (Ziyue, 2026-11-29): **human, elf, and orc are `tall` (1x2); dwarf, gnome, and halfling are `standard` (1x1)**. The other class assignments in the data are proposals: shelled, four-legged dinosaur, large flier, large shark = `large`; heavy beast, hoofed, medium shark = `long`; tyrant = `massive`; the heron (wader) and everything else = `standard` (Ziyue, 2026-11-29). Ziyue can change any of them. A bigger footprint costs more art per animation frame, so use it only where size matters.
 - **Palette (decided): each area uses a palette of 64 to 128 colors.** A palette keeps an area consistent and keeps art cheap to make and to check. Form sprites use their own small set of color slots so a skin can swap them. **Skin swap rule: the starting target is 6 color slots per form** (the Wolf sample uses 6), with up to 12 slots for complex forms. A skin is one palette file that maps each slot to a new color. Overlay sprites (armor, horns) are separate and also use slots. A form must still look good in every area palette. Ziyue to confirm the numbers.
 - **Skins are mostly palette swaps** (section 2c). A skin costs a small palette file in most cases. Some skins add overlay sprites (armor, horns) on the same frame grid.
 - Mood and light: warm, rich color. Godot 2D lights and a per-area color grade can add mood. This is optional polish, not a requirement for M1.
@@ -150,13 +150,13 @@ Starter slots:
 
 | Slot | Subcategory (color) | Status | Starter (plain) | Farmable variants (examples in data) |
 |---|---|---|---|---|
-| 1 | Humanoid (Red) | active | Wanderer | none yet |
+| 1 | Humanoid (Red) | active | Human | Elf, Orc, Dwarf, Gnome, Halfling (placeholders) |
 | 2 | Canine (Green) | active | Wolf | Ember Fox |
 | 3 | Flier (Yellow) | planned | Hawk | none yet |
 | 4 | Raptor (Green) | planned | Raptor | none yet |
 
 Notes:
-- The starter names and stats are placeholders. Wanderer may become a plain "Human". Starters stay plain.
+- The starter names and stats are placeholders. Starters stay plain.
 - A new subcategory with a starter adds a new starter slot. The picker shows one card per starter slot.
 - **Unpicked starters are earned in play, for free.** The player does not need to pay for them. They are crafted like other earned morphs (section 3c). They are not unlocked instantly in the hub. So the pick is a first step, not a lock, and every player can own all starters over time.
 - **Skip farming with Prisms.** Players can always buy a starter in the market with Prisms to skip the farming for it. This is the same rule as for every other morph (decided: every morph can be bought with Prisms to bypass farming).
@@ -447,14 +447,31 @@ Ziyue's direction: **build a base human model first. Variations then come from i
 
 **Rule:** a **base form** is a form with a full **base body** (its sprite set, hitbox, and shared animation set from its body-type node) and a set of built-in presets. A **variant** is another form that **reuses the base form's body and animations** and **overrides the look, stats, move set, and presets**.
 - A variant is a normal form with one extra field, `variant_of`, set to the base form's id. Everything else follows the normal form rules (unlock, rarity, skills, and so on).
-- **Inherited, cannot be overridden** (`inherits` in `data/variant_rules.json`): `base` (the body-type node), `model` (sprite set), and `hitbox`. A variant is always the same body, so the shared animations, skins made for that body type, and the hitbox work on it.
+- **Inherited, cannot be overridden** (`inherits` in `data/variant_rules.json`): `model` (the sprite set and animations). A variant stays in the **same body-type subcategory** as its base form, so it shares the rig and the shared animations. It may use **another size node** of that subcategory (`base`) with its own `hitbox` (a dwarf is a short humanoid, a variant of the medium Human).
 - **Can be overridden** (`may_override`): name, lore, role, rarity, `base_stats`, `skills` (the move set), `extra_animations` (signature moves the variant adds on top of the shared set), `passives`, `presets`, `default_skin` (the look), unlock, starter, limited, market override, and skill-tree start.
 - A variant **must have its own look** (`must_differ: default_skin`), so each variant reads as a different character.
 - **One level only:** a variant is based on a base form, not on another variant. This keeps lookups simple.
-- **The variant list is data:** the variants are the forms with `variant_of`. The rules are in `data/variant_rules.json`, and the validator enforces them (real base form, same body-type node, not a variant of a variant, no overridden inherited field, a different look).
-- **First base form: the human.** The Wanderer form on `base.walker.humanoid.medium` is the base human. Human variants (different jobs, outfits, and builds) reuse its body and animations and add their own look, stats, skills, and presets. Names and designs are original and made together with Ziyue.
+- **The variant list is data:** the variants are the forms with `variant_of`. The rules are in `data/variant_rules.json`, and the validator enforces them (real base form, same body-type subcategory, not a variant of a variant, no overridden inherited field, a different look).
+- **First base form: the human.** The Human form on `base.walker.humanoid.medium` is the base human. Human variants (different jobs, outfits, and builds) reuse its body and animations and add their own look, stats, skills, and presets. Names and designs are original and made together with Ziyue.
 - Balance: variants follow section 5. A variant is a different style, not a stronger version of the base.
-- Art: the base body and its animations are the big cost. A variant costs a new look (a palette and a few overlay sprites, section 2c) plus any signature animations for its own skills. A variant whose body must really change (for example a much larger build) is not a variant. It is a form on a different size node.
+- Art: the base body and its animations are the big cost. A variant costs a new look (a palette and a few overlay sprites, section 2c) plus any signature animations for its own skills. A variant on another size node still reuses the same rig and animations, redrawn at its own size.
+
+### The first humanoid set (decided by Ziyue, 2026-11-29)
+All humanoids share one body type (`base.walker.humanoid`, Red) and one rig and animation set. The base form is the **Human**, which is also the proof-of-concept form (the old "Wanderer" name is gone: it is just the Human). Each other humanoid is a **variant of the Human** (section above), with its own id, look, stats, skills, and presets.
+
+| Humanoid | Form id | Size node | Footprint | Notes |
+|---|---|---|---|---|
+| Human | `form.human` | medium (`...humanoid.medium`) | tall 1x2 | Base form, plain starter, proof of concept |
+| Elf | `form.elf` | medium | tall 1x2 | Variant of the Human |
+| Orc | `form.orc` | large (`...humanoid.large`) | tall 1x2 | Variant of the Human |
+| Dwarf | `form.dwarf` | short (`...humanoid.short`) | standard 1x1 | Variant of the Human |
+| Gnome | `form.gnome` | short | standard 1x1 | Variant of the Human |
+| Halfling | `form.halfling` | short | standard 1x1 | Variant of the Human |
+
+- **Deferred:** **ogre** (and giant) are taken out of the first set for now. The large humanoid size is kept for the orc. They can come back later on that size. A note is in `data/bases/walker.humanoid.large.json`.
+- The five variants are **placeholders**: they reuse the Human's stats and skills so the data is complete and valid. Their looks, stats, skills, and presets are to be designed with Ziyue. Their earn recipes, bosses, and loot tables are placeholders too (same as the Human's pattern).
+- A variant can use another size node of the same body type, because it shares the humanoid rig and animations (the validator checks the subcategory). The size sets the footprint and hitbox.
+- Werewolf and fox-person (humanoids that can bite) wait for the tag model (section 3e).
 
 ## 4b. Body types (a tree)
 A **body type** is a node in a tree with three levels: **top category > subcategory > size**. A form declares one node.
@@ -471,8 +488,8 @@ Decided by Ziyue (applied in v0.50):
 
 ```
 base.walker                       Walker (active)
-  base.walker.humanoid            Humanoid, Red        <- Wanderer
-    .short .medium .large         dwarf, human, ogre
+  base.walker.humanoid            Humanoid, Red        <- Human
+    .short .medium .large         dwarf/gnome/halfling, human/elf, orc
   base.walker.canine              Canine, Green        <- Wolf, Ember Fox
     .small .medium                fox, wolf
   base.walker.feline (planned)    Feline, Green
@@ -509,7 +526,7 @@ Size ranges (`height` on a size node, in meters):
 | Size | Id | Basis | Average | Range (plus or minus 10 percent) | Note |
 |---|---|---|---|---|---|
 | Short humanoid | `base.walker.humanoid.short` | standing | 1.2 m | 1.08 to 1.32 m | Dwarf, gnome, halfling. About 65 percent of a human. |
-| Large humanoid | `base.walker.humanoid.large` | standing | 2.8 m | 2.52 to 3.08 m | Ogre, giant. About 1.5 times a human. |
+| Large humanoid | `base.walker.humanoid.large` | standing | 2.8 m | 2.52 to 3.08 m | Orc. About 1.5 times a human. Ogre and giant are deferred (Ziyue, 2026-11-29). |
 | Small canine | `base.walker.canine.small` | shoulder | 0.38 m | 0.34 to 0.42 m | Fox. Real fox shoulder height is about 0.35 to 0.40 m. |
 | Medium canine | `base.walker.canine.medium` | shoulder | 0.75 m | 0.68 to 0.83 m | Wolf. Real wolf shoulder height is about 0.70 to 0.80 m. |
 | Small feline | `base.walker.feline.small` | shoulder | 0.6 m | 0.54 to 0.66 m | Lynx. |

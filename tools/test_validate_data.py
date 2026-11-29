@@ -97,7 +97,7 @@ def main():
     results.append(case("two starters in one subcategory", "more than one starter",
         lambda d: edit(d / "forms/ember_fox.json", lambda f: f.update(starter=True, base="base.walker.canine.medium"))))
     results.append(case("active color with no starter", "has no starter form",
-        lambda d: edit(d / "forms/wanderer.json", lambda f: f.update(starter=False))))
+        lambda d: edit(d / "forms/human.json", lambda f: f.update(starter=False))))
     results.append(case("height range does not match the variation", "height min_m should be",
         lambda d: edit(d / "bases/walker.humanoid.medium.json", lambda b: b["height"].update(min_m=1.2))))
     results.append(case("height on a subcategory", "only a size has a height range",
@@ -133,30 +133,30 @@ def main():
     results.append(case("bad on_blocked value", "is not one of",
                         lambda d: edit(d / "presets" / "kite.json", lambda m: m["rules"][0].update({"on_blocked": "sulk"}))))
     def add_variant(d, **kw):
-        form = json.loads((d / "forms" / "wanderer.json").read_text())
-        form.update({"id": "form.test_variant", "name": "Test Variant", "variant_of": "form.wanderer", "starter": False,
+        form = json.loads((d / "forms" / "human.json").read_text())
+        form.update({"id": "form.test_variant", "name": "Test Variant", "variant_of": "form.human", "starter": False,
                      "unlock": {"type": "free"}, "default_skin": "skin.test_variant.default"})
         form.pop("limited", None)
         form.update(kw)
         (d / "forms" / "test_variant.json").write_text(json.dumps(form, indent=2) + "\n")
-        skin = json.loads((d / "skins" / "wanderer.default.json").read_text())
+        skin = json.loads((d / "skins" / "human.default.json").read_text())
         skin.update({"id": "skin.test_variant.default", "name": "Test Variant"})
         (d / "skins" / "test_variant.default.json").write_text(json.dumps(skin, indent=2) + "\n")
     results.append(case("variant with the same look as its base", "its own default_skin",
-                        lambda d: add_variant(d, variant_of="form.wanderer", default_skin="skin.wanderer.default")))
+                        lambda d: add_variant(d, variant_of="form.human", default_skin="skin.human.default")))
     results.append(case("variant of an unknown form", "unknown form form.nobody",
                         lambda d: add_variant(d, variant_of="form.nobody")))
-    results.append(case("variant on a different body type", "same body type node",
-                        lambda d: add_variant(d, base="base.walker.humanoid.large")))
+    results.append(case("variant on a different body type", "same body type subcategory",
+                        lambda d: add_variant(d, base="base.walker.canine.medium")))
     results.append(case("variant of a variant", "not on itself or on another variant",
                         lambda d: add_variant(d, variant_of="form.test_variant")))
     results.append(case("variant that sets its own model", "inherits model",
                         lambda d: add_variant(d, model="/x/y")))
     def skill_with_ability(d, ability):
-        sk = json.loads((d / "skills" / "wanderer.basic.json").read_text()) if (d / "skills" / "wanderer.basic.json").exists() else None
+        sk = json.loads((d / "skills" / "human.basic.json").read_text()) if (d / "skills" / "human.basic.json").exists() else None
         return sk
     def human_skill_ability(d, ability):
-        form = json.loads((d / "forms" / "wanderer.json").read_text())
+        form = json.loads((d / "forms" / "human.json").read_text())
         sid = form["skills"][0]
         f = next(p for p in (d / "skills").glob("*.json") if json.loads(p.read_text())["id"] == sid)
         edit(f, lambda m: m.update({"ability": ability}))
@@ -169,9 +169,9 @@ def main():
     results.append(case("body type allows an unknown ability", "allows unknown ability",
                         lambda d: edit(d / "body_type_abilities.json", lambda m: m["body_types"][0]["allowed"].append("laser_eyes"))))
     results.append(case("extra tag that needs approval, not approved", "needs approval by Ziyue Li",
-                        lambda d: edit(d / "forms" / "wanderer.json", lambda m: m.update({"extra_tags": [{"tag": "jaws", "approved_by": "Claude"}]}))))
+                        lambda d: edit(d / "forms" / "human.json", lambda m: m.update({"extra_tags": [{"tag": "jaws", "approved_by": "Claude"}]}))))
     results.append(case("extra tag that does not exist", "extra tag laser is unknown",
-                        lambda d: edit(d / "forms" / "wanderer.json", lambda m: m.update({"extra_tags": [{"tag": "laser"}]}))))
+                        lambda d: edit(d / "forms" / "human.json", lambda m: m.update({"extra_tags": [{"tag": "laser"}]}))))
     results.append(case("ability requiring an unknown tag", "requires unknown tag",
                         lambda d: edit(d / "body_type_abilities.json", lambda m: m["abilities"][0].update({"requires_all": ["magic_hands"]}))))
     results.append(case("allowed list that does not match the tags", "does not match its tags",

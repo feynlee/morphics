@@ -3,7 +3,7 @@
   "name": "Medium humanoid",
   "parent": "base.walker.humanoid",
   "status": "active",
-  "examples": "Human, orc, elf",
+  "examples": "Human, elf",
   "height": {
     "basis": "standing",
     "reference_m": {
@@ -14,5 +14,5 @@
     "min_m": 1.51,
     "max_m": 2.01
   },
-  "footprint": "standard"
+  "footprint": "tall"
 }

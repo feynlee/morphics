@@ -1,7 +1,7 @@
 {
-  "id": "skin.wanderer.default",
-  "base": "base.walker.humanoid.medium",
-  "name": "Wanderer",
+  "id": "skin.halfling.default",
+  "base": "base.walker.humanoid.short",
+  "name": "Halfling",
   "look": {
     "material_instance": "",
     "vfx_set": ""

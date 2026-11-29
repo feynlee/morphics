@@ -604,10 +604,10 @@ def main():
                 continue
             if parent_id == fid or (vr["parent_must_not_be_variant"] and parent.get("variant_of")):
                 errors.append(f"{fid}: a variant must be based on a base form, not on itself or on another variant")
-            if vr["same_body_type_node"] and form.get("base") != parent.get("base"):
-                errors.append(f"{fid}: a variant must use the same body type node as its base form {parent_id}")
+            if vr["same_subcategory"] and form.get("base") in bases and parent.get("base") in bases and subcategory_of(bases, form["base"]) != subcategory_of(bases, parent["base"]):
+                errors.append(f"{fid}: a variant must use the same body type subcategory as its base form {parent_id}")
             for key in vr["inherits"]:
-                if key in form and key != "base" and form[key] != parent.get(key):
+                if key in form and form[key] != parent.get(key):
                     errors.append(f"{fid}: a variant inherits {key} from {parent_id} and cannot override it")
             for key in vr["must_differ"]:
                 if form.get(key) == parent.get(key):

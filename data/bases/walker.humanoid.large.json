@@ -3,7 +3,7 @@
   "name": "Large humanoid",
   "parent": "base.walker.humanoid",
   "status": "active",
-  "examples": "Ogre, giant",
+  "examples": "Orc",
   "height": {
     "basis": "standing",
     "reference_m": {
@@ -13,5 +13,6 @@
     "min_m": 2.52,
     "max_m": 3.08
   },
-  "footprint": "tall"
+  "footprint": "tall",
+  "deferred": "Ogre and giant are deferred (Ziyue, 2026-11-29). They can come back on this size later."
 }

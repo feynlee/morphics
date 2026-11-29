@@ -30,15 +30,45 @@
     "loot_table": "loot.boss.stone_tortoise.materials"
   },
   {
-    "boss": "boss.wanderer",
-    "form_id": "form.wanderer",
+    "boss": "boss.human",
+    "form_id": "form.human",
     "roll_chance_solo": 0.2,
-    "loot_table": "loot.boss.wanderer.materials"
+    "loot_table": "loot.boss.human.materials"
   },
   {
     "boss": "boss.wolf",
     "form_id": "form.wolf",
     "roll_chance_solo": 0.2,
     "loot_table": "loot.boss.wolf.materials"
+  },
+  {
+    "boss": "boss.dwarf",
+    "form_id": "form.dwarf",
+    "roll_chance_solo": 0.2,
+    "loot_table": "loot.boss.dwarf.materials"
+  },
+  {
+    "boss": "boss.gnome",
+    "form_id": "form.gnome",
+    "roll_chance_solo": 0.2,
+    "loot_table": "loot.boss.gnome.materials"
+  },
+  {
+    "boss": "boss.halfling",
+    "form_id": "form.halfling",
+    "roll_chance_solo": 0.2,
+    "loot_table": "loot.boss.halfling.materials"
+  },
+  {
+    "boss": "boss.elf",
+    "form_id": "form.elf",
+    "roll_chance_solo": 0.2,
+    "loot_table": "loot.boss.elf.materials"
+  },
+  {
+    "boss": "boss.orc",
+    "form_id": "form.orc",
+    "roll_chance_solo": 0.2,
+    "loot_table": "loot.boss.orc.materials"
   }
 ]

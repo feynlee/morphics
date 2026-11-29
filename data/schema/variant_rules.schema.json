@@ -5,7 +5,7 @@
   "additionalProperties": false,
   "required": [
     "parent_must_not_be_variant",
-    "same_body_type_node",
+    "same_subcategory",
     "inherits",
     "may_override",
     "must_differ"
@@ -15,9 +15,6 @@
       "type": "string"
     },
     "parent_must_not_be_variant": {
-      "type": "boolean"
-    },
-    "same_body_type_node": {
       "type": "boolean"
     },
     "inherits": {
@@ -39,6 +36,9 @@
       "items": {
         "type": "string"
       }
+    },
+    "same_subcategory": {
+      "type": "boolean"
     }
   }
 }

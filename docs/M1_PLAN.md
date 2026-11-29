@@ -6,7 +6,7 @@ Goal: one arena, 3 forms, the morph action, Steam login. No store.
 
 ## Proof of concept scope (Ziyue, 2026-11-26)
 First we build a proof of concept with three forms, one per top group of the body-type tree:
-- **Humanoid:** a human (`base.walker.humanoid.medium`, form Wanderer, which may become a plain Human). Red.
+- **Humanoid:** a human (`base.walker.humanoid.medium`, form Human). Red.
 - **Beast:** a canine (`base.walker.canine.medium`, form Wolf). Green.
 - **Winged:** a hawk (`base.flyer.flier.medium`, form Hawk). Yellow.
 
@@ -23,7 +23,7 @@ Build order after the proof of concept (Ziyue): **Feline next, then Shark**. The
   3. `python tools/build_datatable.py` writes `Content/Data/Generated/Forms.json`.
   4. Import that file in the editor as a Data Table (row type `MorphFormRow`).
 - CI (`.github/workflows/data.yml`) runs steps 2 and 3 on each PR.
-- a body-type tree (`data/bases`: 3 top categories, 12 subcategories and their sizes) and 8 placeholder forms with original names: four plain starters (Wanderer, Wolf, Hawk, Raptor), three farmable variants (Ember Fox, Stone Tortoise, Gale Heron), and one limited pass morph (Prism Stag).
+- a body-type tree (`data/bases`: 3 top categories, 12 subcategories and their sizes) and 8 placeholder forms with original names: four plain starters (Human, Wolf, Hawk, Raptor), three farmable variants (Ember Fox, Stone Tortoise, Gale Heron), and one limited pass morph (Prism Stag).
 - M1 note: Hawk and Raptor use planned bases, so they are data only in M1. Playable M1 forms need the humanoid and beast bases.
 
 ## Not verified yet
@@ -32,7 +32,7 @@ Build order after the proof of concept (Ziyue): **Feline next, then Shark**. The
 - The Data Table import was NOT tested in the editor.
 
 ## Opening in M1
-M1 includes a minimal setup scene: a short spirit intro (no gameplay), a starter picker with the two active starters (Wanderer for humanoid, Wolf for beast), and inhabitation. Gameplay then starts in the chosen form and unlocks morph. Flier and Raptor starters wait until those subcategories are active. See `DESIGN.md` section 3a.
+M1 includes a minimal setup scene: a short spirit intro (no gameplay), a starter picker with the two active starters (Human for humanoid, Wolf for beast), and inhabitation. Gameplay then starts in the chosen form and unlocks morph. Flier and Raptor starters wait until those subcategories are active. See `DESIGN.md` section 3a.
 
 ## Next tasks (need the editor)
 1. Compile and open the project.
