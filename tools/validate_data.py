@@ -585,6 +585,37 @@ def main():
     if listed != preset_ids:
         errors.append("data/battle_rules.json: the presets list must match the built-in files in data/presets")
 
+    vr = json.loads((DATA / "variant_rules.json").read_text())
+    vr_schema = json.loads((DATA / "schema" / "variant_rules.schema.json").read_text())
+    vr_errors = [e.message for e in Draft202012Validator(vr_schema).iter_errors(vr)]
+    errors.extend(f"data/variant_rules.json: {m}" for m in vr_errors)
+    if not vr_errors:
+        overlap = set(vr["inherits"]) & set(vr["may_override"])
+        if overlap:
+            errors.append(f"data/variant_rules.json: a field cannot be both inherited and overridable: {sorted(overlap)}")
+        for form in forms.values():
+            parent_id = form.get("variant_of")
+            if parent_id is None:
+                continue
+            fid = form["id"]
+            parent = forms.get(parent_id)
+            if parent is None:
+                errors.append(f"{fid}: variant_of names unknown form {parent_id}")
+                continue
+            if parent_id == fid or (vr["parent_must_not_be_variant"] and parent.get("variant_of")):
+                errors.append(f"{fid}: a variant must be based on a base form, not on itself or on another variant")
+            if vr["same_body_type_node"] and form.get("base") != parent.get("base"):
+                errors.append(f"{fid}: a variant must use the same body type node as its base form {parent_id}")
+            for key in vr["inherits"]:
+                if key in form and key != "base" and form[key] != parent.get(key):
+                    errors.append(f"{fid}: a variant inherits {key} from {parent_id} and cannot override it")
+            for key in vr["must_differ"]:
+                if form.get(key) == parent.get(key):
+                    errors.append(f"{fid}: a variant must have its own {key}, different from {parent_id}")
+            for key in form:
+                if key not in vr["may_override"] and key not in vr["inherits"] and key not in ("id", "variant_of"):
+                    errors.append(f"{fid}: a variant cannot set {key} (see data/variant_rules.json)")
+
     tree = json.loads((DATA / "skill_tree.json").read_text())
     tree_schema = json.loads((DATA / "schema" / "skill_tree.schema.json").read_text())
     for err in Draft202012Validator(tree_schema).iter_errors(tree):

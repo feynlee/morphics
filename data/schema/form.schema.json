@@ -238,6 +238,19 @@
     "tree_start": {
       "type": "string",
       "description": "Node on the shared skill tree where this form starts. Pending the final tree design."
+    },
+    "variant_of": {
+      "type": "string",
+      "description": "Id of the base form this form is a variant of. The variant reuses the base form's body type, sprite set, and animations, and may override the look, stats, skills, passives, and presets (data/variant_rules.json)."
+    },
+    "presets": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^preset\\."
+      },
+      "uniqueItems": true,
+      "description": "Built-in battle presets this form offers."
     }
   }
 }

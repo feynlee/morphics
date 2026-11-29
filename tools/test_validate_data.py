@@ -132,6 +132,26 @@ def main():
                         lambda d: edit(d / "battle_rules.json", lambda m: m["player_presets"].update({"default_on_blocked": "wait"}))))
     results.append(case("bad on_blocked value", "is not one of",
                         lambda d: edit(d / "presets" / "kite.json", lambda m: m["rules"][0].update({"on_blocked": "sulk"}))))
+    def add_variant(d, **kw):
+        form = json.loads((d / "forms" / "wanderer.json").read_text())
+        form.update({"id": "form.test_variant", "name": "Test Variant", "variant_of": "form.wanderer", "starter": False,
+                     "unlock": {"type": "free"}, "default_skin": "skin.test_variant.default"})
+        form.pop("limited", None)
+        form.update(kw)
+        (d / "forms" / "test_variant.json").write_text(json.dumps(form, indent=2) + "\n")
+        skin = json.loads((d / "skins" / "wanderer.default.json").read_text())
+        skin.update({"id": "skin.test_variant.default", "name": "Test Variant"})
+        (d / "skins" / "test_variant.default.json").write_text(json.dumps(skin, indent=2) + "\n")
+    results.append(case("variant with the same look as its base", "its own default_skin",
+                        lambda d: add_variant(d, variant_of="form.wanderer", default_skin="skin.wanderer.default")))
+    results.append(case("variant of an unknown form", "unknown form form.nobody",
+                        lambda d: add_variant(d, variant_of="form.nobody")))
+    results.append(case("variant on a different body type", "same body type node",
+                        lambda d: add_variant(d, base="base.walker.humanoid.large")))
+    results.append(case("variant of a variant", "not on itself or on another variant",
+                        lambda d: add_variant(d, variant_of="form.test_variant")))
+    results.append(case("variant that sets its own model", "inherits model",
+                        lambda d: add_variant(d, model="/x/y")))
     results.append(case("option names an unknown target", "unknown target",
                         lambda d: edit(d / "battle_options.json", lambda m: m["options"][0]["allowed_targets"].append("moon"))))
     results.append(case("option that skips the cooldown", "True was expected",

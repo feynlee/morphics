@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Form variant rules",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "parent_must_not_be_variant",
+    "same_body_type_node",
+    "inherits",
+    "may_override",
+    "must_differ"
+  ],
+  "properties": {
+    "note": {
+      "type": "string"
+    },
+    "parent_must_not_be_variant": {
+      "type": "boolean"
+    },
+    "same_body_type_node": {
+      "type": "boolean"
+    },
+    "inherits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "may_override": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "must_differ": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

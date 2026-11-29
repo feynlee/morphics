@@ -1,0 +1,30 @@
+{
+  "note": "Base-plus-variants rule for forms. Decided by Ziyue 2026-11-29: a base form (a base body and a shared animation set) can have variants that reuse them and override the look, stats, move set, and presets. A variant is a form with variant_of set to its base form's id. The list of variants is the set of forms that have variant_of.",
+  "parent_must_not_be_variant": true,
+  "same_body_type_node": true,
+  "inherits": [
+    "base",
+    "model",
+    "hitbox"
+  ],
+  "may_override": [
+    "name",
+    "lore",
+    "role",
+    "rarity",
+    "base_stats",
+    "skills",
+    "extra_animations",
+    "passives",
+    "presets",
+    "default_skin",
+    "unlock",
+    "starter",
+    "limited",
+    "market_override",
+    "tree_start"
+  ],
+  "must_differ": [
+    "default_skin"
+  ]
+}

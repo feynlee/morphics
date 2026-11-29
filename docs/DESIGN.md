@@ -346,6 +346,20 @@ New forms mostly recombine these blocks.
 
 A JSON schema checks every data file in CI before import.
 
+### Base forms and variants (decided by Ziyue, 2026-11-29)
+Ziyue's direction: **build a base human model first. Variations then come from it.** Each variation has a different look and its own stats and move set.
+
+**Rule:** a **base form** is a form with a full **base body** (its sprite set, hitbox, and shared animation set from its body-type node) and a set of built-in presets. A **variant** is another form that **reuses the base form's body and animations** and **overrides the look, stats, move set, and presets**.
+- A variant is a normal form with one extra field, `variant_of`, set to the base form's id. Everything else follows the normal form rules (unlock, rarity, skills, and so on).
+- **Inherited, cannot be overridden** (`inherits` in `data/variant_rules.json`): `base` (the body-type node), `model` (sprite set), and `hitbox`. A variant is always the same body, so the shared animations, skins made for that body type, and the hitbox work on it.
+- **Can be overridden** (`may_override`): name, lore, role, rarity, `base_stats`, `skills` (the move set), `extra_animations` (signature moves the variant adds on top of the shared set), `passives`, `presets`, `default_skin` (the look), unlock, starter, limited, market override, and skill-tree start.
+- A variant **must have its own look** (`must_differ: default_skin`), so each variant reads as a different character.
+- **One level only:** a variant is based on a base form, not on another variant. This keeps lookups simple.
+- **The variant list is data:** the variants are the forms with `variant_of`. The rules are in `data/variant_rules.json`, and the validator enforces them (real base form, same body-type node, not a variant of a variant, no overridden inherited field, a different look).
+- **First base form: the human.** The Wanderer form on `base.walker.humanoid.medium` is the base human. Human variants (different jobs, outfits, and builds) reuse its body and animations and add their own look, stats, skills, and presets. Names and designs are original and made together with Ziyue.
+- Balance: variants follow section 5. A variant is a different style, not a stronger version of the base.
+- Art: the base body and its animations are the big cost. A variant costs a new look (a palette and a few overlay sprites, section 2c) plus any signature animations for its own skills. A variant whose body must really change (for example a much larger build) is not a variant. It is a form on a different size node.
+
 ## 4b. Body types (a tree)
 A **body type** is a node in a tree with three levels: **top category > subcategory > size**. A form declares one node.
 A new form is a new look plus skills on an existing subcategory, not a new animation set.
