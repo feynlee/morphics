@@ -1,12 +1,11 @@
-extends SceneTree
+extends Node
 ## Grid movement tests: one tile, one unit, for 1x1, 1x2 (tall) and 2x1 (long) footprints.
-## Run (needs Godot 4.3+; run once with --import first if the project was never opened):
-##   godot --headless --path . -s tests/test_grid_movement.gd
+## Run as a scene, so the Data autoload exists (needs Godot 4.3+; run once with --import first):
+##   godot --headless --path . res://tests/test_grid_movement.tscn
 ## Exit code 0 means all checks passed.
 
 var _fails: int = 0
 var _checks: int = 0
-var _data: Node = null
 
 
 func _check(cond: bool, label: String) -> void:
@@ -18,17 +17,11 @@ func _check(cond: bool, label: String) -> void:
 		print("FAIL  ", label)
 
 
-func _initialize() -> void:
-	# Autoloads are not known to the compiler in a -s script, so use the node at run time.
-	_data = root.get_node_or_null("/root/Data")
-	if _data == null:
-		print("FAIL  autoload Data is not loaded")
-		quit(1)
-		return
+func _ready() -> void:
 	_test_occupancy()
 	await _test_battle()
 	print("%d checks, %d failed" % [_checks, _fails])
-	quit(1 if _fails > 0 else 0)
+	get_tree().quit(1 if _fails > 0 else 0)
 
 
 func _test_occupancy() -> void:
@@ -62,18 +55,18 @@ func _setup(b: Node, form_a: String, anchor_a: Vector2i, form_b: String, anchor_
 func _test_battle() -> void:
 	var scene: PackedScene = load("res://scenes/battle.tscn")
 	var b: Node = scene.instantiate()
-	root.add_child(b)
-	await process_frame
-	await process_frame
+	get_tree().root.add_child(b)
+	await get_tree().process_frame
+	await get_tree().process_frame
 	b.set_physics_process(false)     # no preset ticks and no key input, only the units' own step timers
 	b.new_battle(7)
 	b.obstacles.clear()
 	b.interactables.clear()
 	b._blocked.clear()
 
-	_check(_data.footprint_tiles("form.human") == Vector2i(1, 2), "footprint from data: human is tall 1x2")
-	_check(_data.footprint_tiles("form.wolf") == Vector2i(2, 1), "footprint from data: wolf is long 2x1")
-	_check(_data.footprint_tiles("form.hawk") == Vector2i(1, 1), "footprint from data: hawk is standard 1x1")
+	_check(Data.footprint_tiles("form.human") == Vector2i(1, 2), "footprint from data: human is tall 1x2")
+	_check(Data.footprint_tiles("form.wolf") == Vector2i(2, 1), "footprint from data: wolf is long 2x1")
+	_check(Data.footprint_tiles("form.hawk") == Vector2i(1, 1), "footprint from data: hawk is standard 1x1")
 
 	# Two single tile units into the same tile.
 	var p: Array = _setup(b, "form.hawk", Vector2i(4, 2), "form.hawk", Vector2i(6, 2))
@@ -110,13 +103,13 @@ func _test_battle() -> void:
 	p = _setup(b, "form.hawk", Vector2i(0, 0), "form.wolf", Vector2i(5, 2))
 	_check(p[1].try_start_step(Vector2i.RIGHT), "long 2x1 steps right when the next tile is free")
 	_check(b.occupancy.held_cells().size() == 4, "while stepping, the long unit holds 3 tiles (+1 hawk)")
-	await create_timer(0.5).timeout
+	await get_tree().create_timer(0.5).timeout
 	_check(b.occupancy.held_cells().size() == 3, "after the step, the long unit holds 2 tiles again (+1 hawk)")
 	_check(not b.occupancy.is_free(Vector2i(7, 2)) and b.occupancy.is_free(Vector2i(5, 2)), "the old tile is released and the new tile is held")
 
 	p = _setup(b, "form.hawk", Vector2i(0, 0), "form.human", Vector2i(5, 2))
 	_check(p[1].try_start_step(Vector2i.DOWN), "tall 1x2 steps down when the next tile is free")
-	await create_timer(0.5).timeout
+	await get_tree().create_timer(0.5).timeout
 	_check(p[1].cell == Vector2i(5, 3), "tall unit arrived at its new anchor tile")
 
 	# A unit cannot step onto an obstacle.
