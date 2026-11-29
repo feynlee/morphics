@@ -3,7 +3,8 @@
 [ext_resource type="SpriteFrames" path="res://sprites/human/human_frames.tres" id="1"]
 
 [node name="Human" type="AnimatedSprite2D"]
+texture_filter = 1
 sprite_frames = ExtResource("1")
-animation = &"idle"
-autoplay = "idle"
-offset = Vector2(-80.0, -176.0)
+animation = &"idle_down"
+autoplay = "idle_down"
+offset = Vector2(0.0, -20.1)

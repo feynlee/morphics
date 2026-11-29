@@ -1,21 +1,37 @@
-# 2D Godot sprites (side view)
+# 2D Godot sprites (top-down, hard pixel art)
 
-Made from the 3D rigs and clips in `art/human`, `art/wolf` and `art/hawk`. Same shapes, colors and clips as the 3D version.
-Render: `python3 -I art/godot2d/render_sprites.py human|wolf|hawk` from the repo root. It needs the 3D `.blend` files in `art/*/out/`.
+Rules come from `docs/DESIGN.md` section 1b on PR #2: top-down 2D, 64 px base, hard pixel art, indexed color slots, footprint classes, Godot 4.
+All three forms are footprint `standard` (1 x 1 tile) and use a 96 px frame.
 
-Each form folder holds:
-- `<form>_sheet.png`: one row per clip, one column per frame. Transparent, dark outline. The creature faces right.
-- `<form>_frames.tres`: Godot 4 SpriteFrames, one animation per clip.
-- `<form>.tscn`: an AnimatedSprite2D with the offset set, so the node position is at the creature's feet.
-- `<form>_meta.json`: frame size, pixels per meter, clip frame counts and fps.
+How they are made: `render_sprites.py` loads the 3D rig and clips (`art/human`, `art/wolf`, `art/hawk`), renders each frame from a fixed camera
+that looks down at 55 degrees, reduces it to 96 px, snaps every pixel to the form's palette, and adds a 1 px outline. No anti-aliasing.
+Run from the repo root: `python3 -I art/godot2d/render_sprites.py human|wolf|hawk`.
+
+## Files per form
+- `<form>_sheet.png`: indexed PNG. Index 0 is transparent. One row per clip and direction, one column per frame.
+- `<form>_palette.json`: the color slots, plus one sample skin. A skin is a file with the same slot names and new colors.
+- `<form>_frames.tres`: Godot 4 SpriteFrames. Animation names are `<clip>_<direction>`, for example `walk_down_right`.
+- `<form>.tscn`: AnimatedSprite2D with nearest filter. The node position is at the creature's feet.
+- `<form>_meta.json`: frame size, pixels per meter, clips, directions.
+
+## Directions and clips
+- 8 directions for every clip: down, down_right, right, up_right, up, up_left, left, down_left. Five are rendered. The three left ones are mirrors of the right ones.
+  I used 8 (not 4) because walk and attack need to read in every direction. Mirroring keeps the cost to five renders.
+- Clips: idle (4 frames), walk (6), run (6), attack_basic (6), hit (3), death (6). Jump, fly and glide are dropped for top-down.
+- The 3D clips still hold jump, fly and glide if Ziyue wants them later (for example a Flyer layer).
+
+## Palette slots (skin = recolor the slots)
+- Wolf, 6 slots: outline, fur, fur_shade, belly, eyes, accent.
+- Hawk, 6 slots: outline, feather, feather_shade, cream, gold, dark.
+- Human, 8 slots: outline, skin, skin_shade, tunic, tunic_shade, trousers, brown, sash. Eight because clothes and skin need separate swaps. The design doc allows up to 12.
+Shading is two tones per main color (base and shade). Slot count is tunable in `PALETTES` in the script.
 
 ## Use in Godot 4
-1. Copy `art/godot2d/<form>/` to `res://sprites/<form>/` in the Godot project. The `.tres` and `.tscn` use those paths.
-2. Instance `<form>.tscn`. Call `play("walk")`. For facing left, set `flip_h = true`.
-3. Set the import filter to Linear (or Nearest for a pixel look).
+1. Copy `art/godot2d/<form>/` to `res://sprites/<form>/`. The `.tres` and `.tscn` use those paths.
+2. Instance `<form>.tscn` and call `play("walk_down")`. Pick the animation from the movement direction.
+3. For a skin, apply the palette with a palette-swap shader (index to color). The sheet is already indexed.
 
-Clips: idle, walk, run, jump, attack_basic, hit, death. The Hawk also has fly and glide. Loops: idle, walk, run, fly, glide.
-Scale: Human 160 px per meter, Wolf 160, Hawk 192 (see meta files). Use `pixels_per_meter` to match sizes.
-
-Not tested in the Godot editor yet (Godot is not installed in the build container). The `.tres` format follows Godot 4 text resources.
-Gaps: side view only (no top-down or 3/4 directions), no skill or morph clips.
+## Not done
+- Not opened in Godot yet (not installed in the build container). The `.tres` follows the Godot 4 text format.
+- These are auto-generated from 3D and are not hand-polished. Some frames need cleanup by eye: wolf run and attack touch the frame edge, and the hawk attack wings are wide.
+- No overlay sprites, skill or morph frames, and no palette-swap shader yet.

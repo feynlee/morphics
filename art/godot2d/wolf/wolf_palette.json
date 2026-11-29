@@ -1,0 +1,23 @@
+{
+  "form": "wolf",
+  "slots": {
+    "outline": "#262030",
+    "fur": "#99ADD9",
+    "fur_shade": "#6477B0",
+    "belly": "#F4F4FF",
+    "eyes": "#F2B52E",
+    "accent": "#F59CB0"
+  },
+  "note": "A skin is a file with the same slot names and new colors. Slot order is the PNG palette order (index 0 is transparent).",
+  "sample_skin": {
+    "name": "alt",
+    "slots": {
+      "outline": "#262030",
+      "fur": "#E58A4A",
+      "fur_shade": "#B25526",
+      "belly": "#FFE6C4",
+      "eyes": "#F2B52E",
+      "accent": "#7A3B2A"
+    }
+  }
+}

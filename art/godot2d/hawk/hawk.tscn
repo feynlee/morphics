@@ -3,7 +3,8 @@
 [ext_resource type="SpriteFrames" path="res://sprites/hawk/hawk_frames.tres" id="1"]
 
 [node name="Hawk" type="AnimatedSprite2D"]
+texture_filter = 1
 sprite_frames = ExtResource("1")
-animation = &"idle"
-autoplay = "idle"
-offset = Vector2(0.0, -176.6)
+animation = &"idle_down"
+autoplay = "idle_down"
+offset = Vector2(0.0, -13.1)
