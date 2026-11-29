@@ -582,6 +582,8 @@ Why this split: if one animation set had to suit very different animals, a wolf,
 
 **Beast footprint (Ziyue, 2026-11-29):** beasts are `long` (2x1) by default, which covers wolf, lion, and bear. Fox, cat, and skunk carry the `small` tag and are `standard` (1x1). The wolf moved from a 1x1 to the 2x1 medium canine node. The skunk has no base yet (to place). Tag names stay open.
 
+**Beast family tags (Ziyue, 2026-11-29):** fox and wolf get the `canine` tag. Cat and lion get the `feline` tag. These are added on top of the tags the forms already have. Fox keeps `small`. **Bear and skunk have no family tag yet** (Ziyue has none for them), so they keep only their existing tags. To decide with Ziyue. Cat and lion have no forms yet, so the `feline` tag is in `data/tags.json` and ready when they are made.
+
 Old ids (before v0.50) and where they went: `base.humanoid.*` became `base.walker.humanoid.*`. `base.quadruped.small` and `.medium` became `base.walker.canine.small` and `.medium`, except Prism Stag (`base.walker.hoofed.medium`). `base.quadruped.large` became `base.walker.shelled.large`. `base.bird.medium` became `base.flyer.flier.medium` (Hawk) and `base.flyer.wader.medium` (Gale Heron). `base.biped_dino.*` became `base.walker.raptor.medium` and `base.walker.tyrant.large`.
 
 Spectrum colors are set per subcategory (section 6). Several subcategories can share a color. Swimmer is Blue by decision. The first Swimmer subcategory is the **Shark** (Ziyue), `base.swimmer.shark`, with medium and large sizes. More swimmer subcategories come later.

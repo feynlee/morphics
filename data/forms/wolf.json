@@ -47,5 +47,10 @@
     }
   },
   "starter": true,
-  "tree_start": "node.strike_1"
+  "tree_start": "node.strike_1",
+  "extra_tags": [
+    {
+      "tag": "canine"
+    }
+  ]
 }

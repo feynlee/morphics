@@ -40,6 +40,18 @@
       "needs_approval": false
     },
     {
+      "id": "canine",
+      "group": "body_class",
+      "description": "Beast family: canine. Carried by fox and wolf (Ziyue, 2026-11-29). Added on top of the tags a form already has.",
+      "needs_approval": false
+    },
+    {
+      "id": "feline",
+      "group": "body_class",
+      "description": "Beast family: feline. Carried by cat and lion (Ziyue, 2026-11-29). Added on top of the tags a form already has.",
+      "needs_approval": false
+    },
+    {
       "id": "hands",
       "group": "body_part",
       "description": "Hands that can hold things.",
