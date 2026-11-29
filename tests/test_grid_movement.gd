@@ -6,6 +6,7 @@ extends SceneTree
 
 var _fails: int = 0
 var _checks: int = 0
+var _data: Node = null
 
 
 func _check(cond: bool, label: String) -> void:
@@ -18,6 +19,12 @@ func _check(cond: bool, label: String) -> void:
 
 
 func _initialize() -> void:
+	# Autoloads are not known to the compiler in a -s script, so use the node at run time.
+	_data = root.get_node_or_null("/root/Data")
+	if _data == null:
+		print("FAIL  autoload Data is not loaded")
+		quit(1)
+		return
 	_test_occupancy()
 	await _test_battle()
 	print("%d checks, %d failed" % [_checks, _fails])
@@ -64,9 +71,9 @@ func _test_battle() -> void:
 	b.interactables.clear()
 	b._blocked.clear()
 
-	_check(Data.footprint_tiles("form.human") == Vector2i(1, 2), "footprint from data: human is tall 1x2")
-	_check(Data.footprint_tiles("form.wolf") == Vector2i(2, 1), "footprint from data: wolf is long 2x1")
-	_check(Data.footprint_tiles("form.hawk") == Vector2i(1, 1), "footprint from data: hawk is standard 1x1")
+	_check(_data.footprint_tiles("form.human") == Vector2i(1, 2), "footprint from data: human is tall 1x2")
+	_check(_data.footprint_tiles("form.wolf") == Vector2i(2, 1), "footprint from data: wolf is long 2x1")
+	_check(_data.footprint_tiles("form.hawk") == Vector2i(1, 1), "footprint from data: hawk is standard 1x1")
 
 	# Two single tile units into the same tile.
 	var p: Array = _setup(b, "form.hawk", Vector2i(4, 2), "form.hawk", Vector2i(6, 2))

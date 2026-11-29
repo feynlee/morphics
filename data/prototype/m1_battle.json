@@ -161,5 +161,7 @@
     "grid_overlay_key": "G",
     "grid_overlay_default": false
   },
-  "sprites_note": "sprite_scale multiplies the sprite. Camera angle and pixels per meter are in sprites/<form>/<form>_meta.json (render settings). Placeholder 1.0 until the art is checked in game."
+  "sprites_note": "sprite_scale multiplies the sprite. Camera angle and pixels per meter are in sprites/<form>/<form>_meta.json (render settings). Placeholder 1.0 until the art is checked in game.",
+  "start_delay_s": 3,
+  "start_delay_note": "Seconds before the fight starts, so the player is not hit while the window opens. Placeholder."
 }

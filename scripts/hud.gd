@@ -73,6 +73,8 @@ func _draw() -> void:
 
 
 func _banner(view: Vector2) -> void:
+	if battle.start_left > 0.0:
+		draw_string(ThemeDB.fallback_font, Vector2(0, view.y / 2.0 + 10), "Get ready  %d" % int(ceilf(battle.start_left)), HORIZONTAL_ALIGNMENT_CENTER, view.x, 32, Color(1, 1, 1, 0.9))
 	if battle.over:
 		draw_rect(Rect2(0, view.y / 2.0 - 40, view.x, 80), Color(0, 0, 0, 0.7))
 		var win: bool = battle.result == "VICTORY"

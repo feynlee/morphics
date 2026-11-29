@@ -26,6 +26,7 @@ var _blocked: Dictionary = {}           # Vector2i -> true (obstacles and solid 
 var occupancy: GridOccupancy = GridOccupancy.new()   # one tile, one unit
 var debug_grid: bool = false
 var _msg_cd: float = 0.0
+var start_left: float = 0.0              # countdown before the fight starts
 
 
 func _ready() -> void:
@@ -89,6 +90,7 @@ func new_battle(new_seed: int) -> void:
 	fx.clear()
 	_msg_cd = 0.0
 	occupancy.clear()
+	start_left = float(Data.proto.get("start_delay_s", 0))
 	debug_grid = bool(Data.proto.get("debug", {}).get("grid_overlay_default", false))
 
 	var gen: Dictionary = MapGen.generate(Data.rules, Data.proto, seed_value)
@@ -463,6 +465,9 @@ func float_text(pos: Vector2, text: String, color: Color) -> void:
 func _physics_process(delta: float) -> void:
 	_msg_cd = maxf(0.0, _msg_cd - delta)
 	if over or player == null:
+		return
+	if start_left > 0.0:
+		start_left -= delta
 		return
 	if player.is_auto:
 		player.runner.tick(delta)
