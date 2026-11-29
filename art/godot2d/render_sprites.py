@@ -23,7 +23,8 @@ from mathutils import Vector
 from PIL import Image, ImageFilter, ImageChops
 
 FRAME = 96            # standard footprint frame (design doc: 64 to 96 px)
-SS = 4                # render at 4x, then reduce to the pixel grid
+VF = 192              # virtual frame (px) used to measure every pose; the final crop is fitted to all poses
+SS = 3                # render at 3x the virtual frame, then reduce
 ELEV = math.radians(55)   # camera looks down at 55 degrees (top-down from above and in front)
 FORMS = {
     # ppm: pixels per meter. ch: world height the camera centers on.
@@ -90,13 +91,16 @@ w.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.7
 scene.world = w
 scene.view_settings.view_transform = "Standard"
 
-res = FRAME * SS
+res = VF * SS
+# pivot: the creature turns around the center of its rest footprint, so every direction stays centered
+bb = [Vector(o.matrix_world @ Vector(c)) for o in arm.children if o.type == "MESH" for c in o.bound_box]
+PIV = Vector(((min(v.x for v in bb) + max(v.x for v in bb)) / 2, (min(v.y for v in bb) + max(v.y for v in bb)) / 2, 0))
 cam = bpy.data.cameras.new("TopDown")
 cam.type = "ORTHO"
-cam.ortho_scale = FRAME / cfg["ppm"]
+cam.ortho_scale = VF / cfg["ppm"]
 co = bpy.data.objects.new("TopDown", cam)
 scene.collection.objects.link(co)
-tgt = Vector((0, 0, cfg["ch"]))
+tgt = Vector((PIV.x, PIV.y, cfg["ch"]))
 fwd = Vector((0, math.cos(ELEV), -math.sin(ELEV)))      # camera looks north and down
 co.location = tgt - fwd * 10
 co.rotation_euler = fwd.to_track_quat("-Z", "Y").to_euler()
@@ -112,12 +116,11 @@ scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGBA"
 # feet pixel: world origin projected on the frame (screen up = (0, sin e, cos e))
 dot = -cfg["ch"] * math.cos(ELEV)
-origin = (FRAME / 2, FRAME / 2 - dot * cfg["ppm"])
+vorigin = (VF / 2, VF / 2 - dot * cfg["ppm"])      # feet pixel in the virtual frame
 
 
 def to_pixel(im):
-    """4x render -> 96 px, hard edges, indexed to the palette, with a 1 px outline."""
-    im = im.resize((FRAME, FRAME), Image.BOX)
+    """96 px RGBA crop -> hard edges, indexed to the palette, with a 1 px outline."""
     px = im.load()
     out = Image.new("P", (FRAME, FRAME), 0)
     op = out.load()
@@ -169,17 +172,55 @@ for name in actions:
     for d, (dx, dy) in DIRS.items():
         if d in MIRROR:
             continue
-        arm.rotation_euler = (0, 0, math.atan2(-dx, dy))
+        th = math.atan2(-dx, dy)
+        arm.rotation_euler = (0, 0, th)
+        c_, s_ = math.cos(th), math.sin(th)
+        base_loc = Vector((PIV.x - (c_ * PIV.x - s_ * PIV.y), PIV.y - (s_ * PIV.x + c_ * PIV.y), 0))   # keep the pivot fixed
         for c in range(n):
             u = c / n if loop else c / (n - 1)
             scene.frame_set(int(round(f0 + (f1 - f0) * u)))
+            # Sprites stay in place (the game moves the node): cancel the clip's root travel.
+            arm.location = base_loc
+            bpy.context.view_layer.update()
+            if name == "death":
+                # a falling body is re-centered on the footprint, so it stays inside the frame
+                dg = bpy.context.evaluated_depsgraph_get()
+                pts = []
+                for o in arm.children:
+                    if o.type == "MESH":
+                        eo = o.evaluated_get(dg)
+                        me = eo.to_mesh()
+                        pts += [eo.matrix_world @ v.co for v in me.vertices]
+                        eo.to_mesh_clear()
+                cxy = Vector(((min(p.x for p in pts) + max(p.x for p in pts)) / 2, (min(p.y for p in pts) + max(p.y for p in pts)) / 2, 0))
+                arm.location = base_loc - (cxy - PIV)
+            else:
+                rb = arm.pose.bones["root"]
+                dl = rb.head - rb.bone.head_local
+                wd = arm.matrix_world.to_3x3() @ dl
+                arm.location = base_loc - Vector((wd.x, wd.y, 0))
             scene.render.filepath = tmp
             bpy.ops.render.render(write_still=True)
-            rendered[(name, d, c)] = to_pixel(Image.open(tmp).convert("RGBA"))
+            rendered[(name, d, c)] = Image.open(tmp).convert("RGBA").resize((VF, VF), Image.BOX)
     for d, src in MIRROR.items():
         for c in range(n):
             rendered[(name, d, c)] = rendered[(name, src, c)].transpose(Image.FLIP_LEFT_RIGHT)
     print("clip", name)
+# one crop for every frame of the form, so nothing is cut off and nothing jitters
+xs0, xs1, ys0, ys1 = VF, 0, VF, 0
+for im in rendered.values():
+    bb_ = im.split()[3].point(lambda v: 255 if v >= 128 else 0).getbbox()
+    if bb_:
+        xs0, ys0, xs1, ys1 = min(xs0, bb_[0]), min(ys0, bb_[1]), max(xs1, bb_[2]), max(ys1, bb_[3])
+half = max(vorigin[0] - xs0, xs1 - vorigin[0])
+E = max(FRAME, 2 * half + 8, (ys1 - ys0) + 8)                  # window size in virtual pixels
+cx0, cy0 = vorigin[0] - E / 2, (ys0 + ys1) / 2 - E / 2
+box = (round(cx0), round(cy0), round(cx0 + E), round(cy0 + E))
+EFF_PPM = cfg["ppm"] * FRAME / E
+origin = ((vorigin[0] - box[0]) * FRAME / E, (vorigin[1] - box[1]) * FRAME / E)
+print("fit", form, "window", E, "effective ppm", round(EFF_PPM, 1))
+for (name, d, c), im in list(rendered.items()):
+    rendered[(name, d, c)] = to_pixel(im.crop(box).resize((FRAME, FRAME), Image.BOX))
 for ri, (name, d) in enumerate(rows):
     for c in range(CLIPS[name][0]):
         sheet.paste(rendered[(name, d, c)], (c * FRAME, ri * FRAME))
@@ -209,7 +250,7 @@ open(os.path.join(OUT, f"{form}.tscn"), "w").write(
     f'[node name="{form.capitalize()}" type="AnimatedSprite2D"]\ntexture_filter = 1\nsprite_frames = ExtResource("1")\n'
     f'animation = &"idle_down"\nautoplay = "idle_down"\noffset = Vector2({off[0]:.1f}, {off[1]:.1f})\n')
 json.dump({"form": form, "view": "top-down", "camera_elevation_deg": 55, "footprint": "standard", "frame_px": [FRAME, FRAME],
-           "pixels_per_meter": cfg["ppm"], "origin_px": list(origin), "directions": list(DIRS), "mirrored": MIRROR,
+           "pixels_per_meter": EFF_PPM, "origin_px": list(origin), "directions": list(DIRS), "mirrored": MIRROR,
            "colors": len(slots), "clips": {n: {"frames": CLIPS[n][0], "fps": CLIPS[n][1], "loop": CLIPS[n][2]} for n in actions}},
           open(os.path.join(OUT, f"{form}_meta.json"), "w"), indent=2)
 print("done", form, sheet.size)
