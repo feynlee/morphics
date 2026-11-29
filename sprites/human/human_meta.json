@@ -2,15 +2,15 @@
   "form": "human",
   "view": "top-down",
   "camera_elevation_deg": 30,
-  "footprint": "tall",
+  "footprint": "standard",
   "frame_px": [
     64,
-    128
+    64
   ],
-  "pixels_per_meter": 44.44444444444444,
+  "pixels_per_meter": 30.222,
   "origin_px": [
     32.0,
-    96.27634589551587
+    61.0
   ],
   "directions": [
     "down",
@@ -27,7 +27,6 @@
     "left": "right",
     "down_left": "down_right"
   },
-  "death_pixels_per_meter": 32.1608040201005,
   "colors": 12,
   "art_pixel_scale": 1,
   "style": "flat two-tone, 1 px outline",
@@ -62,5 +61,6 @@
       "fps": 8,
       "loop": false
     }
-  }
+  },
+  "note": "Remade for a 1x1 tile on 2026-11-29 by tools/make_human_1x1.py from human_sheet_tall.png (the old 64 x 128 sheet, kept as the source and not loaded by the game). The figure is scaled 0.68 with a palette-safe filter, feet near the bottom of the 64 px tile. pixels_per_meter is the scaled value."
 }
