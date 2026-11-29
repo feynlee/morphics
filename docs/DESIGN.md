@@ -29,12 +29,12 @@ Forms and skins are the main product the studio sells. Readable, attractive spri
 | Class | Footprint (tiles, wide x tall) | Frame | Use |
 |---|---|---|---|
 | `standard` | 1 x 1 | 64 to 96 px | Small and medium forms, most humanoids |
-| `tall` | 1 x 2 | 64 x 128 px | Tall, upright forms (a heron-type wader) |
+| `tall` | 1 x 2 | 64 x 128 px | Tall, upright forms (a heron-type wader, a large orc) |
 | `long` | 2 x 1 | 128 x 64 px | Four-legged creatures and mounts that are not small |
 | `large` | 2 x 2 | 128 x 128 px | Large forms |
 | `massive` | up to 3 x 3 | up to 192 x 192 px | Gargantuan and massive forms (a rex type) |
 
-  The class is stored on each size node in `data/bases/*.json` as `footprint` (engine-neutral, just a class name). The engine adapter turns it into tiles, hitbox size, and frame size. The class assignments in the data now are proposals: humanoid large, shelled, four-legged dinosaur, large flier, large shark = `large`; heavy beast, hoofed, medium shark = `long`; wader = `tall`; tyrant = `massive`; everything else = `standard`. Ziyue can change any of them. A bigger footprint costs more art per animation frame, so use it only where size matters.
+  The class is stored on each size node in `data/bases/*.json` as `footprint` (engine-neutral, just a class name). The engine adapter turns it into tiles, hitbox size, and frame size. The class assignments in the data now are proposals: shelled, four-legged dinosaur, large flier, large shark = `large`; heavy beast, hoofed, medium shark = `long`; large humanoid (orc, ogre) and wader (heron) = `tall` (confirmed by Ziyue, 2026-11-29); tyrant = `massive`; everything else = `standard`. Ziyue can change any of them. A bigger footprint costs more art per animation frame, so use it only where size matters.
 - **Palette (decided): each area uses a palette of 64 to 128 colors.** A palette keeps an area consistent and keeps art cheap to make and to check. Form sprites use their own small color ramps (proposal: 16 to 32 colors per skin) so a skin can swap them. A form must still look good in every area palette. Ziyue to confirm the numbers.
 - **Skins are mostly palette swaps** (section 2c). A skin costs a small palette file in most cases. Some skins add overlay sprites (armor, horns) on the same frame grid.
 - Mood and light: warm, rich color. Godot 2D lights and a per-area color grade can add mood. This is optional polish, not a requirement for M1.
