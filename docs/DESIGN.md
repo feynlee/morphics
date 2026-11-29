@@ -409,7 +409,7 @@ New forms mostly recombine these blocks.
 A JSON schema checks every data file in CI before import.
 
 ### Body types, base types, and variants (decided by Ziyue, 2026-11-29)
-> **VARIANTS ARE PARKED (Ziyue, 2026-11-29): no variants for now. Set the base types first.** No variant forms are in the data, and `data/variant_rules.json` is marked `parked`. The rules below and their validator checks stay in place so they are ready later. Work on variants starts only when Ziyue says the base types are agreed.
+> **VARIANTS ARE PARKED (Ziyue, 2026-11-29): no variants for now. Set the base types first.** No variant forms are in the data, and `data/variant_rules.json` is marked `parked`. The rules below and their validator checks stay in place so they are ready later. Work on variants starts only when Ziyue says the base types are agreed. **Variants are what the studio sells (Ziyue, 2026-11-29):** a variant is a new morph that a player earns in play or buys with Prisms to skip the grind (section 6). A variant has its own unlock (earn with a craft recipe, and a Prisms skip price), like any other morph.
 
 **A three-level model.** Do not confuse the levels: *human* is not *humanoid*, and a human is not the base of the other humanoids.
 1. **Body type** (a node, for example **humanoid**). It sets the rig, the shared animations, the Spectrum color, and the body tags (section 3e). It is the group.
@@ -621,7 +621,7 @@ Skill points feed the skill tree (section 4c). They are not sold in the market, 
 ## 5. Balance rules
 - Every form has a strength and a clear weakness.
 - Counter-play over raw power. No form is best in all cases.
-- Paid forms must be **equal in power** to earned forms (see section 6).
+- Paid forms and variants must be **equal in power** to earned ones (see section 6).
 - Rarity changes the look and the effects only.
 
 ## 6. Monetization model
@@ -663,8 +663,10 @@ Confirmed by Ziyue:
 | Starter forms (3 to 4) | Free for all players |
 | Standard forms | Craft the Morphic from boss drops and Spectrums (section 3c), OR skip the farming by buying with Prisms |
 | Premium forms | Prisms |
-| Cosmetic sales (skins, outfits) | **Removed. Open question for Ziyue** (section 9): is anything cosmetic sold apart from a new form? |
+| Variants (the new morphs we sell) | **Earn them in play** through the same grind (boss components and Spectrums), OR **buy them in the store with Prisms to skip the grind** (decided, Ziyue, 2026-11-29) |
 | Form XP and skill upgrades | Earned in play only (never bought) |
+
+**What we sell (decided by Ziyue, 2026-11-29): variants.** A variant (section 4) is a new morph with its own model, a visual variation of a base form. Variants are the paid and the earned unit: there are no skins. A player gets a variant by earning it in game, or by buying it in the store with Prisms to skip the grind. Both ways give the same item. Steam Inventory covers **Prisms and bought variants** (see Ownership below). There is no separate cosmetic product. Variants are still parked until the base types are agreed (section 4), so no variant exists in the data yet.
 
 Skip farming (decided): **there is always an option to skip farming, and it is done with Prisms in the market.** Every morph in the game can be bought with Prisms to bypass farming. Spectrums never skip farming.
 - Every `earn` unlock has a `skip` price (the validator requires it).
@@ -677,8 +679,8 @@ Skip farming (decided): **there is always an option to skip farming, and it is d
 - Price care: set skip prices so that farming is a real, fair path and skipping is a convenience. Show both options on the item. Check this with playtests.
 
 Principles:
-1. Anything that changes power can be earned in play. Paid forms give variety, not advantage.
-2. A visual variation is its own form. Whether a cosmetic-only form is sold at a different price is an open question for Ziyue (section 9).
+1. Anything that changes power can be earned in play. Paid forms and variants give variety, not advantage.
+2. **Paid variants are equal in power to earned variants.** A variant bought with Prisms is the same item as one earned by the grind. Buying skips the grind and never adds power. A variant's stats and skills follow the balance rules in section 5.
 3. Show real prices: every Prism price also shows the cost in money (bundle value). No hidden odds. **No loot boxes** (recommended for a teen+ audience and for platform and legal safety).
 4. Offer a **preview** (a try-on viewer with the animated sprite) for every form before purchase.
 5. Seasonal pass (optional): one free track, one paid track. Both give forms. (Cosmetic rewards are an open question.)
@@ -691,7 +693,7 @@ Revenue levers (in order of priority):
 3. Seasonal pass.
 4. Supporter or starter packs.
 
-**Ownership and Prisms (decided, 2026-11-29): the Steam Inventory Service.** Prisms, and bought morphs are Steam inventory items, kept on Valve's servers. The game reads and changes them only through the one ownership interface (see the sketch in section 9, item 2). Needed from M3.
+**Ownership and Prisms (decided, 2026-11-29): the Steam Inventory Service.** Prisms, and bought variants (bought morphs) are Steam inventory items, kept on Valve's servers. The game reads and changes them only through the one ownership interface (see the sketch in section 9, item 2). Needed from M3.
 
 Platform notes: Steam is the storefront. Steam takes a share of sales, so plan bundle prices with that fee. (Steam release path: Steamworks account and app fee, store page and "Coming soon" early for wishlists, SteamPipe builds on a beta branch, a demo or Next Fest, then launch. Check Valve's current terms.) (the Steam sections still apply). In Godot, Steam features use the GodotSteam plugin. Prism balance and purchases are checked against Steam, never against a peer (section 2d). Currency sold on Steam must follow Steam's rules for virtual items. Check the current rules before the store page goes live.
 
@@ -727,7 +729,7 @@ Decided by Ziyue: players **earn Spectrums as rare drops by defeating regular en
 Decided by Ziyue: there is an **in-game market that players can use from the beginning**, where they can buy any morph they like.
 
 **What it sells**
-- **Any morph, starters included**, for **Prisms** only (bought on Steam). Buying an earned morph skips its farming.
+- **Any morph, variants included and starters included**, for **Prisms** only (bought on Steam). Buying an earned morph or variant skips its grind. **The store sells variants (Ziyue, 2026-11-29):** variants are the product, and they can also be earned in play.
 - **Currency**: a "Get Prisms" button opens the Steam bundle purchase. All real-money purchases go through Steam.
 - **Limited morphs are not sold here** (see below).
 
@@ -822,10 +824,12 @@ Decided questions were removed. v0.70 answered the questions in the first list. 
 4. ~~First interactables~~ **Decided:** explosive barrel, healing spring, pit trap.
 5. ~~Boss maps~~ **Decided:** bosses can have unique maps.
 
-**Skins and cosmetics (new, waiting for Ziyue)**
-1. Skins are removed from the doc and data (2026-11-29). A visual variation is a new form with its own model. **Is anything cosmetic sold apart from a new form** (an outfit, a color option, a title)? If yes, what is it and how does it work? Until then nothing cosmetic is sold.
-2. Variants are still parked. A visual variation uses the variant system (section 4). Should variants start now, or wait until the base types are agreed?
-3. Should a cosmetic-only form cost less than a form with new skills?
+**Variants and the store (new, waiting for Ziyue)**
+1. **Decided (Ziyue, 2026-11-29):** variants are the new morphs we sell. A player earns a variant in play, or buys it with Prisms to skip the grind. Skins are removed. Paid and earned variants are equal in power.
+2. Variants are still parked until the base types are agreed. **When should variant work start**, and who sets the first variants (a human wizard, a human fighter were your examples)?
+3. Does a variant use the **same earn recipe shape** as other morphs (a boss, components, Spectrums), or a lighter one?
+4. Is **anything cosmetic sold apart from a variant** (a title, an outfit, a color option)? Until you say yes, nothing is.
+5. Should a variant that only changes the look cost less than a variant with new skills? (Prices are deferred anyway.)
 
 **Humanoid base types (draft, waiting for Ziyue)**
 1. Are the six base types right, and is the order of work right (Human first)?
