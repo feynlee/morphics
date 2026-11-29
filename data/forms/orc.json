@@ -1,15 +1,15 @@
 {
   "id": "form.orc",
   "name": "Orc",
-  "lore": "Placeholder. A orc. Its look, stats, skills, and presets are still to be designed with Ziyue.",
+  "lore": "Draft. Heavy hitter with lots of health, slow. Look, skills, and presets are still to be designed with Ziyue.",
   "role": "Striker",
   "rarity": "Common",
   "base": "base.walker.humanoid.orc",
   "base_stats": {
-    "hp": 120,
-    "speed": 6,
-    "power": 8,
-    "defense": 6
+    "hp": 160,
+    "speed": 4,
+    "power": 10,
+    "defense": 4
   },
   "skills": [
     "skill.human.basic",

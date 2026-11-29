@@ -41,6 +41,12 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 6
+    },
+    "status": {
+      "enum": [
+        "parked",
+        "active"
+      ]
     }
   }
 }

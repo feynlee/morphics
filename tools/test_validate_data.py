@@ -165,6 +165,8 @@ def main():
             parent = fid
     results.append(case("variants nested too deep", "levels deep, above the maximum",
                         lambda d: add_chain(d, 4)))
+    results.append(case("base form over the stat budget", "outside the budget",
+                        lambda d: edit(d / "forms" / "orc.json", lambda m: m["base_stats"].update({"power": 20}))))
     results.append(case("variant that sets its own model", "inherits model",
                         lambda d: add_variant(d, model="/x/y")))
     def skill_with_ability(d, ability):

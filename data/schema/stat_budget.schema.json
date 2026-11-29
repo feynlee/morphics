@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Base form stat budget",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "hp_per_point",
+    "budget",
+    "tolerance",
+    "body_types"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "draft",
+        "agreed"
+      ]
+    },
+    "note": {
+      "type": "string"
+    },
+    "hp_per_point": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "budget": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "tolerance": {
+      "type": "number",
+      "minimum": 0
+    },
+    "body_types": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

@@ -1,15 +1,15 @@
 {
   "id": "form.elf",
   "name": "Elf",
-  "lore": "Placeholder. A elf. Its look, stats, skills, and presets are still to be designed with Ziyue.",
-  "role": "Striker",
+  "lore": "Draft. Quick and precise, light on health. Look, skills, and presets are still to be designed with Ziyue.",
+  "role": "Scout",
   "rarity": "Common",
   "base": "base.walker.humanoid.elf",
   "base_stats": {
-    "hp": 120,
-    "speed": 6,
+    "hp": 100,
+    "speed": 8,
     "power": 8,
-    "defense": 6
+    "defense": 5
   },
   "skills": [
     "skill.human.basic",

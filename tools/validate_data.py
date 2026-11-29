@@ -746,6 +746,21 @@ def main():
             elif val not in mar["options"][key]:
                 errors.append(f"data/morph_ability_rules.json: {key} is {val}, which is not one of {mar['options'][key]}")
 
+    sb = json.loads((DATA / "stat_budget.json").read_text())
+    sb_schema = json.loads((DATA / "schema" / "stat_budget.schema.json").read_text())
+    sb_errors = [e.message for e in Draft202012Validator(sb_schema).iter_errors(sb)]
+    errors.extend(f"data/stat_budget.json: {m}" for m in sb_errors)
+    if not sb_errors:
+        for form in forms.values():
+            if form.get("variant_of") is not None or form.get("base") not in bases:
+                continue
+            if subcategory_of(bases, form["base"]) not in sb["body_types"]:
+                continue
+            st = form["base_stats"]
+            points = st["hp"] / sb["hp_per_point"] + st["speed"] + st["power"] + st["defense"]
+            if abs(points - sb["budget"]) > sb["tolerance"]:
+                errors.append(f"{form['id']}: stat points {points:g} are outside the budget {sb['budget']} +/- {sb['tolerance']} (hp/{sb['hp_per_point']} + speed + power + defense)")
+
     tree = json.loads((DATA / "skill_tree.json").read_text())
     tree_schema = json.loads((DATA / "schema" / "skill_tree.schema.json").read_text())
     for err in Draft202012Validator(tree_schema).iter_errors(tree):

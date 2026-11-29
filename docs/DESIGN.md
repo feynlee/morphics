@@ -444,6 +444,8 @@ New forms mostly recombine these blocks.
 A JSON schema checks every data file in CI before import.
 
 ### Body types, base types, and variants (decided by Ziyue, 2026-11-29)
+> **VARIANTS ARE PARKED (Ziyue, 2026-11-29): no variants for now. Set the base types first.** No variant forms are in the data, and `data/variant_rules.json` is marked `parked`. The rules below and their validator checks stay in place so they are ready later. Work on variants starts only when Ziyue says the base types are agreed.
+
 **A three-level model.** Do not confuse the levels: *human* is not *humanoid*, and a human is not the base of the other humanoids.
 1. **Body type** (a subcategory in the tree, for example **humanoid**). It sets the rig, the shared animations, the Spectrum color, and the body tags (section 3e). It is the group.
 2. **Base type** (a body-type node under it, with **its own size**): **human, elf, orc, dwarf, gnome, halfling** are all types of humanoid. Each is its **own base**, with its own height range and footprint, and its own **base form** (the plain Human, the plain Elf, and so on). They share the humanoid rig, animations, and tags.
@@ -456,7 +458,7 @@ A JSON schema checks every data file in CI before import.
 - **Depth:** variants can sit under variants. `max_depth` in `data/variant_rules.json` (3 for now, a proposal, tunable) limits how many levels of variants sit under a base form. The validator rejects loops and chains that are too deep.
 - **Races are not variants of each other.** Human, elf, orc, dwarf, gnome, and halfling are separate base types. A human wizard is a variant of the Human. An elf wizard is a variant of the Elf. They share the humanoid rig, but each has its own size and base form.
 - **The variant list is data:** the variants are the forms with `variant_of`. The rules are in `data/variant_rules.json`, and the validator enforces them (real parent, same body-type node, no overridden inherited field, a different look, no loops, depth within the maximum).
-- **Variant names and lists are open.** Ziyue will fill them in. No variants are in the data yet. (The five non-human base forms are placeholders, see below.)
+- **Variant names and lists are open and parked.** No variants are in the data.
 - **First to build:** the **Human** base type and its base form, the proof-of-concept form. The other base types follow.
 - Balance: variants follow section 5. A variant is a different style, not a stronger version of its base.
 - Art: the base type's body and animations are the big cost. A variant costs a new look (a palette and a few overlay sprites, section 2c) plus any signature animations for its own skills.
@@ -472,6 +474,22 @@ Six base types under the humanoid body type (`base.walker.humanoid`, Red). The o
 | Dwarf | `...humanoid.dwarf` | `form.dwarf` | standard 1x1 | 1.17 to 1.43 m (placeholder) | tag `short` |
 | Gnome | `...humanoid.gnome` | `form.gnome` | standard 1x1 | 0.90 to 1.10 m (placeholder) | tag `short` |
 | Halfling | `...humanoid.halfling` | `form.halfling` | standard 1x1 | 0.99 to 1.21 m (placeholder) | tag `short` |
+
+### Humanoid base types: stats and roles (DRAFT for Ziyue to review)
+Nothing here is final. Each base type's base form gets draft stats and a draft role. **Equal power:** every base form has the same **stat budget** (section 5, no type is stronger than another). Points = health / 20 + speed + power + defense, and the budget is **26 points, plus or minus 1** (`data/stat_budget.json`, checked by the validator). The numbers are proposals.
+
+| Base type | Health | Speed | Power | Defense | Points | Draft role | Idea |
+|---|---|---|---|---|---|---|---|
+| Human | 120 | 6 | 8 | 6 | 26 | Striker | Balanced all-rounder, the plain starter |
+| Elf | 100 | 8 | 8 | 5 | 26 | Scout | Quick and precise, light on health |
+| Orc | 160 | 4 | 10 | 4 | 26 | Striker | Heavy hitter, lots of health, slow |
+| Dwarf | 160 | 4 | 6 | 8 | 26 | Tank | Tough and slow |
+| Gnome | 100 | 7 | 9 | 5 | 26 | Controller | Clever and quick, hits above its size |
+| Halfling | 100 | 9 | 6 | 6 | 26 | Support | Nimble and hard to catch, light damage |
+
+- Roles are still placeholders until the skill tree is defined (section 4c). A role is a head start, not a limit.
+- Size and footprint do **not** add stats. A tall (1x2) form is not stronger for being tall. Size changes the hitbox and how much room the form needs on the battle map (section 3d).
+- Heights above are draft and only the Human's range is decided (section 4b). A form's hitbox must fit its height range.
 
 - **Deferred:** **ogre**, giant, werewolf, and fox-person are out of the first set for now. They can come back later as new base types. A note is in `data/bases/walker.humanoid.json`.
 - The five non-human base forms are **placeholders**: they reuse the Human's stats and skills so the data is complete and valid. Their looks, stats, skills, and presets are to be designed with Ziyue. Their earn recipes, bosses, and loot tables are placeholders too. Heights other than the Human's are placeholders to confirm.
@@ -914,6 +932,14 @@ Decided questions were removed. v0.70 answered the questions in the first list. 
 3. ~~Fighters per side~~ **Decided:** 1 on the left (the player's form, helper slots reserved for later), 1 to 4 enemies on the right.
 4. ~~First interactables~~ **Decided:** explosive barrel, healing spring, pit trap.
 5. ~~Boss maps~~ **Decided:** bosses can have unique maps.
+
+**Humanoid base types (draft, waiting for Ziyue)**
+1. Are the six base types right, and is the order of work right (Human first)?
+2. **Heights** for elf, orc, dwarf, gnome, and halfling (placeholders). The Human is decided at 1.51 to 2.01 m.
+3. **Footprints**: human, elf, and orc tall 1x2; dwarf, gnome, and halfling standard 1x1 (decided). Is the orc big enough at 1x2, or should it be wider?
+4. **Stats and roles** in the draft table above, and the 26-point stat budget with plus or minus 1.
+5. Do the base types need different **starting skills or rules** beyond stats (for example a dwarf that takes less damage, an elf with a ranged basic attack)? Or is it only stats, look, and role for now?
+6. Should **elf, orc, dwarf, gnome, and halfling** be farmable like the Human, or do some need special rules (for example a boss for each)?
 
 **Other open questions**
 

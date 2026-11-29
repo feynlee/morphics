@@ -1,15 +1,15 @@
 {
   "id": "form.dwarf",
   "name": "Dwarf",
-  "lore": "Placeholder. A dwarf. Its look, stats, skills, and presets are still to be designed with Ziyue.",
-  "role": "Striker",
+  "lore": "Draft. Tough and slow, hard to move. Look, skills, and presets are still to be designed with Ziyue.",
+  "role": "Tank",
   "rarity": "Common",
   "base": "base.walker.humanoid.dwarf",
   "base_stats": {
-    "hp": 120,
-    "speed": 6,
-    "power": 8,
-    "defense": 6
+    "hp": 160,
+    "speed": 4,
+    "power": 6,
+    "defense": 8
   },
   "skills": [
     "skill.human.basic",

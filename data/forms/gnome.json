@@ -1,15 +1,15 @@
 {
   "id": "form.gnome",
   "name": "Gnome",
-  "lore": "Placeholder. A gnome. Its look, stats, skills, and presets are still to be designed with Ziyue.",
-  "role": "Striker",
+  "lore": "Draft. Clever and quick, hits above its size. Look, skills, and presets are still to be designed with Ziyue.",
+  "role": "Controller",
   "rarity": "Common",
   "base": "base.walker.humanoid.gnome",
   "base_stats": {
-    "hp": 120,
-    "speed": 6,
-    "power": 8,
-    "defense": 6
+    "hp": 100,
+    "speed": 7,
+    "power": 9,
+    "defense": 5
   },
   "skills": [
     "skill.human.basic",
