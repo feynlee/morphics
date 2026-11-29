@@ -18,6 +18,8 @@ func _check(cond: bool, label: String) -> void:
 
 
 func _ready() -> void:
+	# add_child on the root fails while the root is still setting up its children.
+	await get_tree().process_frame
 	_test_occupancy()
 	await _test_battle()
 	print("%d checks, %d failed" % [_checks, _fails])
@@ -123,4 +125,30 @@ func _test_battle() -> void:
 	_check(b.find_anchor(p[0], Vector2i(1, 2)) == Vector2i(5, 4), "morph: a tall form grows upward from the feet tile")
 	p = _setup(b, "form.hawk", Vector2i(5, 5), "form.hawk", Vector2i(5, 4))
 	_check(b.find_anchor(p[0], Vector2i(1, 2)).x < 0, "morph: no room when the tile above is held")
+
+	# Input path: synthetic key events go through the same function as real keys.
+	b.new_battle(11)
+	b.start_left = 0.0
+	b.set_physics_process(false)
+	_check(not b.player.is_auto, "the player starts in manual mode, not auto")
+	var before: bool = b.debug_grid
+	b._unhandled_key_input(_key(KEY_G))
+	_check(b.debug_grid != before, "key G toggles the grid debug overlay")
+	_check(b.player.form_id == "form.human" and b.player.size == Vector2i(1, 2), "the player starts as the tall human")
+	b._unhandled_key_input(_key(KEY_Q))
+	_check(b.player.form_id == "form.wolf" and b.player.size == Vector2i(2, 1), "key Q morphs the human into the long wolf")
+	_check(b.occupancy.held_cells().size() == 4, "after the morph the player holds 2 tiles (+2 enemy tiles)")
+	_check(b.player.morph_cd > 6.0, "the morph cooldown starts at about 7 s (from data/morph_rules.json)")
+	b._unhandled_key_input(_key(KEY_Q))
+	_check(b.player.form_id == "form.wolf", "a second morph during the cooldown is refused")
+	b.player.morph_cd = 0.0
+	b._unhandled_key_input(_key(KEY_Q))
+	_check(b.player.form_id == "form.hawk" and b.player.size == Vector2i(1, 1), "morph to the 1x1 hawk when the cooldown is over")
 	b.queue_free()
+
+
+func _key(code: Key) -> InputEventKey:
+	var ev: InputEventKey = InputEventKey.new()
+	ev.physical_keycode = code
+	ev.pressed = true
+	return ev
