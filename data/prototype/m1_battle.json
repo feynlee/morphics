@@ -44,6 +44,11 @@
       "sprite_scale": 1.0,
       "speed": 15
     },
+    "form.orc": {
+      "scene": "res://sprites/human/human.tscn",
+      "sprite_scale": 1.0,
+      "note": "PLACEHOLDER: no orc art yet, so the human sprite stands in."
+    },
     "_speed_note": "PLACEHOLDER speeds. Speed is not designed yet. A form with no speed here uses min_base_speed. Set 'stationary': true for a unit that cannot move."
   },
   "combat": {
