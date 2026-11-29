@@ -616,6 +616,59 @@ def main():
                 if key not in vr["may_override"] and key not in vr["inherits"] and key not in ("id", "variant_of"):
                     errors.append(f"{fid}: a variant cannot set {key} (see data/variant_rules.json)")
 
+    an = json.loads((DATA / "animations.json").read_text())
+    an_schema = json.loads((DATA / "schema" / "animations.schema.json").read_text())
+    ab = json.loads((DATA / "body_type_abilities.json").read_text())
+    ab_schema = json.loads((DATA / "schema" / "body_type_abilities.schema.json").read_text())
+    an_errors = [f"data/animations.json: {e.message}" for e in Draft202012Validator(an_schema).iter_errors(an)]
+    ab_errors = [f"data/body_type_abilities.json: {e.message}" for e in Draft202012Validator(ab_schema).iter_errors(ab)]
+    errors.extend(an_errors + ab_errors)
+    if not an_errors and not ab_errors:
+        anim_ids = [a["id"] for a in an["animations"]]
+        if len(anim_ids) != len(set(anim_ids)):
+            errors.append("data/animations.json: animation ids must be unique")
+        core = {a["id"] for a in an["animations"] if a["category"] == "core"}
+        for b in bases.values():
+            for name in b.get("required_animations", []):
+                if name not in anim_ids:
+                    errors.append(f"{b['id']}: required animation {name} is not in data/animations.json")
+            if level(bases, b["id"]) == 1 and not core <= set(b.get("required_animations", [])):
+                errors.append(f"{b['id']}: required_animations must include all core animations {sorted(core)}")
+        ability_ids = [a["id"] for a in ab["abilities"]]
+        if len(ability_ids) != len(set(ability_ids)):
+            errors.append("data/body_type_abilities.json: ability ids must be unique")
+        for a in ab["abilities"]:
+            if a["animation"] not in anim_ids:
+                errors.append(f"data/body_type_abilities.json: ability {a['id']} uses unknown animation {a['animation']}")
+        mapped = {}
+        for entry in ab["body_types"]:
+            node = bases.get(entry["base"])
+            if node is None or level(bases, entry["base"]) != 1:
+                errors.append(f"data/body_type_abilities.json: {entry['base']} must be a subcategory")
+                continue
+            if entry["base"] in mapped:
+                errors.append(f"data/body_type_abilities.json: {entry['base']} is listed twice")
+            mapped[entry["base"]] = set(entry["allowed"])
+            for aid in entry["allowed"]:
+                if aid not in ability_ids:
+                    errors.append(f"data/body_type_abilities.json: {entry['base']} allows unknown ability {aid}")
+        for b in bases.values():
+            if level(bases, b["id"]) == 1 and b["id"] not in mapped:
+                errors.append(f"data/body_type_abilities.json: subcategory {b['id']} has no ability list")
+        for form in forms.values():
+            sub = subcategory_of(bases, form.get("base")) if form.get("base") in bases else None
+            allowed = set(mapped.get(sub, set()))
+            for extra in form.get("extra_abilities", []):
+                if extra["ability"] not in ability_ids:
+                    errors.append(f"{form['id']}: extra ability {extra['ability']} is unknown")
+                if extra["approved_by"] != "Ziyue Li":
+                    errors.append(f"{form['id']}: an extra ability must be approved by Ziyue Li")
+                allowed.add(extra["ability"])
+            for sid in form.get("skills", []):
+                ability = skills.get(sid, {}).get("ability")
+                if ability is not None and ability not in allowed:
+                    errors.append(f"{form['id']}: skill {sid} uses ability {ability}, which the body type {sub} does not allow")
+
     tree = json.loads((DATA / "skill_tree.json").read_text())
     tree_schema = json.loads((DATA / "schema" / "skill_tree.schema.json").read_text())
     for err in Draft202012Validator(tree_schema).iter_errors(tree):

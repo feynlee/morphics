@@ -152,6 +152,26 @@ def main():
                         lambda d: add_variant(d, variant_of="form.test_variant")))
     results.append(case("variant that sets its own model", "inherits model",
                         lambda d: add_variant(d, model="/x/y")))
+    def skill_with_ability(d, ability):
+        sk = json.loads((d / "skills" / "wanderer.basic.json").read_text()) if (d / "skills" / "wanderer.basic.json").exists() else None
+        return sk
+    def human_skill_ability(d, ability):
+        form = json.loads((d / "forms" / "wanderer.json").read_text())
+        sid = form["skills"][0]
+        f = next(p for p in (d / "skills").glob("*.json") if json.loads(p.read_text())["id"] == sid)
+        edit(f, lambda m: m.update({"ability": ability}))
+    results.append(case("humanoid skill that bites", "does not allow",
+                        lambda d: human_skill_ability(d, "bite")))
+    results.append(case("skill with an unknown ability", "does not allow",
+                        lambda d: human_skill_ability(d, "teleport")))
+    results.append(case("ability with an unknown animation", "unknown animation",
+                        lambda d: edit(d / "body_type_abilities.json", lambda m: m["abilities"][0].update({"animation": "moonwalk"}))))
+    results.append(case("body type allows an unknown ability", "allows unknown ability",
+                        lambda d: edit(d / "body_type_abilities.json", lambda m: m["body_types"][0]["allowed"].append("laser_eyes"))))
+    results.append(case("extra ability not approved by Ziyue", "must be approved by Ziyue Li",
+                        lambda d: edit(d / "forms" / "wanderer.json", lambda m: m.update({"extra_abilities": [{"ability": "bite", "approved_by": "Claude"}]}))))
+    results.append(case("missing core animation in a body type", "required_animations must include all core",
+                        lambda d: edit(d / "bases" / "walker.canine.json", lambda m: m["required_animations"].remove("hit"))))
     results.append(case("option names an unknown target", "unknown target",
                         lambda d: edit(d / "battle_options.json", lambda m: m["options"][0]["allowed_targets"].append("moon"))))
     results.append(case("option that skips the cooldown", "True was expected",

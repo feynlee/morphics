@@ -1,0 +1,323 @@
+{
+  "status": "draft",
+  "note": "DRAFT for Ziyue to review. Do not treat as final. Which abilities each body type (subcategory) can use. A size inherits its subcategory's list. A skill with an 'ability' field must use an ability its form's body type allows. Example from Ziyue 2026-11-29: humanoids can cast spells but cannot bite or scratch, and beasts can bite and scratch. A form can add an ability the body type does not allow only with extra_abilities approved by Ziyue (for example a werewolf).",
+  "abilities": [
+    {
+      "id": "melee_weapon",
+      "name": "Melee weapon",
+      "kind": "melee",
+      "animation": "melee_weapon"
+    },
+    {
+      "id": "ranged_weapon",
+      "name": "Ranged weapon",
+      "kind": "ranged",
+      "animation": "ranged_weapon"
+    },
+    {
+      "id": "cast_spell",
+      "name": "Cast spell",
+      "kind": "magic",
+      "animation": "cast_spell"
+    },
+    {
+      "id": "channel_heal",
+      "name": "Channel heal",
+      "kind": "heal",
+      "animation": "channel_heal"
+    },
+    {
+      "id": "cast_buff",
+      "name": "Cast buff",
+      "kind": "buff",
+      "animation": "cast_buff"
+    },
+    {
+      "id": "summon",
+      "name": "Summon",
+      "kind": "summon",
+      "animation": "summon"
+    },
+    {
+      "id": "grab",
+      "name": "Grab",
+      "kind": "melee",
+      "animation": "grab"
+    },
+    {
+      "id": "bite",
+      "name": "Bite",
+      "kind": "melee",
+      "animation": "bite"
+    },
+    {
+      "id": "scratch",
+      "name": "Scratch",
+      "kind": "melee",
+      "animation": "scratch"
+    },
+    {
+      "id": "pounce",
+      "name": "Pounce",
+      "kind": "melee",
+      "animation": "pounce"
+    },
+    {
+      "id": "tail_swipe",
+      "name": "Tail swipe",
+      "kind": "melee",
+      "animation": "tail_swipe"
+    },
+    {
+      "id": "charge",
+      "name": "Charge",
+      "kind": "melee",
+      "animation": "charge"
+    },
+    {
+      "id": "gore",
+      "name": "Gore",
+      "kind": "melee",
+      "animation": "gore"
+    },
+    {
+      "id": "stomp",
+      "name": "Stomp",
+      "kind": "melee",
+      "animation": "stomp"
+    },
+    {
+      "id": "kick",
+      "name": "Kick",
+      "kind": "melee",
+      "animation": "kick"
+    },
+    {
+      "id": "peck",
+      "name": "Peck",
+      "kind": "melee",
+      "animation": "peck"
+    },
+    {
+      "id": "talon_strike",
+      "name": "Talon strike",
+      "kind": "melee",
+      "animation": "talon_strike"
+    },
+    {
+      "id": "dive_attack",
+      "name": "Dive attack",
+      "kind": "melee",
+      "animation": "dive_attack"
+    },
+    {
+      "id": "wing_buffet",
+      "name": "Wing buffet",
+      "kind": "melee",
+      "animation": "wing_buffet"
+    },
+    {
+      "id": "ram",
+      "name": "Ram",
+      "kind": "melee",
+      "animation": "ram"
+    },
+    {
+      "id": "elemental_burst",
+      "name": "Elemental burst",
+      "kind": "ranged",
+      "animation": "elemental_burst"
+    },
+    {
+      "id": "howl",
+      "name": "Howl",
+      "kind": "buff",
+      "animation": "howl"
+    },
+    {
+      "id": "roar",
+      "name": "Roar",
+      "kind": "buff",
+      "animation": "roar"
+    },
+    {
+      "id": "screech",
+      "name": "Screech",
+      "kind": "buff",
+      "animation": "screech"
+    },
+    {
+      "id": "guard",
+      "name": "Guard",
+      "kind": "defense",
+      "animation": "guard"
+    },
+    {
+      "id": "shell_withdraw",
+      "name": "Shell withdraw",
+      "kind": "defense",
+      "animation": "shell_withdraw"
+    },
+    {
+      "id": "dodge_roll",
+      "name": "Dodge roll",
+      "kind": "movement",
+      "animation": "dodge_roll"
+    },
+    {
+      "id": "fly",
+      "name": "Fly",
+      "kind": "movement",
+      "animation": "fly"
+    },
+    {
+      "id": "glide",
+      "name": "Glide",
+      "kind": "movement",
+      "animation": "glide"
+    },
+    {
+      "id": "swim",
+      "name": "Swim",
+      "kind": "movement",
+      "animation": "swim"
+    }
+  ],
+  "body_types": [
+    {
+      "base": "base.walker.humanoid",
+      "allowed": [
+        "melee_weapon",
+        "ranged_weapon",
+        "cast_spell",
+        "channel_heal",
+        "cast_buff",
+        "summon",
+        "grab",
+        "kick",
+        "guard",
+        "dodge_roll"
+      ]
+    },
+    {
+      "base": "base.walker.canine",
+      "allowed": [
+        "bite",
+        "scratch",
+        "pounce",
+        "howl",
+        "elemental_burst",
+        "dodge_roll"
+      ]
+    },
+    {
+      "base": "base.walker.feline",
+      "allowed": [
+        "bite",
+        "scratch",
+        "pounce",
+        "roar",
+        "elemental_burst",
+        "dodge_roll"
+      ]
+    },
+    {
+      "base": "base.walker.heavy",
+      "allowed": [
+        "bite",
+        "scratch",
+        "charge",
+        "stomp",
+        "roar",
+        "guard"
+      ]
+    },
+    {
+      "base": "base.walker.hoofed",
+      "allowed": [
+        "charge",
+        "gore",
+        "kick",
+        "stomp",
+        "elemental_burst",
+        "dodge_roll"
+      ]
+    },
+    {
+      "base": "base.walker.shelled",
+      "allowed": [
+        "bite",
+        "stomp",
+        "charge",
+        "shell_withdraw",
+        "guard"
+      ]
+    },
+    {
+      "base": "base.walker.quadruped_dino",
+      "allowed": [
+        "bite",
+        "charge",
+        "gore",
+        "stomp",
+        "tail_swipe",
+        "roar"
+      ]
+    },
+    {
+      "base": "base.walker.raptor",
+      "allowed": [
+        "bite",
+        "scratch",
+        "pounce",
+        "tail_swipe",
+        "screech",
+        "dodge_roll"
+      ]
+    },
+    {
+      "base": "base.walker.tyrant",
+      "allowed": [
+        "bite",
+        "charge",
+        "stomp",
+        "tail_swipe",
+        "roar"
+      ]
+    },
+    {
+      "base": "base.swimmer.shark",
+      "allowed": [
+        "bite",
+        "ram",
+        "tail_swipe",
+        "dodge_roll",
+        "swim"
+      ]
+    },
+    {
+      "base": "base.flyer.flier",
+      "allowed": [
+        "peck",
+        "talon_strike",
+        "dive_attack",
+        "wing_buffet",
+        "screech",
+        "elemental_burst",
+        "dodge_roll",
+        "fly",
+        "glide"
+      ]
+    },
+    {
+      "base": "base.flyer.wader",
+      "allowed": [
+        "peck",
+        "wing_buffet",
+        "screech",
+        "fly",
+        "glide"
+      ]
+    }
+  ]
+}

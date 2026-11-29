@@ -1,0 +1,216 @@
+{
+  "status": "draft",
+  "note": "DRAFT for Ziyue to review. Do not treat as final. The list of animations the game can use. 'core' animations are required for every body type (they match required_animations in data/bases). Others are used by abilities (data/body_type_abilities.json).",
+  "animations": [
+    {
+      "id": "idle",
+      "category": "core",
+      "description": "Standing still."
+    },
+    {
+      "id": "walk",
+      "category": "core",
+      "description": "Normal movement."
+    },
+    {
+      "id": "run",
+      "category": "core",
+      "description": "Fast movement."
+    },
+    {
+      "id": "jump",
+      "category": "core",
+      "description": "Hop or leap over a small gap."
+    },
+    {
+      "id": "attack_basic",
+      "category": "core",
+      "description": "The basic attack."
+    },
+    {
+      "id": "skill_1",
+      "category": "core",
+      "description": "First active skill."
+    },
+    {
+      "id": "skill_2",
+      "category": "core",
+      "description": "Second active skill."
+    },
+    {
+      "id": "ultimate",
+      "category": "core",
+      "description": "The ultimate."
+    },
+    {
+      "id": "morph_in",
+      "category": "core",
+      "description": "Appear in this form."
+    },
+    {
+      "id": "morph_out",
+      "category": "core",
+      "description": "Leave this form."
+    },
+    {
+      "id": "hit",
+      "category": "core",
+      "description": "Take a hit."
+    },
+    {
+      "id": "death",
+      "category": "core",
+      "description": "Defeated."
+    },
+    {
+      "id": "bite",
+      "category": "combat",
+      "description": "Close-range bite."
+    },
+    {
+      "id": "scratch",
+      "category": "combat",
+      "description": "Claw or scratch swipe."
+    },
+    {
+      "id": "pounce",
+      "category": "combat",
+      "description": "Leap onto a target."
+    },
+    {
+      "id": "tail_swipe",
+      "category": "combat",
+      "description": "Sweep with the tail."
+    },
+    {
+      "id": "charge",
+      "category": "combat",
+      "description": "Run forward and ram."
+    },
+    {
+      "id": "gore",
+      "category": "combat",
+      "description": "Hit with horns or antlers."
+    },
+    {
+      "id": "stomp",
+      "category": "combat",
+      "description": "Stamp the ground, hitting nearby targets."
+    },
+    {
+      "id": "kick",
+      "category": "combat",
+      "description": "Kick or buck."
+    },
+    {
+      "id": "peck",
+      "category": "combat",
+      "description": "Fast beak strike."
+    },
+    {
+      "id": "talon_strike",
+      "category": "combat",
+      "description": "Strike with talons."
+    },
+    {
+      "id": "dive_attack",
+      "category": "combat",
+      "description": "Swoop down from above onto a target."
+    },
+    {
+      "id": "wing_buffet",
+      "category": "combat",
+      "description": "Beat the wings to push or hit."
+    },
+    {
+      "id": "ram",
+      "category": "combat",
+      "description": "Body-slam a target (swimmers)."
+    },
+    {
+      "id": "grab",
+      "category": "combat",
+      "description": "Grab and hold or throw."
+    },
+    {
+      "id": "melee_weapon",
+      "category": "combat",
+      "description": "Swing a held weapon."
+    },
+    {
+      "id": "ranged_weapon",
+      "category": "combat",
+      "description": "Shoot a bow or throw."
+    },
+    {
+      "id": "cast_spell",
+      "category": "magic",
+      "description": "Cast a spell with hands or a staff."
+    },
+    {
+      "id": "channel_heal",
+      "category": "magic",
+      "description": "Channel to heal a target."
+    },
+    {
+      "id": "cast_buff",
+      "category": "magic",
+      "description": "Cast a buff or ward on a target."
+    },
+    {
+      "id": "summon",
+      "category": "magic",
+      "description": "Call a helper or an effect."
+    },
+    {
+      "id": "elemental_burst",
+      "category": "magic",
+      "description": "Beast-style burst of fire, frost, or similar from the body, with no spell casting."
+    },
+    {
+      "id": "howl",
+      "category": "utility",
+      "description": "A howl that buffs or scares."
+    },
+    {
+      "id": "roar",
+      "category": "utility",
+      "description": "A roar that scares or buffs."
+    },
+    {
+      "id": "screech",
+      "category": "utility",
+      "description": "A shriek, for example from a bird."
+    },
+    {
+      "id": "guard",
+      "category": "utility",
+      "description": "Guard with a shield, arms, or body."
+    },
+    {
+      "id": "shell_withdraw",
+      "category": "utility",
+      "description": "Pull into a shell for defense."
+    },
+    {
+      "id": "dodge_roll",
+      "category": "movement",
+      "description": "A quick roll or side-step."
+    },
+    {
+      "id": "fly",
+      "category": "movement",
+      "description": "Flapping flight."
+    },
+    {
+      "id": "glide",
+      "category": "movement",
+      "description": "Glide without flapping."
+    },
+    {
+      "id": "swim",
+      "category": "movement",
+      "description": "Swimming movement."
+    }
+  ]
+}

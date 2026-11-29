@@ -251,6 +251,26 @@
       },
       "uniqueItems": true,
       "description": "Built-in battle presets this form offers."
+    },
+    "extra_abilities": {
+      "type": "array",
+      "description": "Abilities this form may use although its body type does not allow them. Each needs Ziyue's approval.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ability",
+          "approved_by"
+        ],
+        "properties": {
+          "ability": {
+            "type": "string"
+          },
+          "approved_by": {
+            "type": "string"
+          }
+        }
+      }
     }
   }
 }
