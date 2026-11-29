@@ -9,7 +9,8 @@
     "loop_position": "restart",
     "unusable_actions": "skip_always",
     "statuses": "keep",
-    "health": "keep_fraction"
+    "health": "player_pool_unchanged",
+    "energy": "player_pool_unchanged"
   },
   "options": {
     "skill_cooldowns": [
@@ -39,10 +40,13 @@
       "clear"
     ],
     "health": [
-      "keep_fraction"
+      "player_pool_unchanged"
     ],
     "abilities": [
       "use_new_form"
+    ],
+    "energy": [
+      "player_pool_unchanged"
     ]
   }
 }

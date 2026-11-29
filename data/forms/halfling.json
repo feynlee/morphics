@@ -2,14 +2,12 @@
   "id": "form.halfling",
   "name": "Halfling",
   "lore": "Draft. Nimble and hard to catch, light damage. Look, skills, and presets are still to be designed with Ziyue.",
-  "role": "Support",
   "rarity": "Common",
   "base": "base.walker.humanoid.halfling",
   "base_stats": {
-    "hp": 100,
     "speed": 9,
     "power": 6,
-    "defense": 6
+    "defense": 5
   },
   "skills": [
     "skill.human.basic",

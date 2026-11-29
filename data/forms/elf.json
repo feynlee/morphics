@@ -2,13 +2,11 @@
   "id": "form.elf",
   "name": "Elf",
   "lore": "Draft. Quick and precise, light on health. Look, skills, and presets are still to be designed with Ziyue.",
-  "role": "Scout",
   "rarity": "Common",
   "base": "base.walker.humanoid.elf",
   "base_stats": {
-    "hp": 100,
     "speed": 8,
-    "power": 8,
+    "power": 7,
     "defense": 5
   },
   "skills": [

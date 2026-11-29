@@ -2,13 +2,11 @@
   "id": "form.gnome",
   "name": "Gnome",
   "lore": "Draft. Clever and quick, hits above its size. Look, skills, and presets are still to be designed with Ziyue.",
-  "role": "Controller",
   "rarity": "Common",
   "base": "base.walker.humanoid.gnome",
   "base_stats": {
-    "hp": 100,
     "speed": 7,
-    "power": 9,
+    "power": 8,
     "defense": 5
   },
   "skills": [

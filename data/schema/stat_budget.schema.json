@@ -4,7 +4,6 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "hp_per_point",
     "budget",
     "tolerance",
     "body_types"
@@ -18,10 +17,6 @@
     },
     "note": {
       "type": "string"
-    },
-    "hp_per_point": {
-      "type": "number",
-      "exclusiveMinimum": 0
     },
     "budget": {
       "type": "number",

@@ -6,7 +6,6 @@
   "rarity": "Common",
   "base": "base.walker.raptor.medium",
   "base_stats": {
-    "hp": 100,
     "speed": 9,
     "power": 9,
     "defense": 4

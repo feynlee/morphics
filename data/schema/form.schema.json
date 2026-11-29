@@ -5,7 +5,6 @@
   "required": [
     "id",
     "name",
-    "role",
     "rarity",
     "base",
     "base_stats",
@@ -31,7 +30,8 @@
         "Support",
         "Scout",
         "Controller"
-      ]
+      ],
+      "description": "Optional. Humanoid base types have no role: the player picks a role through the skill tree."
     },
     "rarity": {
       "enum": [
@@ -44,16 +44,11 @@
     "base_stats": {
       "type": "object",
       "required": [
-        "hp",
         "speed",
         "power",
         "defense"
       ],
       "properties": {
-        "hp": {
-          "type": "number",
-          "exclusiveMinimum": 0
-        },
         "speed": {
           "type": "number",
           "exclusiveMinimum": 0
@@ -66,7 +61,9 @@
           "type": "number",
           "minimum": 0
         }
-      }
+      },
+      "additionalProperties": false,
+      "description": "Per-morph stats only. Health and mana/energy belong to the player and are shared across morphs (data/player_stats.json), so they are not allowed here."
     },
     "skills": {
       "type": "array",

@@ -6,7 +6,6 @@
   "rarity": "Epic",
   "base": "base.walker.hoofed.medium",
   "base_stats": {
-    "hp": 110,
     "speed": 7,
     "power": 5,
     "defense": 5

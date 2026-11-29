@@ -6,7 +6,6 @@
   "rarity": "Common",
   "base": "base.walker.shelled.large",
   "base_stats": {
-    "hp": 180,
     "speed": 4,
     "power": 6,
     "defense": 12

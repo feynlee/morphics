@@ -167,6 +167,12 @@ def main():
                         lambda d: add_chain(d, 4)))
     results.append(case("base form over the stat budget", "outside the budget",
                         lambda d: edit(d / "forms" / "orc.json", lambda m: m["base_stats"].update({"power": 20}))))
+    results.append(case("morph with health in base stats", "hp",
+                        lambda d: edit(d / "forms" / "human.json", lambda m: m["base_stats"].update({"hp": 100}))))
+    results.append(case("player pools without energy", "missing pool energy",
+                        lambda d: edit(d / "player_stats.json", lambda m: m.update({"pools": [p for p in m["pools"] if p["id"] != "energy"]}))))
+    results.append(case("player pools not shared across morphs", "player_stats.json: True was expected",
+                        lambda d: edit(d / "player_stats.json", lambda m: m.update({"shared_across_morphs": False}))))
     results.append(case("variant that sets its own model", "inherits model",
                         lambda d: add_variant(d, model="/x/y")))
     def skill_with_ability(d, ability):

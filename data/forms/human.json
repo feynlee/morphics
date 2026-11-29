@@ -2,11 +2,9 @@
   "id": "form.human",
   "name": "Human",
   "lore": "A plain, balanced traveler. The starter humanoid.",
-  "role": "Striker",
   "rarity": "Common",
   "base": "base.walker.humanoid.human",
   "base_stats": {
-    "hp": 120,
     "speed": 6,
     "power": 8,
     "defense": 6

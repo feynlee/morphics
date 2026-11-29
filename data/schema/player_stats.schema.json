@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Player-level pools",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "shared_across_morphs",
+    "pools"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "draft",
+        "agreed"
+      ]
+    },
+    "note": {
+      "type": "string"
+    },
+    "shared_across_morphs": {
+      "const": true
+    },
+    "pools": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "value"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "const": "pending"
+              },
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

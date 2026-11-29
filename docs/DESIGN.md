@@ -92,7 +92,7 @@ Assumed (to confirm):
 ## 2c. Camera, morphing, and skins in 2D
 - **Camera:** top-down, fixed angle, whole-number zoom. The camera follows the player in the overworld and fits the room in a small dungeon room.
 - **Form = sprite set.** Each form has a sprite set: idle, walk, run, attack, skills, hit, death, and morph frames, for each facing. Forms in one subcategory share a **frame layout and animation timing**, so animations stay consistent (the 2D version of "shared skeleton"). Sizes scale or override a few animations, as in section 4b.
-- **Morph action:** a **sprite-set swap with a short transition** (a flash, burst, or dissolve effect, about 0.3 to 0.6 s, visual only, no input lock). The player keeps position, facing, and health fraction. The cooldown (5 to 10 s, tunable) is in the morph rules in section 3. The transition must look great, because it is the key moment.
+- **Morph action:** a **sprite-set swap with a short transition** (a flash, burst, or dissolve effect, about 0.3 to 0.6 s, visual only, no input lock). The player keeps position, facing, health, and energy (see "Player-level pools" in section 4). The cooldown (5 to 10 s, tunable) is in the morph rules in section 3. The transition must look great, because it is the key moment.
 - **Skins are mostly palette swaps.** The form sprites are drawn with indexed color regions (fur, belly, eyes, accents), so a skin file is a palette plus optional overlay sprites. A palette swap needs no new animation work, which keeps skins cheap, in line with "narrow skins are the main way we grow the catalog" (section 4b).
 - Rules stay: skins never change stats, skills, or hitbox. A skin's silhouette stays inside the form's hitbox size range.
 - The **hitbox is a 2D shape** (circle or capsule) on the ground plane. It must match the gameplay size, not only the sprite.
@@ -181,7 +181,7 @@ Because morphs do not expire, **form choice is a build choice**. A player can st
 The "morph" action is still the key moment. It must feel fast and good to watch.
 
 ### Morph rules (decided by Ziyue, 2026-11-29)
-- **Morphing must feel seamless.** The player presses the morph key (or picks a form from a quick wheel) and the form changes at once. The transition effect (about 0.3 to 0.6 s) is visual only. **There is no input lock.** The player keeps moving and can use skills during the effect. Position, facing, and health fraction carry over.
+- **Morphing must feel seamless.** The player presses the morph key (or picks a form from a quick wheel) and the form changes at once. The transition effect (about 0.3 to 0.6 s) is visual only. **There is no input lock.** The player keeps moving and can use skills during the effect. Position, facing, health, and energy carry over.
 - **Short cooldown: 5 to 10 seconds.** After a morph, the player cannot morph again until the cooldown ends. The default is 7 seconds, and it is **tunable**. It lives in `data/morph_rules.json` (`cooldown_s.default`, with `min` 5 and `max` 10), not in code. The validator rejects a cooldown outside 5 to 10 seconds and any input lock.
 - The cooldown shows as a ring on the HUD and on the form icon. It does not stop the player from acting in any other way.
 - No time limit on a form (section 3a). The cooldown only limits how fast the player can swap.
@@ -297,7 +297,7 @@ Fights do not happen in the open world. They happen on a **battle map**.
 - **Cooldowns:** each form keeps its own skill cooldowns, and they **keep running** while the form is not active. So morphing back and forth does not refresh skills.
 - **Current action:** an action in progress (for example a cast) is **cancelled** by the morph.
 - **Preset:** if the active preset is not offered by the new form, the game switches to that form's default built-in preset. The loop **restarts** from the first action, because the actions differ.
-- **Statuses and health:** statuses on the fighter stay. Health keeps its fraction (as in section 2c).
+- **Statuses and health:** statuses on the fighter stay. Health and energy are the player's own pools and do not change on morph (as in section 2c).
 - Every one of these is a draft option, and the data lists the other options.
 
 **5. Frame cost (art cost per body type, from `tools/animation_cost.py`).**
@@ -406,10 +406,10 @@ This lets us add forms without code changes.
 | id | Stable unique key |
 | name, lore | Display text |
 | presets[] | Auto-battle style presets the form offers (see section 3d). Data only. |
-| role | Tank, Striker, Support, Scout, Controller. **Placeholder** until the skill tree is defined (section 4c). |
+| role | Optional. Tank, Striker, Support, Scout, Controller. **Placeholder** until the skill tree is defined (section 4c). The humanoid base types have no role: the player picks a role through the skill tree. |
 | base | Body type: a node in the body-type tree (see section 4b). Sets the sprite rig and shared animations. |
 | extra_animations[] | Optional form-specific animations on top of the base set |
-| base_stats | HP, speed, power, defense |
+| base_stats | Speed, power, defense. **Not health or energy:** those are player-level pools. |
 | skills[] | 1 basic attack, 2 active skills, 1 ultimate |
 | passives[] | Always-on traits (for example: "faster on water") |
 | sprite_set | Neutral id of the form's sprite set: frames for each animation and facing. (Replaces `model`, which held an Unreal asset path.) |
@@ -475,19 +475,20 @@ Six base types under the humanoid body type (`base.walker.humanoid`, Red). The o
 | Gnome | `...humanoid.gnome` | `form.gnome` | standard 1x1 | 0.90 to 1.10 m (placeholder) | tag `short` |
 | Halfling | `...humanoid.halfling` | `form.halfling` | standard 1x1 | 0.99 to 1.21 m (placeholder) | tag `short` |
 
-### Humanoid base types: stats and roles (DRAFT for Ziyue to review)
-Nothing here is final. Each base type's base form gets draft stats and a draft role. **Equal power:** every base form has the same **stat budget** (section 5, no type is stronger than another). Points = health / 20 + speed + power + defense, and the budget is **26 points, plus or minus 1** (`data/stat_budget.json`, checked by the validator). The numbers are proposals.
+### Humanoid base types: stats (DRAFT for Ziyue to review)
+Nothing here is final. The humanoid base types have **no roles**: the player defines a role through the skill tree (section 4c). They do keep **stat differentiation**. **Equal power:** every base form has the same **stat budget** (section 5). Points = speed + power + defense, and the budget is **20 points, plus or minus 1** (`data/stat_budget.json`, checked by the validator). **Health and energy are not counted**, because they are not morph stats (see below). The numbers are proposals.
 
-| Base type | Health | Speed | Power | Defense | Points | Draft role | Idea |
-|---|---|---|---|---|---|---|---|
-| Human | 120 | 6 | 8 | 6 | 26 | Striker | Balanced all-rounder, the plain starter |
-| Elf | 100 | 8 | 8 | 5 | 26 | Scout | Quick and precise, light on health |
-| Orc | 160 | 4 | 10 | 4 | 26 | Striker | Heavy hitter, lots of health, slow |
-| Dwarf | 160 | 4 | 6 | 8 | 26 | Tank | Tough and slow |
-| Gnome | 100 | 7 | 9 | 5 | 26 | Controller | Clever and quick, hits above its size |
-| Halfling | 100 | 9 | 6 | 6 | 26 | Support | Nimble and hard to catch, light damage |
+| Base type | Speed | Power | Defense | Points | Idea |
+|---|---|---|---|---|---|
+| Human | 6 | 8 | 6 | 20 | Balanced all-rounder, the plain starter |
+| Elf | 8 | 7 | 5 | 20 | Quick and precise |
+| Orc | 5 | 10 | 5 | 20 | Heavy hitter |
+| Dwarf | 4 | 7 | 9 | 20 | Tough and slow |
+| Gnome | 7 | 8 | 5 | 20 | Clever and quick, hits above its size |
+| Halfling | 9 | 6 | 5 | 20 | Nimble and hard to catch |
 
-- Roles are still placeholders until the skill tree is defined (section 4c). A role is a head start, not a limit.
+**Player-level pools.** Health and mana/energy belong to the **player**, not to a morph or a base type. They stay with the player and carry across every morph, so a morph switch never refills, empties, or rescales them. They are in `data/player_stats.json` (values and the energy name are open) and are not allowed in a form's `base_stats` (the validator rejects them). A form can still use energy: its skills have an energy cost that draws from the shared pool.
+
 - Size and footprint do **not** add stats. A tall (1x2) form is not stronger for being tall. Size changes the hitbox and how much room the form needs on the battle map (section 3d).
 - Heights above are draft and only the Human's range is decided (section 4b). A form's hitbox must fit its height range.
 
@@ -937,8 +938,8 @@ Decided questions were removed. v0.70 answered the questions in the first list. 
 1. Are the six base types right, and is the order of work right (Human first)?
 2. **Heights** for elf, orc, dwarf, gnome, and halfling (placeholders). The Human is decided at 1.51 to 2.01 m.
 3. **Footprints**: human, elf, and orc tall 1x2; dwarf, gnome, and halfling standard 1x1 (decided). Is the orc big enough at 1x2, or should it be wider?
-4. **Stats and roles** in the draft table above, and the 26-point stat budget with plus or minus 1.
-5. Do the base types need different **starting skills or rules** beyond stats (for example a dwarf that takes less damage, an elf with a ranged basic attack)? Or is it only stats, look, and role for now?
+4. **Stats** in the draft table above (no roles), and the 20-point stat budget (speed, power, defense) with plus or minus 1. Also the player-level pools: health and energy values, and the energy name.
+5. Do the base types need different **starting skills or rules** beyond stats (for example a dwarf that takes less damage, an elf with a ranged basic attack)? Or is it only stats and look for now?
 6. Should **elf, orc, dwarf, gnome, and halfling** be farmable like the Human, or do some need special rules (for example a boss for each)?
 
 **Other open questions**

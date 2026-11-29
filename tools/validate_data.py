@@ -757,9 +757,17 @@ def main():
             if subcategory_of(bases, form["base"]) not in sb["body_types"]:
                 continue
             st = form["base_stats"]
-            points = st["hp"] / sb["hp_per_point"] + st["speed"] + st["power"] + st["defense"]
+            points = st["speed"] + st["power"] + st["defense"]
             if abs(points - sb["budget"]) > sb["tolerance"]:
-                errors.append(f"{form['id']}: stat points {points:g} are outside the budget {sb['budget']} +/- {sb['tolerance']} (hp/{sb['hp_per_point']} + speed + power + defense)")
+                errors.append(f"{form['id']}: stat points {points:g} are outside the budget {sb['budget']} +/- {sb['tolerance']} (speed + power + defense)")
+
+    ps = json.loads((DATA / "player_stats.json").read_text())
+    ps_schema = json.loads((DATA / "schema" / "player_stats.schema.json").read_text())
+    errors.extend(f"data/player_stats.json: {e.message}" for e in Draft202012Validator(ps_schema).iter_errors(ps))
+    ps_ids = {p["id"] for p in ps.get("pools", [])}
+    for need in ("health", "energy"):
+        if need not in ps_ids:
+            errors.append(f"data/player_stats.json: missing pool {need}")
 
     tree = json.loads((DATA / "skill_tree.json").read_text())
     tree_schema = json.loads((DATA / "schema" / "skill_tree.schema.json").read_text())

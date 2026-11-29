@@ -1,0 +1,18 @@
+{
+  "status": "draft",
+  "note": "DRAFT for Ziyue to review. Player-level pools. They belong to the player, not to a morph or base type, and carry across every morph. Values and the energy name are open (mana, energy, or other).",
+  "shared_across_morphs": true,
+  "pools": [
+    {
+      "id": "health",
+      "name": "Health",
+      "value": "pending"
+    },
+    {
+      "id": "energy",
+      "name": "Energy (mana)",
+      "value": "pending",
+      "note": "Name and rules open."
+    }
+  ]
+}

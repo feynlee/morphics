@@ -1,8 +1,7 @@
 {
   "status": "draft",
-  "note": "DRAFT for Ziyue to review. Stat budget for base forms (forms with no variant_of) on the listed body types. Equal power for every base type (section 5): each base form's points must be within tolerance of the budget. Points = hp / hp_per_point + speed + power + defense. Numbers are proposals.",
-  "hp_per_point": 20,
-  "budget": 26,
+  "note": "DRAFT for Ziyue to review. Stat budget for base forms (forms with no variant_of) on the listed body types. Equal power for every base type (section 5): each base form's points must be within tolerance of the budget. Points = speed + power + defense. Health and mana/energy are player-level and are not counted. Numbers are proposals.",
+  "budget": 20,
   "tolerance": 1,
   "body_types": [
     "base.walker.humanoid"

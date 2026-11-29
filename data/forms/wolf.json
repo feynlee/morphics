@@ -6,7 +6,6 @@
   "rarity": "Common",
   "base": "base.walker.canine.medium",
   "base_stats": {
-    "hp": 110,
     "speed": 8,
     "power": 9,
     "defense": 5
