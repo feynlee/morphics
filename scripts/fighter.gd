@@ -82,7 +82,10 @@ func _make_sprite(scene_path: String) -> void:
 		sprite.queue_free()
 		sprite = null
 	_cur_anim = ""
-	if scene_path == "" or not ResourceLoader.exists(scene_path):
+	_bar_y = -34.0
+	if scene_path == "":
+		return      # no art: the unit is drawn as the plain placeholder box (data: placeholder_box)
+	if not ResourceLoader.exists(scene_path):
 		push_warning("Fighter: missing sprite scene %s" % scene_path)
 		return
 	var packed: PackedScene = load(scene_path)
@@ -438,6 +441,12 @@ func _play_effect() -> void:
 func _draw() -> void:
 	if dead:
 		return
+	if sprite == null:
+		var box: Dictionary = Data.proto.get("placeholder_box", {})
+		var px: float = float(box.get("size_px", 48))
+		var col: Color = Color(str(box.get("player_color", "#4D7FD1"))) if side == "player" else Color(str(box.get("enemy_color", "#D14D4D")))
+		draw_rect(Rect2(-px / 2.0, -px / 2.0, px, px), col)
+		draw_rect(Rect2(-px / 2.0, -px / 2.0, px, px), Color(str(box.get("outline_color", "#1E1828"))), false, 2.0)
 	var w: float = 40.0
 	var top: Vector2 = Vector2(-w / 2.0, _bar_y - 6.0)
 	draw_rect(Rect2(top, Vector2(w, 4.0)), Color(0, 0, 0, 0.7))

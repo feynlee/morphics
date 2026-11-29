@@ -36,8 +36,8 @@ How it works:
   running per form while the form is off.
 
 Not done yet in this slice: no skins, no multiplayer, one enemy only, no sound.
-The sprites in `sprites/` are **placeholders** drawn by `tools/make_placeholder_sprites.py`
-(see `sprites/README.md`). The scripts were checked for syntax only. See the PR for what was run.
+All sprites were moved to `art/_archive/` (see its README) so a new sprite can start fresh. Units are drawn as plain
+colored boxes until new art is added. The scripts were checked by headless tests only. See the PR for what was run.
 
 A top-down 2D Windows game (Godot 4, sold on Steam) where players become different forms and skins.
 Each form has its own look, skills, and abilities.
