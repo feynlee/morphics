@@ -30,7 +30,7 @@ How it works:
   `data/battle_targets.json`, and the form and skill files. The scripts in `scripts/` only read them.
 - `data/prototype/m1_battle.json` holds **placeholder** numbers that the design does not set yet
   (Health, Spirit, speed, ranges, item effects). Change the numbers there, not in code.
-- A seed is made for each battle. The generator puts obstacles and items in columns 3 to 8
+- A seed is made for each battle. The generator puts up to 4 obstacles and the items in columns 3 to 8
   and keeps a walkable path between the two start zones.
 - Health and Spirit belong to the player. A morph does not change them. Skill cooldowns keep
   running per form while the form is off.

@@ -34,7 +34,7 @@ static func generate(rules: Dictionary, proto: Dictionary, seed_value: int) -> D
 		if obstacles.size() >= n_obstacles:
 			break
 		blocked[cell] = true
-		if keep_open and not path_exists(blocked, rules):
+		if keep_open and not lane_exists(blocked, rules):
 			blocked.erase(cell)
 			continue
 		taken[cell] = true
@@ -54,7 +54,7 @@ static func generate(rules: Dictionary, proto: Dictionary, seed_value: int) -> D
 			var solid: bool = bool(def.get("blocks_movement", false))
 			if solid:
 				blocked[cell] = true
-				if keep_open and not path_exists(blocked, rules):
+				if keep_open and not lane_exists(blocked, rules):
 					blocked.erase(cell)
 					continue
 			taken[cell] = true
@@ -83,6 +83,47 @@ static func generate(rules: Dictionary, proto: Dictionary, seed_value: int) -> D
 		"cols": cols,
 		"rows": rows,
 	}
+
+
+## True when a square unit of clearance_tiles x clearance_tiles (data/battle_rules.json generation)
+## can cross the whole map from the left edge to the right edge, moving one tile at a time. The
+## walk is reversible, so it can cross from right to left too. A 1 x 1 clearance is the plain path.
+static func lane_exists(blocked: Dictionary, rules: Dictionary) -> bool:
+	var cols: int = int(rules["grid"]["cols"])
+	var rows: int = int(rules["grid"]["rows"])
+	var n: int = int(rules["generation"].get("clearance_tiles", 1))
+	if n > cols or n > rows:
+		return false
+	var seen: Dictionary = {}
+	var queue: Array = []
+	for y in range(rows - n + 1):
+		var a: Vector2i = Vector2i(0, y)
+		if _box_free(blocked, a, n):
+			seen[a] = true
+			queue.append(a)
+	var head: int = 0
+	while head < queue.size():
+		var cur: Vector2i = queue[head]
+		head += 1
+		if cur.x == cols - n:
+			return true
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var nxt: Vector2i = cur + d
+			if nxt.x < 0 or nxt.y < 0 or nxt.x > cols - n or nxt.y > rows - n:
+				continue
+			if seen.has(nxt) or not _box_free(blocked, nxt, n):
+				continue
+			seen[nxt] = true
+			queue.append(nxt)
+	return false
+
+
+static func _box_free(blocked: Dictionary, anchor: Vector2i, n: int) -> bool:
+	for i in range(n):
+		for j in range(n):
+			if blocked.has(anchor + Vector2i(i, j)):
+				return false
+	return true
 
 
 ## True when a walkable 4-way path joins the player start zone and the enemy start zone.

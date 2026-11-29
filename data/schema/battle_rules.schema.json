@@ -105,9 +105,18 @@
         "seed",
         "obstacle_count",
         "interactable_count",
-        "keep_path_open"
+        "keep_path_open",
+        "clearance_tiles"
       ],
       "properties": {
+        "clearance_tiles": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "clearance_note": {
+          "type": "string"
+        },
         "seed": {
           "enum": [
             "per_battle"
