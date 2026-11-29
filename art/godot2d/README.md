@@ -48,3 +48,10 @@ Shading is two tones per main color (base and shade). Slot count is tunable in `
 - The human has 11 slots and the hawk has 7. Check the "up to 12" limit before you add more.
 - The human head now has a jaw and a chin. The neck is thinner.
 - Variants of the base human reuse the same sheet layout and clips. A variant is a new palette (and gear), plus its own stats in data.
+
+## Required body parts (standing rule from Nelson)
+Every sprite must show all major body parts. Check each form before you push.
+- Human: head, face, jaw and chin, neck, torso, both arms, both hands, both legs, both feet. (Hair, cape and shoulder armor are extra.) In a side view the far arm hides behind the body. This is normal.
+- Wolf: head, muzzle, eyes, ears, neck, body, four legs, paws, tail. (From the front the tail hides behind the body.)
+- Hawk: head, eye, beak, body, wings (folded when walking), legs, talons, tail.
+The renderer boosts small features (eyes, beak) and draws inner contour lines so parts that overlap stay readable.

@@ -26,7 +26,7 @@ from PIL import Image, ImageFilter, ImageChops
 FRAME = 96            # standard footprint frame (design doc: 64 to 96 px)
 VF = 192              # virtual frame (px) used to measure every pose; the final crop is fitted to all poses
 SS = 2                # render at 2x the virtual frame, then reduce with class voting
-ELEV = math.radians(55)   # camera looks down at 55 degrees (top-down from above and in front)
+ELEV = math.radians(45)   # camera looks down at 45 degrees: faces, beaks and chins stay visible
 FORMS = {
     # ppm: pixels per meter. ch: world height the camera centers on.
     "human": dict(blend="art/human/out/human.blend", ppm=50.0, ch=0.70),
@@ -43,7 +43,7 @@ PALETTES = {
 # Flat two-tone shading: a palette slot -> the slot used where the surface faces away from the light.
 SHADE = {
     "wolf": {"fur": "fur_shade", "belly": "fur", "accent": "fur_shade"},
-    "hawk": {"feather": "feather_shade", "cream": "cream_shade", "gold": "feather_shade"},
+    "hawk": {"feather": "feather_shade", "cream": "cream_shade"},
     "human": {"skin": "skin_shade", "tunic": "tunic_shade", "cape": "cape_shade", "steel": "steel_shade", "gold": "skin_shade"},
 }
 ALT = {  # a sample skin: same slots, new colors (proves the palette swap)
@@ -141,9 +141,12 @@ dot = -cfg["ch"] * math.cos(ELEV)
 vorigin = (VF / 2, VF / 2 - dot * cfg["ppm"])      # feet pixel in the virtual frame
 
 
-CLASS = [n for n in names if n != "outline"]           # classes found in the albedo pass
+CLASS = list(names)                                    # classes found in the albedo pass; dark details (eyes, nose) use the outline slot
 CCOL = np.array([hexrgb(slots[n]) for n in CLASS], dtype=np.float32)
 SHADE_IDX = {CLASS.index(k): CLASS.index(v) for k, v in SHADE[form].items()}
+# Small features (eyes, nose, beak tip) get extra weight in the vote so they do not vanish when the render shrinks to the art grid.
+FEATURE = {"wolf": ["eyes", "outline"], "hawk": ["gold", "dark", "outline"], "human": ["outline", "gold"]}
+FEATW = 2.2
 LUMW = np.array([0.30, 0.59, 0.11], dtype=np.float32)
 
 
@@ -164,7 +167,12 @@ def to_pixel(alb, shd, thr):
     def down(m):
         return np.asarray(Image.fromarray((m * 255).astype(np.uint8)).resize((FRAME, FRAME), Image.BOX), dtype=np.float32)
     cov = down(a > 0.5)
-    votes = np.stack([down((cls == k) & (a > 0.5)) for k in range(len(CLASS))])
+    votes = np.stack([down((cls == k) & (a > 0.5)) * (FEATW if CLASS[k] in FEATURE[form] else 1.0) for k in range(len(CLASS))])
+    # inner contour lines: sharp light changes on the clay pass mark where one body part overlaps another
+    gx = np.abs(np.diff(lum, axis=1, prepend=lum[:, :1]))
+    gy = np.abs(np.diff(lum, axis=0, prepend=lum[:1]))
+    edge = ((np.maximum(gx, gy) > 0.22 * thr / 0.72) & (a > 0.5))
+    ed = down(edge) > 0.30
     lab = votes.argmax(0)
     dk = down(dark & (a > 0.5)) > 0.5 * np.maximum(cov, 1e-3)
     alpha = cov >= 128                                         # more than half of the pixel is covered
@@ -178,7 +186,7 @@ def to_pixel(alb, shd, thr):
             if not alpha[y, x]:
                 continue
             k = int(lab[y, x])
-            if dk[y, x] and k in SHADE_IDX:
+            if (dk[y, x] or ed[y, x]) and k in SHADE_IDX:
                 k = SHADE_IDX[k]
             out[y, x] = names.index(CLASS[k]) + 1                  # PNG index = slot position + 1 (0 is transparent)
     mask = Image.fromarray((alpha * 255).astype(np.uint8))
@@ -303,7 +311,7 @@ open(os.path.join(OUT, f"{form}.tscn"), "w").write(
     f'[gd_scene load_steps=2 format=3]\n\n[ext_resource type="SpriteFrames" path="res://sprites/{form}/{form}_frames.tres" id="1"]\n\n'
     f'[node name="{form.capitalize()}" type="AnimatedSprite2D"]\ntexture_filter = 1\nsprite_frames = ExtResource("1")\n'
     f'animation = &"idle_down"\nautoplay = "idle_down"\noffset = Vector2({off[0]:.1f}, {off[1]:.1f})\n')
-json.dump({"form": form, "view": "top-down", "camera_elevation_deg": 55, "footprint": "standard", "frame_px": [FRAME, FRAME],
+json.dump({"form": form, "view": "top-down", "camera_elevation_deg": 45, "footprint": "standard", "frame_px": [FRAME, FRAME],
            "pixels_per_meter": EFF_PPM, "origin_px": list(origin), "directions": list(DIRS), "mirrored": MIRROR,
            "colors": len(slots), "art_pixel_scale": 1, "style": "flat two-tone, 1 px outline", "clips": {n: {"frames": CLIPS[n][0], "fps": CLIPS[n][1], "loop": CLIPS[n][2]} for n in actions}},
           open(os.path.join(OUT, f"{form}_meta.json"), "w"), indent=2)

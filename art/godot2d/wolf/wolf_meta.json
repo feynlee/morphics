@@ -1,7 +1,7 @@
 {
   "form": "wolf",
   "view": "top-down",
-  "camera_elevation_deg": 55,
+  "camera_elevation_deg": 45,
   "footprint": "standard",
   "frame_px": [
     96,
@@ -10,7 +10,7 @@
   "pixels_per_meter": 37.839416058394164,
   "origin_px": [
     47.64963503649635,
-    64.67172316651933
+    66.88826617592203
   ],
   "directions": [
     "down",

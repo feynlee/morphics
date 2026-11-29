@@ -1,7 +1,7 @@
 {
   "form": "hawk",
   "view": "top-down",
-  "camera_elevation_deg": 55,
+  "camera_elevation_deg": 45,
   "footprint": "standard",
   "frame_px": [
     96,
@@ -10,7 +10,7 @@
   "pixels_per_meter": 79.872,
   "origin_px": [
     47.616,
-    65.37479336733077
+    69.25716722192502
   ],
   "directions": [
     "down",
