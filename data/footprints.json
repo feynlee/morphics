@@ -1,0 +1,25 @@
+{
+  "note": "Footprint class to tiles (wide x tall). From docs/DESIGN.md section 1b, decided by Ziyue 2026-11-29. A form's class comes from its base (data/bases) and footprint_by_tag. Massive is up to 3 x 3.",
+  "classes": {
+    "standard": [
+      1,
+      1
+    ],
+    "tall": [
+      1,
+      2
+    ],
+    "long": [
+      2,
+      1
+    ],
+    "large": [
+      2,
+      2
+    ],
+    "massive": [
+      3,
+      3
+    ]
+  }
+}

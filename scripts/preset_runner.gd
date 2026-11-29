@@ -102,27 +102,30 @@ func _run(act: Dictionary, delta: float) -> String:
 			var arrive: float = float(ai["arrive_tiles"]) * tile
 			if _near(tgt, arrive) or action_time > float(ai["action_timeout_s"]):
 				return "done"
-			f.move_input = f.battle.path_dir(f.position, tgt["pos"])
+			f.move_input = Vector2(f.battle.plan_step(f, tgt, arrive))
 			return "running"
 		"move_away":
 			var far_px: float = float(ai["range_tiles_by_preset_range"]["far"]) * tile
-			if f.position.distance_to(tgt["pos"]) >= far_px or action_time > float(ai["action_timeout_s"]):
+			if f.battle.target_dist(f, tgt) >= far_px or action_time > float(ai["action_timeout_s"]):
 				return "done"
-			f.move_input = (f.position - tgt["pos"]).normalized()
+			var away: Vector2i = f.battle.step_away(f, tgt)
+			if away == Vector2i.ZERO:
+				return "done"    # cornered: nothing farther to step to
+			f.move_input = Vector2(away)
 			return "running"
 		"move_to_position":
 			if _near(tgt, 0.4 * tile) or action_time > float(ai["action_timeout_s"]):
 				return "done"
-			f.move_input = f.battle.path_dir(f.position, tgt["pos"])
+			f.move_input = Vector2(f.battle.plan_step(f, tgt, 0.4 * tile))
 			return "running"
 		"use_interactable":
 			var use_px: float = float(Data.proto["use_range_tiles"]) * tile
-			if f.position.distance_to(tgt["pos"]) <= use_px:
+			if f.battle.target_dist(f, tgt) <= use_px:
 				var it: Dictionary = tgt.get("interactable", {})
 				return "done" if f.battle.use_interactable(f, it) else "blocked"
 			if action_time > float(ai["action_timeout_s"]):
 				return "done"
-			f.move_input = f.battle.path_dir(f.position, tgt["pos"])
+			f.move_input = Vector2(f.battle.plan_step(f, tgt, use_px))
 			return "running"
 		"guard":
 			return _hold(delta, true)
@@ -153,7 +156,7 @@ func _hold(delta: float, guard: bool) -> String:
 
 
 func _near(tgt: Dictionary, px: float) -> bool:
-	return fighter.position.distance_to(tgt["pos"]) <= px
+	return fighter.battle.target_dist(fighter, tgt) <= px
 
 
 func _option_range_px(option: String) -> float:
@@ -211,10 +214,10 @@ func _default_positioning() -> void:
 		return
 	var tile: float = float(f.battle.tile_px)
 	var pref: float = float(Data.proto["ai"]["range_tiles_by_preset_range"].get(str(preset.get("range", "close")), 1.2)) * tile
-	var dist: float = f.position.distance_to(tgt["pos"])
+	var dist: float = f.battle.target_dist(f, tgt)
 	if dist > pref * 1.15:
-		f.move_input = f.battle.path_dir(f.position, tgt["pos"])
+		f.move_input = Vector2(f.battle.plan_step(f, tgt, pref))
 	elif dist < pref * 0.7 and str(preset.get("range", "close")) != "close":
-		f.move_input = (f.position - tgt["pos"]).normalized()
+		f.move_input = Vector2(f.battle.step_away(f, tgt))
 	else:
 		_face_nearest_enemy()

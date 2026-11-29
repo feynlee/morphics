@@ -59,3 +59,19 @@ func morph_cooldown() -> float:
 	var cd: Dictionary = morph_rules.get("cooldown_s", {})
 	var value: float = float(cd.get("default", 7))
 	return clampf(value, float(cd.get("min", 5)), float(cd.get("max", 10)))
+
+
+## Footprint of a form in tiles (wide x tall). Class from the form's base and footprint_by_tag,
+## then the class-to-tiles table in data/footprints.json.
+func footprint_tiles(form_id: String) -> Vector2i:
+	var f: Dictionary = form(form_id)
+	var base: Dictionary = load_json("res://data/bases/%s.json" % str(f.get("base", "")).trim_prefix("base."))
+	var cls: String = str(base.get("footprint", "standard"))
+	var by_tag: Dictionary = base.get("footprint_by_tag", {})
+	for t in f.get("extra_tags", []):
+		var tag: String = str(t.get("tag", ""))
+		if by_tag.has(tag):
+			cls = str(by_tag[tag])
+	var table: Dictionary = load_json("res://data/footprints.json").get("classes", {})
+	var wh: Array = table.get(cls, [1, 1])
+	return Vector2i(int(wh[0]), int(wh[1]))

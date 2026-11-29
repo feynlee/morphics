@@ -21,8 +21,16 @@ var spirit_regen: float = 0.0
 
 var facing: Vector2 = Vector2.DOWN
 var move_input: Vector2 = Vector2.ZERO
-var radius_px: float = 19.0
-var speed_px: float = 192.0
+var cell: Vector2i = Vector2i.ZERO      # top left tile of the footprint
+var size: Vector2i = Vector2i.ONE       # footprint in tiles (wide x tall), from the form's base
+var _pending_morph: String = ""
+var step_time_s: float = 0.3
+var stepping: bool = false
+var step_to: Vector2i = Vector2i.ZERO   # the top left tile of the footprint after the step
+var _step_from_pos: Vector2 = Vector2.ZERO
+var _step_t: float = 0.0
+var _step_dur: float = 0.3
+var _last_axis: int = 0                 # 0 = horizontal, 1 = vertical (for diagonal input)
 
 var cooldowns: Dictionary = {}      # skill id -> seconds left. Keeps running while the form is off.
 var morph_cd: float = 0.0
@@ -31,7 +39,7 @@ var buffs: Array = []               # {stat, value, t}
 var guard_t: float = 0.0
 var attack_t: float = 0.0
 var hurt_t: float = 0.0
-var dash_left: float = 0.0
+var dash_cells: int = 0
 var dead: bool = false
 
 var runner: PresetRunner = null
@@ -63,10 +71,9 @@ func setup(p_battle: Node, p_side: String, start_form: String, health: float, sp
 func set_form(id: String) -> void:
 	form_id = id
 	form = Data.form(id)
-	var tile: float = battle.tile_px
 	var fdata: Dictionary = Data.proto.get("forms", {}).get(id, {})
-	speed_px = float(fdata.get("move_speed_tiles_per_s", 3.0)) * tile
-	radius_px = float(fdata.get("radius_tiles", 0.3)) * tile
+	size = Data.footprint_tiles(id)
+	step_time_s = float(fdata.get("step_time_s", Data.proto["movement"]["step_time_s"]))
 	slots.clear()
 	var slot_names: Array = Data.proto["combat"]["skill_slots"]
 	var skill_ids: Array = form.get("skills", [])
@@ -115,30 +122,129 @@ func _physics_process(delta: float) -> void:
 
 	_moving = false
 	if not dead:
-		if dash_left > 0.0:
-			var step: float = minf(dash_left, float(Data.proto["combat"]["dash_speed_px_per_s"]) * delta)
-			var moved: float = _try_move(facing * step)
-			dash_left -= maxf(step, 0.0) if moved > 0.0 else dash_left
-		elif attack_t <= 0.0:
-			var dir: Vector2 = move_input.limit_length(1.0)
-			if dir.length() > 0.05:
-				facing = dir.normalized()
-				_try_move(dir * speed_px * delta)
-				_moving = true
+		_move_tick(delta)
+		_moving = stepping
 	_update_anim()
 	queue_redraw()
 
 
-## Move with simple axis-separated collision. Returns the distance moved.
-func _try_move(step: Vector2) -> float:
-	var start: Vector2 = position
-	var nx: Vector2 = position + Vector2(step.x, 0.0)
-	if battle.can_stand(self, nx):
-		position = nx
-	var ny: Vector2 = position + Vector2(0.0, step.y)
-	if battle.can_stand(self, ny):
-		position = ny
-	return position.distance_to(start)
+# ---------------------------------------------------------------- grid movement
+# A unit moves one tile at a time. It reserves the target tile when the step starts and
+# releases the old tile when the step ends. Two units can never hold one tile.
+
+## Tiles the footprint covers when its top left tile is "anchor".
+func tiles_at(anchor: Vector2i) -> Array:
+	return battle.tiles_of(anchor, size)
+
+
+## Tiles this unit holds now: its footprint, plus the next footprint while it steps.
+func held_tiles() -> Array:
+	var out: Array = tiles_at(cell)
+	if stepping:
+		for t in tiles_at(step_to):
+			if not out.has(t):
+				out.append(t)
+	return out
+
+
+## Put the unit on the map (battle start). Returns false when its tiles are not free.
+func place(anchor: Vector2i) -> bool:
+	if not battle.can_place(self, anchor, size):
+		return false
+	if not battle.occupancy.reserve_all(tiles_at(anchor), get_instance_id()):
+		return false
+	cell = anchor
+	position = battle.foot_pos(cell, size)
+	stepping = false
+	return true
+
+
+## Start a one tile step of the whole footprint. All new tiles must be free.
+## The new tiles are reserved now. The old tiles are released on arrival.
+func try_start_step(dir: Vector2i, duration: float = -1.0) -> bool:
+	if dead or stepping:
+		return false
+	if absi(dir.x) + absi(dir.y) != 1:
+		return false
+	var target: Vector2i = cell + dir
+	if not battle.can_place(self, target, size):
+		return false
+	if not battle.occupancy.reserve_all(tiles_at(target), get_instance_id()):
+		return false
+	stepping = true
+	step_to = target
+	_step_from_pos = position
+	_step_t = 0.0
+	_step_dur = duration if duration > 0.0 else step_time_s
+	facing = Vector2(dir)
+	_last_axis = 0 if dir.x != 0 else 1
+	return true
+
+
+func _move_tick(delta: float) -> void:
+	if stepping:
+		_moving = true
+		_step_t += delta
+		var k: float = clampf(_step_t / _step_dur, 0.0, 1.0)
+		position = _step_from_pos.lerp(battle.foot_pos(step_to, size), k)
+		if k < 1.0:
+			return
+		# Arrived: release the tiles the footprint left.
+		var new_tiles: Array = tiles_at(step_to)
+		var id: int = get_instance_id()
+		for t in tiles_at(cell):
+			if not new_tiles.has(t):
+				battle.occupancy.release(t, id)
+		cell = step_to
+		position = battle.foot_pos(cell, size)
+		stepping = false
+		battle.on_unit_arrived(self)
+		if _pending_morph != "":
+			var pending: String = _pending_morph
+			_pending_morph = ""
+			_do_morph(pending)
+	if attack_t > 0.0:
+		return
+	if dash_cells > 0:
+		var along: Vector2i = Vector2i(signi(roundi(facing.x)), 0)
+		if absf(facing.y) > absf(facing.x):
+			along = Vector2i(0, signi(roundi(facing.y)))
+		if along != Vector2i.ZERO and try_start_step(along, float(Data.proto["movement"]["dash_step_time_s"])):
+			dash_cells -= 1
+		else:
+			dash_cells = 0
+		return
+	for dir in _step_dirs(move_input):
+		if try_start_step(dir):
+			return
+
+
+## Tile directions to try for an input vector, best first. Never diagonal.
+func _step_dirs(v: Vector2) -> Array:
+	var out: Array = []
+	var ax: float = absf(v.x)
+	var ay: float = absf(v.y)
+	if ax < 0.05 and ay < 0.05:
+		return out
+	var h: Vector2i = Vector2i(1 if v.x > 0.0 else -1, 0)
+	var vt: Vector2i = Vector2i(0, 1 if v.y > 0.0 else -1)
+	var first_horizontal: bool = ax > ay
+	if is_equal_approx(ax, ay):
+		first_horizontal = _last_axis == 1     # alternate axes on a diagonal
+	if first_horizontal:
+		out.append(h)
+		if ay > 0.3:
+			out.append(vt)
+	else:
+		out.append(vt)
+		if ax > 0.3:
+			out.append(h)
+	return out
+
+
+func release_tiles() -> void:
+	battle.occupancy.release_all(held_tiles(), get_instance_id())
+	stepping = false
 
 
 func _dir_name() -> String:
@@ -200,6 +306,7 @@ func take_damage(amount: float, _source: Fighter = null) -> void:
 		tw.tween_property(sprite, "modulate", Color(1, 1, 1), hurt_t)
 	if hp <= 0.0:
 		dead = true
+		release_tiles()
 		move_input = Vector2.ZERO
 		_cur_anim = ""
 		died.emit(self)
@@ -249,7 +356,7 @@ func use_skill(slot: String, target: Fighter) -> bool:
 	if stype == "attack":
 		if target == null or target.dead:
 			return false
-		if position.distance_to(target.position) > skill_range_px(skill):
+		if battle.unit_dist(self, target) > skill_range_px(skill):
 			return false
 	spirit -= float(skill.get("cost", 0))
 	cooldowns[skill["id"]] = float(skill.get("cooldown", 0))
@@ -272,7 +379,7 @@ func _resolve_attack(skill: Dictionary, target: Fighter) -> void:
 	if dead or battle.over or not is_instance_valid(target) or target.dead:
 		return
 	# A little slack, so a target that stepped back a few pixels is still hit.
-	if position.distance_to(target.position) > skill_range_px(skill) * 1.3:
+	if battle.unit_dist(self, target) > skill_range_px(skill) * 1.3:
 		return
 	_apply_effects(skill, target)
 
@@ -292,7 +399,7 @@ func _apply_effects(skill: Dictionary, target: Fighter) -> void:
 				who.heal(amount)
 			"push":
 				if stype == "move":
-					dash_left += amount * float(Data.proto["combat"]["push_tiles_per_amount"]) * float(battle.tile_px)
+					dash_cells += maxi(1, roundi(amount * float(Data.proto["combat"]["push_tiles_per_amount"])))
 			"status":
 				var map: Dictionary = Data.proto["combat"].get("status_effects", {})
 				if map.has(stype):
@@ -311,12 +418,33 @@ func morph_ready() -> bool:
 func try_morph(new_form: String) -> bool:
 	if not morph_ready() or new_form == form_id:
 		return false
+	if stepping:
+		# The footprint is mid-step. Morph when the step ends.
+		_pending_morph = new_form
+		return true
+	return _do_morph(new_form)
+
+
+## Morph needs room: the new footprint must fit on free tiles around the old feet tile.
+func _do_morph(new_form: String) -> bool:
+	if dead:
+		return false
+	var new_size: Vector2i = Data.footprint_tiles(new_form)
+	var anchor: Vector2i = battle.find_anchor(self, new_size)
+	if anchor.x < 0:
+		battle.float_text(position + Vector2(0, _bar_y), "No room to morph", Color(0.9, 0.9, 0.9))
+		return false
+	var id: int = get_instance_id()
+	battle.occupancy.release_all(tiles_at(cell), id)
 	morph_cd = morph_cd_total
 	set_form(new_form)
+	cell = anchor
+	battle.occupancy.reserve_all(tiles_at(cell), id)
+	position = battle.foot_pos(cell, size)
 	# Morph rules: current action cancelled, loop restarts. Health, Spirit, statuses stay.
 	if runner != null:
 		runner.reset()
-	dash_left = 0.0
+	dash_cells = 0
 	attack_t = 0.0
 	_play_effect()
 	return true

@@ -28,19 +28,13 @@
   ],
   "forms": {
     "form.human": {
-      "scene": "res://sprites/human/human.tscn",
-      "move_speed_tiles_per_s": 3.0,
-      "radius_tiles": 0.3
+      "scene": "res://sprites/human/human.tscn"
     },
     "form.wolf": {
-      "scene": "res://sprites/wolf/wolf.tscn",
-      "move_speed_tiles_per_s": 3.0,
-      "radius_tiles": 0.3
+      "scene": "res://sprites/wolf/wolf.tscn"
     },
     "form.hawk": {
-      "scene": "res://sprites/hawk/hawk.tscn",
-      "move_speed_tiles_per_s": 3.0,
-      "radius_tiles": 0.3
+      "scene": "res://sprites/hawk/hawk.tscn"
     }
   },
   "combat": {
@@ -51,7 +45,7 @@
       "ultimate"
     ],
     "range_tiles_by_skill_type": {
-      "attack": 1.4,
+      "attack": 1.5,
       "move": 0,
       "buff": 0,
       "summon": 0
@@ -75,7 +69,6 @@
     "morph_effect_s": 0.4,
     "hurt_flash_s": 0.15,
     "attack_lock_s": 0.45,
-    "dash_speed_px_per_s": 520,
     "out_of_range_text": "Out of range",
     "death_remove_s": 0
   },
@@ -153,6 +146,16 @@
     "use": "E",
     "preset": "1 = aggressive, 2 = defensive",
     "auto": "T (the player follows the chosen preset)",
-    "restart": "R (new seed)"
+    "restart": "R (new seed)",
+    "grid": "G (debug overlay: tile coordinates, held tiles)"
+  },
+  "movement": {
+    "note": "Grid movement. A unit steps one tile in step_time_s. It holds the target tile from the start of the step and frees the old tile at the end. Placeholder numbers.",
+    "step_time_s": 0.3,
+    "dash_step_time_s": 0.08
+  },
+  "debug": {
+    "grid_overlay_key": "G",
+    "grid_overlay_default": false
   }
 }

@@ -68,7 +68,7 @@ func _draw() -> void:
 	# Footer
 	var controls: Dictionary = Data.proto.get("controls", {})
 	_text(Vector2(8, view.y - 30), "Move: %s   Use: %s   Morph: %s" % [controls.get("move", ""), controls.get("use", ""), controls.get("morph", "")], 11, Color(1, 1, 1, 0.6))
-	_text(Vector2(8, view.y - 14), "Seed %d   R: new battle (new seed)" % battle.seed_value, 11, Color(1, 1, 1, 0.6))
+	_text(Vector2(8, view.y - 14), "Seed %d   R: new battle   G: grid debug overlay" % battle.seed_value, 11, Color(1, 1, 1, 0.6))
 
 
 

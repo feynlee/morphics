@@ -23,7 +23,8 @@ var fx: FxLayer
 var hud: Control
 
 var _blocked: Dictionary = {}           # Vector2i -> true (obstacles and solid interactables)
-var _astar: AStarGrid2D
+var occupancy: GridOccupancy = GridOccupancy.new()   # one tile, one unit
+var debug_grid: bool = false
 var _msg_cd: float = 0.0
 
 
@@ -87,6 +88,8 @@ func new_battle(new_seed: int) -> void:
 	enemies.clear()
 	fx.clear()
 	_msg_cd = 0.0
+	occupancy.clear()
+	debug_grid = bool(Data.proto.get("debug", {}).get("grid_overlay_default", false))
 
 	var gen: Dictionary = MapGen.generate(Data.rules, Data.proto, seed_value)
 	obstacles = gen["obstacles"]
@@ -104,14 +107,13 @@ func new_battle(new_seed: int) -> void:
 		interactables.append(item)
 		if bool(def.get("blocks_movement", false)):
 			_blocked[item["cell"]] = true
-	_build_astar()
 
 	# Player
 	var pdata: Dictionary = Data.proto["player"]
 	player = Fighter.new()
 	world.add_child(player)
 	player.setup(self, "player", str(pdata["start_form"]), float(pdata["health"]), float(pdata["spirit"]), float(pdata["spirit_regen_per_s"]))
-	player.position = cell_center(gen["player_spawn"])
+	_place_at_spawn(player, gen["player_spawn"], "player_start")
 	player.facing = Vector2.RIGHT
 	player.runner = PresetRunner.new(player, str(pdata["start_preset"]))
 	player.is_auto = false
@@ -125,7 +127,7 @@ func new_battle(new_seed: int) -> void:
 		world.add_child(e)
 		var ed: Dictionary = edefs[i]
 		e.setup(self, "enemy", str(ed["form"]), float(ed["health"]), float(ed["spirit"]), float(ed.get("spirit_regen_per_s", 0)))
-		e.position = cell_center(spawns[i])
+		_place_at_spawn(e, spawns[i], "enemy_start")
 		e.facing = Vector2.LEFT
 		e.runner = PresetRunner.new(e, str(ed["preset"]))
 		e.is_auto = true
@@ -133,14 +135,14 @@ func new_battle(new_seed: int) -> void:
 		fighters.append(e)
 
 
-func _build_astar() -> void:
-	_astar = AStarGrid2D.new()
-	_astar.region = Rect2i(0, 0, cols, rows)
-	_astar.cell_size = Vector2(tile_px, tile_px)
-	_astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
-	_astar.update()
-	for c in _blocked.keys():
-		_astar.set_point_solid(c, true)
+## Put a unit on the map. The whole footprint must fit inside the start zone columns
+## (as far as the zone is wide enough) and inside the grid.
+func _place_at_spawn(f: Fighter, spawn: Vector2i, zone_name: String) -> void:
+	var z: Dictionary = Data.rules["zones"][zone_name]
+	var ax: int = clampi(spawn.x, int(z["col_min"]), maxi(int(z["col_min"]), int(z["col_max"]) - (f.size.x - 1)))
+	var ay: int = clampi(spawn.y, 0, maxi(0, rows - f.size.y))
+	if not f.place(Vector2i(ax, ay)):
+		push_warning("Battle: no free tiles for %s at start" % f.form_id)
 
 
 # ------------------------------------------------------------------ map helpers
@@ -153,55 +155,147 @@ func world_to_cell(p: Vector2) -> Vector2i:
 	return Vector2i(clampi(floori(p.x / tile_px), 0, cols - 1), clampi(floori(p.y / tile_px), 0, rows - 1))
 
 
-func can_stand(f: Fighter, p: Vector2) -> bool:
-	var r: float = f.radius_px
-	if p.x - r < 0.0 or p.y - r < 0.0 or p.x + r > cols * tile_px or p.y + r > rows * tile_px:
-		return false
-	var c0: Vector2i = Vector2i(floori((p.x - r) / tile_px), floori((p.y - r) / tile_px))
-	var c1: Vector2i = Vector2i(floori((p.x + r) / tile_px), floori((p.y + r) / tile_px))
-	for cx in range(c0.x, c1.x + 1):
-		for cy in range(c0.y, c1.y + 1):
-			if _blocked.has(Vector2i(cx, cy)):
-				return false
-	for o in fighters:
-		if o == f or o.dead:
-			continue
-		var d_new: float = p.distance_to(o.position)
-		if d_new < r + o.radius_px and d_new < f.position.distance_to(o.position):
+## Tiles covered by a footprint of "size" tiles with its top left tile at "anchor".
+func tiles_of(anchor: Vector2i, size: Vector2i) -> Array:
+	var out: Array = []
+	for dx in range(size.x):
+		for dy in range(size.y):
+			out.append(anchor + Vector2i(dx, dy))
+	return out
+
+
+## Where the feet of a unit stand: middle of the footprint across, middle of the bottom row.
+func foot_pos(anchor: Vector2i, size: Vector2i) -> Vector2:
+	return Vector2((float(anchor.x) + size.x / 2.0) * tile_px, (float(anchor.y) + size.y - 0.5) * tile_px)
+
+
+func tile_walkable(c: Vector2i) -> bool:
+	return c.x >= 0 and c.y >= 0 and c.x < cols and c.y < rows and not _blocked.has(c)
+
+
+## True when every tile of the footprint is on the map, has no obstacle, and (unless
+## ignore_units) is free or already held by this unit.
+func can_place(f: Fighter, anchor: Vector2i, size: Vector2i, ignore_units: bool = false) -> bool:
+	var id: int = f.get_instance_id()
+	for t in tiles_of(anchor, size):
+		if not tile_walkable(t):
+			return false
+		if not ignore_units and not occupancy.is_free(t, id):
 			return false
 	return true
 
 
-## Direction (unit vector) for the first step of a walkable path from "from" to "to".
-func path_dir(from: Vector2, to: Vector2) -> Vector2:
-	var a: Vector2i = world_to_cell(from)
-	var b: Vector2i = world_to_cell(to)
-	var straight: Vector2 = (to - from).normalized()
-	if a == b:
-		return straight
-	if _astar.is_point_solid(b):
-		var best: Vector2i = b
-		var best_d: float = INF
-		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-			var n: Vector2i = b + d
-			if n.x < 0 or n.y < 0 or n.x >= cols or n.y >= rows or _astar.is_point_solid(n):
-				continue
-			var dist: float = Vector2(n - a).length()
-			if dist < best_d:
-				best_d = dist
-				best = n
-		if best == b:
-			return straight
-		b = best
-		if a == b:
-			return straight
-	if _astar.is_point_solid(a):
-		return straight
-	var path: Array = _astar.get_id_path(a, b)
-	if path.size() < 2:
-		return straight
-	var wp: Vector2 = cell_center(path[1])
-	return (wp - from).normalized()
+## Top left tile for a new footprint that keeps the unit's feet tile (bottom left tile).
+## Returns (-1, -1) when it does not fit. Used by morph.
+func find_anchor(f: Fighter, new_size: Vector2i) -> Vector2i:
+	var feet: Vector2i = Vector2i(f.cell.x, f.cell.y + f.size.y - 1)
+	for j in range(new_size.y - 1, -1, -1):
+		for i in range(new_size.x):
+			var a: Vector2i = feet - Vector2i(i, j)
+			if can_place(f, a, new_size):
+				return a
+	return Vector2i(-1, -1)
+
+
+## Distance in px between the nearest tile centers of two units (adjacent tiles = 1 tile).
+func unit_dist(a: Fighter, b: Fighter) -> float:
+	var best: float = INF
+	for ta in a.held_tiles():
+		for tb in b.held_tiles():
+			best = minf(best, cell_center(ta).distance_to(cell_center(tb)))
+	return best
+
+
+## Distance in px from a unit to a target dict (a fighter, or a point).
+func target_dist(f: Fighter, tgt: Dictionary) -> float:
+	var other: Fighter = tgt.get("fighter") as Fighter
+	if other != null:
+		return unit_dist(f, other)
+	return _dist_tiles_to_point(f.held_tiles(), tgt["pos"])
+
+
+func _dist_tiles_to_point(tiles: Array, p: Vector2) -> float:
+	var best: float = INF
+	for t in tiles:
+		best = minf(best, cell_center(t).distance_to(p))
+	return best
+
+
+const _DIRS: Array = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+
+
+## First step (a tile direction) of the shortest path that brings the unit's footprint
+## within "arrive_px" of the target. Plans around other units first, then ignores them.
+## Returns (0, 0) when already there or no path exists.
+func plan_step(f: Fighter, tgt: Dictionary, arrive_px: float) -> Vector2i:
+	var start: Vector2i = f.cell
+	if _anchor_reaches(f, start, tgt, arrive_px):
+		return Vector2i.ZERO
+	for ignore_units in [false, true]:
+		var first: Dictionary = {start: Vector2i.ZERO}
+		var queue: Array = [start]
+		var head: int = 0
+		while head < queue.size():
+			var cur: Vector2i = queue[head]
+			head += 1
+			for d in _DIRS:
+				var nxt: Vector2i = cur + d
+				if first.has(nxt) or not can_place(f, nxt, f.size, ignore_units):
+					continue
+				first[nxt] = d if cur == start else first[cur]
+				if _anchor_reaches(f, nxt, tgt, arrive_px):
+					return first[nxt]
+				queue.append(nxt)
+	return Vector2i.ZERO
+
+
+func _anchor_reaches(f: Fighter, anchor: Vector2i, tgt: Dictionary, arrive_px: float) -> bool:
+	var other: Fighter = tgt.get("fighter") as Fighter
+	var mine: Array = tiles_of(anchor, f.size)
+	if other != null:
+		var best: float = INF
+		for ta in mine:
+			for tb in other.held_tiles():
+				best = minf(best, cell_center(ta).distance_to(cell_center(tb)))
+		return best <= arrive_px
+	return _dist_tiles_to_point(mine, tgt["pos"]) <= arrive_px
+
+
+## One step that moves the footprint farther from the target. (0, 0) when none helps.
+func step_away(f: Fighter, tgt: Dictionary) -> Vector2i:
+	var best: Vector2i = Vector2i.ZERO
+	var best_d: float = target_dist(f, tgt) + 1.0
+	for d in _DIRS:
+		var a: Vector2i = f.cell + d
+		if not can_place(f, a, f.size):
+			continue
+		var dist: float = _dist_anchor_to_target(f, a, tgt)
+		if dist > best_d:
+			best_d = dist
+			best = d
+	return best
+
+
+func _dist_anchor_to_target(f: Fighter, anchor: Vector2i, tgt: Dictionary) -> float:
+	var other: Fighter = tgt.get("fighter") as Fighter
+	var mine: Array = tiles_of(anchor, f.size)
+	if other == null:
+		return _dist_tiles_to_point(mine, tgt["pos"])
+	var best: float = INF
+	for ta in mine:
+		for tb in other.held_tiles():
+			best = minf(best, cell_center(ta).distance_to(cell_center(tb)))
+	return best
+
+
+## Called by a unit when a step ends. Step items (pit trap) fire on any covered tile.
+func on_unit_arrived(f: Fighter) -> void:
+	var covered: Array = f.held_tiles()
+	for it in interactables:
+		if int(it["uses"]) <= 0 or str(it["def"].get("trigger", "")) != "step":
+			continue
+		if covered.has(it["cell"]):
+			_fire_interactable(it, f)
 
 
 # ------------------------------------------------------------------ targets (data/battle_targets.json)
@@ -247,7 +341,7 @@ func resolve_target(f: Fighter, id: String, range_px: float) -> Dictionary:
 			for o in pool:
 				if base == "nearest_ally" and o == f:
 					continue
-				if need_range and f.position.distance_to(o.position) > range_px:
+				if need_range and unit_dist(f, o) > range_px:
 					continue
 				cands.append(o)
 			if cands.is_empty():
@@ -263,7 +357,7 @@ func resolve_target(f: Fighter, id: String, range_px: float) -> Dictionary:
 			for it in interactables:
 				if int(it["uses"]) <= 0:
 					continue
-				var d: float = f.position.distance_to(it["pos"])
+				var d: float = _dist_tiles_to_point(f.held_tiles(), it["pos"])
 				if d < best_d:
 					best_d = d
 					best_it = it
@@ -274,7 +368,7 @@ func resolve_target(f: Fighter, id: String, range_px: float) -> Dictionary:
 			var best_o: Dictionary = {}
 			var best_od: float = INF
 			for o in obstacles:
-				var d2: float = f.position.distance_to(cell_center(o["cell"]))
+				var d2: float = _dist_tiles_to_point(f.held_tiles(), cell_center(o["cell"]))
 				if d2 < best_od:
 					best_od = d2
 					best_o = o
@@ -284,17 +378,16 @@ func resolve_target(f: Fighter, id: String, range_px: float) -> Dictionary:
 		"position":
 			var zone_name: String = "player_start" if f.side == "player" else "enemy_start"
 			var z: Dictionary = Data.rules["zones"][zone_name]
-			var cx: float = (float(z["col_min"]) + float(z["col_max"]) + 1.0) / 2.0
-			return {"pos": Vector2(cx * tile_px, rows * tile_px / 2.0)}
+			return {"pos": cell_center(Vector2i(int(z["col_min"]), rows / 2))}
 	return {}
 
 
 ## True when candidate "o" beats "best" for the target rule "base".
 func _better(f: Fighter, o: Fighter, best: Fighter, base: String) -> bool:
 	if base.begins_with("nearest_"):
-		return f.position.distance_to(o.position) < f.position.distance_to(best.position)
+		return unit_dist(f, o) < unit_dist(f, best)
 	if base.begins_with("farthest_"):
-		return f.position.distance_to(o.position) > f.position.distance_to(best.position)
+		return unit_dist(f, o) > unit_dist(f, best)
 	if base.begins_with("lowest_hp_"):
 		return o.hp < best.hp
 	if base.begins_with("highest_hp_"):
@@ -314,7 +407,7 @@ func use_interactable(user: Fighter, it: Dictionary) -> bool:
 	var def: Dictionary = it["def"]
 	if str(def.get("trigger", "use")) != "use":
 		return false
-	if user.position.distance_to(it["pos"]) > float(Data.proto["use_range_tiles"]) * tile_px:
+	if _dist_tiles_to_point(user.held_tiles(), it["pos"]) > float(Data.proto["use_range_tiles"]) * tile_px:
 		return false
 	_fire_interactable(it, user)
 	return true
@@ -329,7 +422,7 @@ func _fire_interactable(it: Dictionary, user: Fighter) -> void:
 			var radius: float = float(eff.get("radius_tiles", 1.0)) * tile_px
 			add_ring(it["pos"], 0.5, radius, Color(1.0, 0.6, 0.2))
 			for o in fighters.duplicate():
-				if not o.dead and o.position.distance_to(it["pos"]) <= radius:
+				if not o.dead and _dist_tiles_to_point(o.held_tiles(), it["pos"]) <= radius:
 					o.take_damage(amount, user)
 		"heal":
 			user.heal(amount)
@@ -342,17 +435,6 @@ func _fire_interactable(it: Dictionary, user: Fighter) -> void:
 	it["uses"] = int(it["uses"]) - 1
 	if int(it["uses"]) <= 0 and bool(def.get("blocks_movement", false)):
 		_blocked.erase(it["cell"])
-		_astar.set_point_solid(it["cell"], false)
-
-
-func _process_steps() -> void:
-	for it in interactables:
-		if int(it["uses"]) <= 0 or str(it["def"].get("trigger", "")) != "step":
-			continue
-		for o in fighters:
-			if not o.dead and world_to_cell(o.position) == it["cell"]:
-				_fire_interactable(it, o)
-				break
 
 
 # ------------------------------------------------------------------ effects
@@ -388,7 +470,6 @@ func _physics_process(delta: float) -> void:
 		_manual_input()
 	for e in enemies:
 		e.runner.tick(delta)
-	_process_steps()
 	_check_end()
 
 
@@ -439,6 +520,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if key.physical_keycode == KEY_R:
 		new_battle(int(randi() % 1000000))
+		return
+	if key.physical_keycode == KEY_G:
+		debug_grid = not debug_grid
 		return
 	if over or player == null:
 		return
@@ -505,9 +589,9 @@ func _draw() -> void:
 	draw_rect(Rect2(float(ps["col_min"]) * t, 0, (float(ps["col_max"]) - float(ps["col_min"]) + 1.0) * t, rows * t), Color(0.3, 0.5, 1.0, 0.13))
 	draw_rect(Rect2(float(es["col_min"]) * t, 0, (float(es["col_max"]) - float(es["col_min"]) + 1.0) * t, rows * t), Color(1.0, 0.3, 0.3, 0.13))
 	for c in range(cols + 1):
-		draw_line(Vector2(c * t, 0), Vector2(c * t, rows * t), Color(0, 0, 0, 0.18), 1.0)
+		draw_line(Vector2(c * t, 0), Vector2(c * t, rows * t), Color(0, 0, 0, 0.35), 1.0)
 	for r in range(rows + 1):
-		draw_line(Vector2(0, r * t), Vector2(cols * t, r * t), Color(0, 0, 0, 0.18), 1.0)
+		draw_line(Vector2(0, r * t), Vector2(cols * t, r * t), Color(0, 0, 0, 0.35), 1.0)
 
 	var odefs: Dictionary = {}
 	for d in Data.proto["obstacles"]:
@@ -517,6 +601,8 @@ func _draw() -> void:
 	for it in interactables:
 		_draw_interactable(it)
 	draw_rect(Rect2(0, 0, cols * t, rows * t), Color(0, 0, 0, 0.6), false, 2.0)
+	if debug_grid:
+		_draw_debug_grid()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -561,5 +647,32 @@ func _draw_interactable(it: Dictionary) -> void:
 		_:
 			draw_circle(p, 18.0, col)
 	if not spent and player != null and not player.dead and str(def.get("trigger", "")) == "use":
-		if player.position.distance_to(p) <= float(Data.proto["use_range_tiles"]) * tile_px:
+		if _dist_tiles_to_point(player.held_tiles(), p) <= float(Data.proto["use_range_tiles"]) * tile_px:
 			draw_string(ThemeDB.fallback_font, p + Vector2(-4, -26), "E", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 0.5))
+
+
+## Debug overlay (key G): tile coordinates, tiles held by units, tiles reserved by a step.
+func _draw_debug_grid() -> void:
+	var t: float = float(tile_px)
+	var font: Font = ThemeDB.fallback_font
+	for c in range(cols):
+		for r in range(rows):
+			var cell: Vector2i = Vector2i(c, r)
+			draw_string(font, Vector2(c * t + 3, r * t + 11), "%d,%d" % [c, r], HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 1, 1, 0.45))
+			if _blocked.has(cell):
+				draw_line(Vector2(c * t + 4, r * t + 4), Vector2((c + 1) * t - 4, (r + 1) * t - 4), Color(1, 0.3, 0.3, 0.8), 2.0)
+				draw_line(Vector2((c + 1) * t - 4, r * t + 4), Vector2(c * t + 4, (r + 1) * t - 4), Color(1, 0.3, 0.3, 0.8), 2.0)
+	var held: Dictionary = occupancy.held_cells()
+	for cell in held.keys():
+		var owner_unit: Fighter = instance_from_id(int(held[cell])) as Fighter
+		var col: Color = Color(0.3, 0.6, 1.0, 0.35)
+		if owner_unit != null and owner_unit.side == "enemy":
+			col = Color(1.0, 0.35, 0.3, 0.35)
+		draw_rect(Rect2(cell.x * t + 2, cell.y * t + 2, t - 4, t - 4), col)
+	for f in fighters:
+		if f.dead:
+			continue
+		if f.stepping:
+			for st in f.tiles_at(f.step_to):
+				draw_rect(Rect2(st.x * t + 3, st.y * t + 3, t - 6, t - 6), Color(1, 0.9, 0.3, 0.9), false, 2.0)
+		draw_circle(f.position, 3.0, Color.WHITE)
