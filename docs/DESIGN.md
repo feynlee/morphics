@@ -23,7 +23,18 @@ Forms and skins are the main product the studio sells. Readable, attractive spri
 
 ## 1b. Visual style
 - **Style: top-down 2D with a friendly, stylized look** (the Palworld-like direction stays, now in 2D). Creatures have a bold silhouette, a larger head, and thick limbs. These shapes read well at small sizes. **Detail comes from color and shading, not from many pixels.**
-- **Scale (decided): the base unit is a 64 px tile.** Sprites and tiles use 64 px as the base. A medium form must keep a **readable silhouette inside a 64 to 96 px frame**. Small forms use the low end. Large forms: see the open question in section 9.
+- **Scale (decided): the base unit is a 64 px tile.** Sprites and tiles use 64 px as the base. A medium form must keep a **readable silhouette inside a 64 to 96 px frame**. Small forms use the low end. Bigger forms use more tiles (footprint classes, below).
+- **Footprint classes (decided by Ziyue, 2026-11-29).** Size is shown by how many 64 px tiles a form covers. Width is across the screen, length is along the facing, and tiles are counted as wide x tall on screen.
+
+| Class | Footprint (tiles, wide x tall) | Frame | Use |
+|---|---|---|---|
+| `standard` | 1 x 1 | 64 to 96 px | Small and medium forms, most humanoids |
+| `tall` | 1 x 2 | 64 x 128 px | Tall, upright forms (a heron-type wader) |
+| `long` | 2 x 1 | 128 x 64 px | Four-legged creatures and mounts that are not small |
+| `large` | 2 x 2 | 128 x 128 px | Large forms |
+| `massive` | up to 3 x 3 | up to 192 x 192 px | Gargantuan and massive forms (a rex type) |
+
+  The class is stored on each size node in `data/bases/*.json` as `footprint` (engine-neutral, just a class name). The engine adapter turns it into tiles, hitbox size, and frame size. The class assignments in the data now are proposals: humanoid large, shelled, four-legged dinosaur, large flier, large shark = `large`; heavy beast, hoofed, medium shark = `long`; wader = `tall`; tyrant = `massive`; everything else = `standard`. Ziyue can change any of them. A bigger footprint costs more art per animation frame, so use it only where size matters.
 - **Palette (decided): each area uses a palette of 64 to 128 colors.** A palette keeps an area consistent and keeps art cheap to make and to check. Form sprites use their own small color ramps (proposal: 16 to 32 colors per skin) so a skin can swap them. A form must still look good in every area palette. Ziyue to confirm the numbers.
 - **Skins are mostly palette swaps** (section 2c). A skin costs a small palette file in most cases. Some skins add overlay sprites (armor, horns) on the same frame grid.
 - Mood and light: warm, rich color. Godot 2D lights and a per-area color grade can add mood. This is optional polish, not a requirement for M1.
@@ -366,7 +377,7 @@ Size ranges (`height` on a size node, in meters):
 | Medium shark | `base.swimmer.shark.medium` | length | 2.5 m | 2.25 to 2.75 m | Reef shark, hammerhead. |
 | Large shark | `base.swimmer.shark.large` | length | 5 m | 4.5 to 5.5 m | Great white. |
 
-On screen, a size does not draw the real height at scale. Frame size is set by the 64 px rule (section 1b): small and medium forms fit a 64 to 96 px frame, and the range above sets the **relative** size and the hitbox. Large forms are an open question (section 9).
+On screen, a size does not draw the real height at scale. Frame size is set by the 64 px rule (section 1b): small and medium forms fit a 64 to 96 px frame, and the range above sets the **relative** size and the hitbox. Large forms use the footprint classes in section 1b.
 
 These are in `data/bases` as `height` entries on each size. Some are game sizes, not real ones (Stone Tortoise, Raptor). Change a row by editing its size file.
 
@@ -697,14 +708,15 @@ Decided questions were removed. v0.70 answered the questions in the first list. 
 - ~~Art style and scale~~: 64 px base, a palette of 64 to 128 colors per area, readable silhouettes in a 64 to 96 px frame, skins mostly palette swaps.
 - ~~Minimum PC spec~~: no longer a concern for 2D. Set a low target at M2.
 - ~~M1 scope~~: one room or area, 3 forms, morph, **single player** with networking hooks, no store.
+- ~~Large forms~~: footprint classes up to 3x3 tiles (section 1b).
 - ~~Flyers in top-down~~: yes, Flyers cross water and pits on a flying layer (Ziyue, 2026-11-29).
 - ~~Relay choice~~: Steam first (Steam Networking), behind one transport interface.
 - ~~Session size~~: not now. Single player first. The defaults (overworld 2 to 8, dungeon 2 to 4) wait until M2b.
 - ~~Art by ourselves?~~: yes, see the answer below.
 
-**Explained, waiting for a decision**
+**Explained, waiting for a decision (and decided items)**
 
-1. **Large forms (plain version).** Every form is drawn inside a small box on screen, about 64 to 96 pixels wide. A wolf or a human fits that box well. A very big creature, such as a Tyrant (5.5 m tall in the data) or a giant, would also have to fit in that box. Then it looks the same size as a wolf, and "large" means nothing. So big forms need a bigger box. Option (a): big forms use a box twice as wide and tall (128 to 192 pixels). They look big, and they cost more art work. Option (b): every form stays in the small box, and size shows only in game stats. Default: (a). It affects only the few large forms, so it can wait until the first one is built.
+1. ~~Large forms~~ **Decided (Ziyue, 2026-11-29):** footprint classes `standard` 1x1, `tall` 1x2, `long` 2x1 (four-legged creatures and mounts that are not small), `large` 2x2, and `massive` up to 3x3 (section 1b). Open detail: a large animated sprite costs more art, so check the art budget when the first large form is made.
 2. **How Prism storage works (Steam Inventory Service).** Prisms are what players pay money for. If the Prism count lived only in a save file on the player's PC, a player could edit the file and give themselves free Prisms. The Steam Inventory Service is a list of items that **Valve keeps on Steam's servers** for each player. We define items there (for example "Prism" and each bought morph or skin). The game asks Steam "how many Prisms does this player have?" and tells Steam "spend 300 Prisms". Steam checks the rules and saves the result. A player cannot edit it on their own PC. We do not run any server, and Steam is already our store, so it costs no extra hosting. Limits: it works only on Steam (Epic needs its own version later, behind our one ownership interface), and we must set it up in Steamworks. Earned things (Spectrums, progress, skill points) stay in the local save, and cheating there is accepted in a PvE game. Default: use it for Prisms and bought items. It is only needed from M3 (the store), so there is no work for it now.
 3. **Pixel look (examples).** Two sample sprites of the same wolf are in `art/style_samples/`. They are rough sketches made with a script, only to show the difference in style, not final art.
    - **Option A, hard pixel art** (`wolf_option_A_hard_pixel.png`): crisp edges, few flat colors (6 here, 12 at most), a dark outline. Skins are simple palette swaps: swap 6 colors and the wolf is a new skin. Easy to make by script and cheap to make many skins. Looks retro.

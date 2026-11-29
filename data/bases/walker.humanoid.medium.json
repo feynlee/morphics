@@ -13,5 +13,6 @@
     "variation_pct": 10,
     "min_m": 1.51,
     "max_m": 2.01
-  }
+  },
+  "footprint": "standard"
 }
