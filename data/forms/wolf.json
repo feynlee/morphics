@@ -11,7 +11,6 @@
     "skill.wolf.rend"
   ],
   "passives": [],
-  "default_skin": "skin.wolf.default",
   "unlock": {
     "type": "earn",
     "craft": {

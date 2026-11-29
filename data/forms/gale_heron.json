@@ -11,7 +11,6 @@
     "skill.gale_heron.storm_lift"
   ],
   "passives": [],
-  "default_skin": "skin.gale_heron.default",
   "unlock": {
     "type": "earn",
     "craft": {

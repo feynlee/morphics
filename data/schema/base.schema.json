@@ -70,7 +70,7 @@
         "min_m",
         "max_m"
       ],
-      "description": "Optional. Set on a base type. The real height range, in meters, that the base type represents. Hitboxes and skins are checked against it.",
+      "description": "Optional. Set on a base type. The real height range, in meters, that the base type represents. Hitboxes are checked against it.",
       "properties": {
         "basis": {
           "enum": [
@@ -120,7 +120,7 @@
     "sprite_set": {
       "type": "string",
       "pattern": "^sprite_set\\.[a-z0-9_]+(\\.[a-z0-9_]+)*$",
-      "description": "Base sprite set id. Set on a body type only. Skins recolor this set."
+      "description": "Base sprite set id. Set on a body type only. A form's own `sprite_set` is its model, drawn on this frame layout."
     },
     "footprint": {
       "enum": [

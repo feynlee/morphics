@@ -11,7 +11,6 @@
     "skill.prism_stag.dawn_veil"
   ],
   "passives": [],
-  "default_skin": "skin.prism_stag.default",
   "unlock": {
     "type": "pass"
   },

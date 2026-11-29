@@ -11,7 +11,6 @@
     "skill.ember_fox.cinder_storm"
   ],
   "passives": [],
-  "default_skin": "skin.ember_fox.default",
   "unlock": {
     "type": "earn",
     "craft": {

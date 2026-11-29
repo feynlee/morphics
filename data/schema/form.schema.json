@@ -8,8 +8,8 @@
     "rarity",
     "base",
     "skills",
-    "default_skin",
-    "unlock"
+    "unlock",
+    "sprite_set"
   ],
   "properties": {
     "id": {
@@ -77,10 +77,6 @@
       "items": {
         "type": "string"
       }
-    },
-    "default_skin": {
-      "type": "string",
-      "description": "Skin id for the form's default look. Must be made for the form's base."
     },
     "unlock": {
       "type": "object",
@@ -265,7 +261,7 @@
     },
     "sprite_set": {
       "type": "string",
-      "description": "Neutral id of the form's sprite set. Empty until the art exists."
+      "description": "Neutral id of the form's own sprite set (its model). Each visual variation is its own form with its own sprite set. Empty until the art exists."
     }
   }
 }

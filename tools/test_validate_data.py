@@ -135,15 +135,12 @@ def main():
     def add_variant(d, **kw):
         form = json.loads((d / "forms" / "human.json").read_text())
         form.update({"id": "form.test_variant", "name": "Test Variant", "variant_of": "form.human", "starter": False,
-                     "unlock": {"type": "free"}, "default_skin": "skin.test_variant.default"})
+                     "unlock": {"type": "free"}, "sprite_set": "sprite_set.test_variant"})
         form.pop("limited", None)
         form.update(kw)
         (d / "forms" / "test_variant.json").write_text(json.dumps(form, indent=2) + "\n")
-        skin = json.loads((d / "skins" / "human.default.json").read_text())
-        skin.update({"id": "skin.test_variant.default", "name": "Test Variant"})
-        (d / "skins" / "test_variant.default.json").write_text(json.dumps(skin, indent=2) + "\n")
-    results.append(case("variant with the same look as its base", "its own default_skin",
-                        lambda d: add_variant(d, variant_of="form.human", default_skin="skin.human.default")))
+    results.append(case("variant with the same sprite set as its base", "its own sprite_set",
+                        lambda d: add_variant(d, variant_of="form.human", sprite_set="")))
     results.append(case("variant of an unknown form", "unknown form form.nobody",
                         lambda d: add_variant(d, variant_of="form.nobody")))
     results.append(case("variant on a different body type", "same body type node",
@@ -156,12 +153,9 @@ def main():
             fid = f"form.chain{i}"
             form = json.loads((d / "forms" / "human.json").read_text())
             form.update({"id": fid, "name": f"Chain{i}", "variant_of": parent, "starter": False,
-                         "unlock": {"type": "free"}, "default_skin": f"skin.chain{i}.default"})
+                         "unlock": {"type": "free"}, "sprite_set": f"sprite_set.chain{i}"})
             form.pop("limited", None)
             (d / "forms" / f"chain{i}.json").write_text(json.dumps(form, indent=2) + "\n")
-            skin = json.loads((d / "skins" / "human.default.json").read_text())
-            skin.update({"id": f"skin.chain{i}.default", "name": f"Chain{i}"})
-            (d / "skins" / f"chain{i}.default.json").write_text(json.dumps(skin, indent=2) + "\n")
             parent = fid
     results.append(case("variants nested too deep", "levels deep, above the maximum",
                         lambda d: add_chain(d, 4)))
@@ -174,8 +168,10 @@ def main():
                         lambda d: edit(d / "player_stats.json", lambda m: m.update({"pools": [p for p in m["pools"] if p["id"] != "spirit"]}))))
     results.append(case("player pools not shared across morphs", "player_stats.json: True was expected",
                         lambda d: edit(d / "player_stats.json", lambda m: m.update({"shared_across_morphs": False}))))
-    results.append(case("variant that sets its own sprite set", "inherits sprite_set",
-                        lambda d: add_variant(d, sprite_set="/x/y")))
+    results.append(case("form without a sprite set", "sprite_set",
+                        lambda d: edit(d / "forms" / "wolf.json", lambda f: f.pop("sprite_set"))))
+    results.append(case("a skin file is not allowed", "skins",
+                        lambda d: (d / "skins").mkdir() or (d / "skins" / "x.json").write_text("{}")))
     def skill_with_ability(d, ability):
         sk = json.loads((d / "skills" / "human.basic.json").read_text()) if (d / "skills" / "human.basic.json").exists() else None
         return sk

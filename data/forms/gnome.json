@@ -11,7 +11,6 @@
     "skill.human.rally"
   ],
   "passives": [],
-  "default_skin": "skin.gnome.default",
   "unlock": {
     "type": "earn",
     "craft": {

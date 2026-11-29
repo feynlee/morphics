@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate data/bases, forms, skills, skins against data/schema.
+"""Validate data/bases, forms, skills against data/schema.
 
 Needs the `jsonschema` package. Cross checks:
 - boss drops (data/boss_drops.json): every earned morph has one boss entry. A boss rolls (solo chance) on a
@@ -19,7 +19,7 @@ Needs the `jsonschema` package. Cross checks:
 - no cap on spirit points or morph points (data/skill_point_rules.json); spirit points are shared by
   every morph; base-variant tree nodes name a real body type and every form has one it can invest in
 - Prisms are market-only (data/pricing.json prisms_use is market_only): the word prisms may appear in
-  data only as a market price (unlock.skip.prisms or market_override.prisms on a form or skin). Any other
+  data only as a market price (unlock.skip.prisms or market_override.prisms on a form). Any other
   use, such as in respec, drops, skills, the skill tree, or skill points, is rejected
 - respec cost (data/respec.json): a respec cost is declared, in Spectrums. While pending the amount is
   null. Once set it must be a whole number of at least 1
@@ -46,17 +46,11 @@ Needs the `jsonschema` package. Cross checks:
   a source boss, at least one component with a count, and a Spectrum amount in the
   form's own category Spectrum (a boss id is boss.<form short id>; components are item.<form short id>.<part>)
 - Prism pricing is deferred (data/pricing.json): no Prism price may be set until Ziyue decides
-- skins are named after the morph: a default skin has its form's name; a form-exclusive skin
-  name starts with its form's name
 - limited morphs: a pass or event unlock must set limited true; market_override needs limited true
   and approval by Ziyue Li (a limited morph is not sold in the market unless Ziyue says so)
 - a form's base exists
-- a skin's base exists
 - a form's skills exist
-- a form's default_skin exists and fits the form. Narrow is the default: a skin fits its
-  node only. A skin with fit="subtree" (broad, opt-in) also fits every node below it.
-  A skin never works on another branch of the tree
-- an exclusive skin (form_id) names a real form that it fits
+- there are no skins (Ziyue, 2026-11-29): each visual variation is its own form with its own sprite_set
 Exit code 0 means OK. Exit code 1 means errors.
 """
 import json
@@ -91,13 +85,6 @@ def chain(bases, base_id):
         out.append(base_id)
         base_id = bases[base_id].get("parent")
     return out
-
-
-def skin_fits(bases, skin, form_base):
-    """Narrow by default: exact node. fit="subtree" also allows descendants."""
-    if skin.get("fit", "node") == "subtree":
-        return skin.get("base") in chain(bases, form_base)
-    return skin.get("base") == form_base
 
 
 CONVERSION_WORDS = ("convert", "conversion", "exchange", "swap_spectrum", "trade_spectrum")
@@ -301,8 +288,7 @@ def main():
     bases, e0 = load("bases")
     forms, e1 = load("forms")
     skills, e2 = load("skills")
-    skins, e3 = load("skins")
-    errors = e0 + e1 + e2 + e3 + check_bases(bases, None) + check_no_conversion() + check_skill_points() + check_prisms_market_only()
+    errors = e0 + e1 + e2 + check_bases(bases, None) + check_no_conversion() + check_skill_points() + check_prisms_market_only()
 
     spectrums = json.loads((DATA / "spectrums.json").read_text())
     spectrum_schema = json.loads((DATA / "schema" / "spectrum.schema.json").read_text())
@@ -314,18 +300,6 @@ def main():
     for b in bases.values():
         if level(bases, b["id"]) == 0 and b.get("spectrum") not in spectrum_ids:
             errors.append(f"{b['id']}: unknown or missing spectrum {b.get('spectrum')}")
-
-    for skin in skins.values():
-        if skin.get("base") not in bases:
-            errors.append(f"{skin['id']}: unknown base {skin.get('base')}")
-        if "form_id" in skin:
-            owner = forms.get(skin["form_id"])
-            if owner is None:
-                errors.append(f"{skin['id']}: unknown form_id {skin['form_id']}")
-            elif not skin["name"].startswith(owner["name"]):
-                errors.append(f"{skin['id']}: a form-exclusive skin is named after its morph ({owner['name']})")
-            elif not skin_fits(bases, skin, owner.get("base")):
-                errors.append(f"{skin['id']}: base {skin['base']} does not fit {owner['id']} ({owner.get('base')})")
 
     for form in forms.values():
         if form.get("base") not in bases:
@@ -366,20 +340,12 @@ def main():
                 errors.append(f"{form['id']}: market_override needs a prisms price")
             if form["market_override"].get("approved_by") != "Ziyue Li":
                 errors.append(f"{form['id']}: market_override must be approved by Ziyue Li")
-        sid = form.get("default_skin")
-        skin = skins.get(sid)
-        if skin is None:
-            errors.append(f"{form['id']}: unknown default_skin {sid}")
-            continue
-        if not skin_fits(bases, skin, form.get("base")):
-            errors.append(f"{sid}: made for {skin.get('base')}, which does not fit {form['id']} ({form.get('base')})")
-        if skin.get("name") != form.get("name") and sid == form.get("default_skin") and skin.get("form_id") is None:
-            errors.append(f"{sid}: a default skin is named after its morph ({form.get('name')})")
-        if skin.get("form_id") not in (None, form["id"]):
-            errors.append(f"{sid}: is exclusive to {skin['form_id']}, not {form['id']}")
+
+    if (DATA / "skins").exists():
+        errors.append("data/skins: skins are removed. Each visual variation is its own form with its own sprite_set")
 
     pricing = json.loads((DATA / "pricing.json").read_text())
-    for item in list(forms.values()) + list(skins.values()):
+    for item in list(forms.values()):
         unlock = item.get("unlock", {})
         if unlock.get("type") == "earn" and "skip" not in unlock:
             errors.append(f"{item['id']}: an earn unlock needs a skip price")
@@ -835,7 +801,7 @@ def main():
 
     for err in errors:
         print("ERROR", err)
-    print(f"{len(bases)} bases, {len(forms)} forms, {len(skills)} skills, {len(skins)} skins, {len(errors)} errors")
+    print(f"{len(bases)} bases, {len(forms)} forms, {len(skills)} skills, {len(errors)} errors")
     return 1 if errors else 0
 
 

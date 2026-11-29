@@ -1,13 +1,13 @@
 # Morphics
 
-A top-down 2D Windows game (Godot 4, sold on Steam) where players become different forms and skins.
+A top-down 2D Windows game (Godot 4, sold on Steam) where players become different forms.
 Each form has its own look, skills, and abilities.
 
 - Design: `docs/DESIGN.md`
 - Style samples: `art/style_samples/`
 
 ## Game data
-Forms, skills, and skins are plain engine-neutral JSON in `data/`.
+Forms and skills are plain engine-neutral JSON in `data/`.
 
 ```
 pip install jsonschema
