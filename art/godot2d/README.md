@@ -55,3 +55,11 @@ Every sprite must show all major body parts. Check each form before you push.
 - Wolf: head, muzzle, eyes, ears, neck, body, four legs, paws, tail. (From the front the tail hides behind the body.)
 - Hawk: head, eye, beak, body, wings (folded when walking), legs, talons, tail.
 The renderer boosts small features (eyes, beak) and draws inner contour lines so parts that overlap stay readable.
+
+## Human is a tall 1x2 form (design doc 1b)
+- Footprint: 1 x 2 tiles (64 x 128 px of ground and hitbox). Frame: 96 x 128 px (`human_meta.json` has `footprint: tall`, `frame_px: [96, 128]`).
+- The doc table says a 64 x 128 frame. A 64 px wide frame forces the human down to about 33 px per meter, because the attack arm reaches 0.9 m to the side. The 96 px wide frame keeps the figure at about 50 px per meter. The footprint is still 1 x 2. Nelson can change this. Set `HUMAN_W=64` to render the narrow frame.
+- The camera for tall forms is 30 degrees, so the body is upright and the face shows. Wolf and hawk use 45 degrees.
+- Death uses its own scale (`death_pixels_per_meter` in the meta), because the lying body is wider than the frame at the walking scale.
+- Elf and orc are tall 1x2 too. They reuse this layout. Dwarf, gnome and halfling stay 1x1 (96 x 96 frame).
+- The preview `human_tall_preview.png` shows the 64 x 128 footprint as a white box.

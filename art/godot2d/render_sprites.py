@@ -23,10 +23,10 @@ import numpy as np
 from mathutils import Vector
 from PIL import Image, ImageFilter, ImageChops
 
-FRAME = 96            # standard footprint frame (design doc: 64 to 96 px)
+FRAMES = {"human": (int(os.environ.get("HUMAN_W", "96")), 128, "tall"), "wolf": (96, 96, "standard"), "hawk": (96, 96, "standard")}   # w, h, footprint class (design doc 1b)
 VF = 192              # virtual frame (px) used to measure every pose; the final crop is fitted to all poses
 SS = 2                # render at 2x the virtual frame, then reduce with class voting
-ELEV = math.radians(45)   # camera looks down at 45 degrees: faces, beaks and chins stay visible
+ELEV = math.radians(float(os.environ.get("ELEV", "30" if "human" in sys.argv else "45")))   # camera looks down at 45 degrees: faces, beaks and chins stay visible
 FORMS = {
     # ppm: pixels per meter. ch: world height the camera centers on.
     "human": dict(blend="art/human/out/human.blend", ppm=50.0, ch=0.70),
@@ -62,6 +62,8 @@ SAMPLES = int(os.environ.get("SAMPLES", "10"))
 
 form = next(a for a in sys.argv[1:] if a in FORMS)
 cfg = FORMS[form]
+FW, FH, FOOT = FRAMES[form]
+ASP = FW / FH
 OUT = os.path.join("art", "godot2d", form)
 for i, a in enumerate(sys.argv):
     if a == "--out":
@@ -155,7 +157,7 @@ def arr(path):
 
 
 def to_pixel(alb, shd, thr):
-    """alb, shd: float RGBA arrays already cropped to the window (hi-res).  Returns a FRAME x FRAME indexed image.
+    """alb, shd: float RGBA arrays already cropped to the window (hi-res).  Returns a FW x FH indexed image.
     Every pixel gets one class by majority vote over the hi-res pixels under it, then one of two tones."""
     a = alb[..., 3]
     rgb = np.where(a[..., None] > 0.01, alb[..., :3] / np.maximum(a[..., None], 1e-3), 0) * 255
@@ -165,7 +167,7 @@ def to_pixel(alb, shd, thr):
     dark = lum < thr
     hi = alb.shape[0]
     def down(m):
-        return np.asarray(Image.fromarray((m * 255).astype(np.uint8)).resize((FRAME, FRAME), Image.BOX), dtype=np.float32)
+        return np.asarray(Image.fromarray((m * 255).astype(np.uint8)).resize((FW, FH), Image.BOX), dtype=np.float32)
     cov = down(a > 0.5)
     votes = np.stack([down((cls == k) & (a > 0.5)) * (FEATW if CLASS[k] in FEATURE[form] else 1.0) for k in range(len(CLASS))])
     # inner contour lines: sharp light changes on the clay pass mark where one body part overlaps another
@@ -180,9 +182,9 @@ def to_pixel(alb, shd, thr):
     lab = np.asarray(labim)
     dkim = Image.fromarray((dk * 255).astype(np.uint8)).filter(ImageFilter.ModeFilter(3))
     dk = np.asarray(dkim) > 127
-    out = np.zeros((FRAME, FRAME), dtype=np.uint8)
-    for y in range(FRAME):
-        for x in range(FRAME):
+    out = np.zeros((FH, FW), dtype=np.uint8)
+    for y in range(FH):
+        for x in range(FW):
             if not alpha[y, x]:
                 continue
             k = int(lab[y, x])
@@ -198,7 +200,7 @@ def to_pixel(alb, shd, thr):
 actions = [n for n in CLIPS if n in bpy.data.actions]
 frames_total = max(CLIPS[n][0] for n in actions)
 rows = [(n, d) for n in actions for d in DIRS]
-sheet = Image.new("P", (FRAME * frames_total, FRAME * len(rows)), 0)
+sheet = Image.new("P", (FW * frames_total, FH * len(rows)), 0)
 pal = [0, 0, 0]
 for (r, g, b) in cols:
     pal += [r, g, b]
@@ -257,35 +259,45 @@ for name in actions:
             rendered[(name, d, c)] = tuple(x[:, ::-1].copy() for x in rendered[(name, src, c)])
     print("clip", name)
 # one crop for every frame of the form, so nothing is cut off and nothing jitters
-xs0, xs1, ys0, ys1 = VF, 0, VF, 0
-for alb, shd in rendered.values():
-    ys, xs = np.nonzero(alb[..., 3] >= 0.5)
-    if len(xs):
-        xs0, ys0 = min(xs0, xs.min() / SS), min(ys0, ys.min() / SS)
-        xs1, ys1 = max(xs1, xs.max() / SS + 1), max(ys1, ys.max() / SS + 1)
-half = max(vorigin[0] - xs0, xs1 - vorigin[0])
-E = max(FRAME, 2 * half + 8, (ys1 - ys0) + 8)                  # window size in virtual pixels
-cx0, cy0 = vorigin[0] - E / 2, (ys0 + ys1) / 2 - E / 2
-box = (round(cx0), round(cy0), round(cx0 + E), round(cy0 + E))
-EFF_PPM = cfg["ppm"] * FRAME / E
-origin = ((vorigin[0] - box[0]) * FRAME / E, (vorigin[1] - box[1]) * FRAME / E)
-print("fit", form, "window", E, "effective ppm", round(EFF_PPM, 1))
+def fit_group(keys):
+    """crop window for a group of frames: (box, window width, window height)"""
+    xs0, xs1, ys0, ys1 = VF, 0, VF, 0
+    for k in keys:
+        ys, xs = np.nonzero(rendered[k][0][..., 3] >= 0.5)
+        if len(xs):
+            xs0, ys0 = min(xs0, xs.min() / SS), min(ys0, ys.min() / SS)
+            xs1, ys1 = max(xs1, xs.max() / SS + 1), max(ys1, ys.max() / SS + 1)
+    EH = max((xs1 - xs0 + 8) / ASP, (ys1 - ys0) + 8)             # window height in virtual pixels
+    E = EH * ASP
+    cx0, cy0 = (xs0 + xs1) / 2 - E / 2, (ys0 + ys1) / 2 - EH / 2
+    return (round(cx0), round(cy0), round(cx0 + E), round(cy0 + EH)), E, EH
+
+
+# One crop (one scale) for every frame, so nothing is cut off and nothing jitters. A tall form's lying death pose is
+# wider than the 64 px frame at the walking scale, so death gets its own, smaller scale.
+GROUP = {k: ("death" if k[0] == "death" and FOOT == "tall" else "main") for k in rendered}
+FITS = {g: fit_group([k for k in rendered if GROUP[k] == g]) for g in set(GROUP.values())}
+box, E, EH = FITS["main"]
+EFF_PPM = cfg["ppm"] * FH / EH
+origin = ((vorigin[0] - box[0]) * FW / E, (vorigin[1] - box[1]) * FH / EH)
+print("fit", form, {g: round(cfg["ppm"] * FH / f[2], 1) for g, f in FITS.items()}, "ppm")
 # the two-tone threshold: a surface is "in shade" when it is darker than 72% of the lit level, same for every frame
 lits = np.concatenate([(sh[..., :3] * LUMW).sum(-1)[sh[..., 3] > 0.99][::37] for _, sh in rendered.values()])
 THR = 0.72 * float(np.percentile(lits, 90))
 PADN = VF * SS
 
 
-def crop(a):
+def crop(a, box):
     a = np.pad(a, ((PADN, PADN), (PADN, PADN), (0, 0)))
     return a[PADN + box[1] * SS:PADN + box[3] * SS, PADN + box[0] * SS:PADN + box[2] * SS]
 
 
 for key, (alb, shd) in list(rendered.items()):
-    rendered[key] = to_pixel(crop(alb), crop(shd), THR)
+    bx = FITS[GROUP[key]][0]
+    rendered[key] = to_pixel(crop(alb, bx), crop(shd, bx), THR)
 for ri, (name, d) in enumerate(rows):
     for c in range(CLIPS[name][0]):
-        sheet.paste(rendered[(name, d, c)], (c * FRAME, ri * FRAME))
+        sheet.paste(rendered[(name, d, c)], (c * FW, ri * FH))
 sheet.info["transparency"] = 0
 sheet.save(os.path.join(OUT, f"{form}_sheet.png"), transparency=0)
 
@@ -299,20 +311,20 @@ for ri, (name, d) in enumerate(rows):
     frs = []
     for c in range(n):
         sid = f"A_{name}_{d}_{c}"
-        sub.append(f'[sub_resource type="AtlasTexture" id="{sid}"]\natlas = ExtResource("1")\nregion = Rect2({c * FRAME}, {ri * FRAME}, {FRAME}, {FRAME})\n')
+        sub.append(f'[sub_resource type="AtlasTexture" id="{sid}"]\natlas = ExtResource("1")\nregion = Rect2({c * FW}, {ri * FH}, {FW}, {FH})\n')
         frs.append('{\n"duration": 1.0,\n"texture": SubResource("%s")\n}' % sid)
     anims.append('{\n"frames": [%s],\n"loop": %s,\n"name": &"%s_%s",\n"speed": %.1f\n}' % (",\n".join(frs), "true" if loop else "false", name, d, fps))
 tres = (f'[gd_resource type="SpriteFrames" load_steps={2 + len(sub)} format=3]\n\n'
         f'[ext_resource type="Texture2D" path="res://sprites/{form}/{form}_sheet.png" id="1"]\n\n' + "\n".join(sub) +
         "\n[resource]\nanimations = [" + ", ".join(anims) + "]\n")
 open(os.path.join(OUT, f"{form}_frames.tres"), "w").write(tres)
-off = (FRAME / 2 - origin[0], FRAME / 2 - origin[1])
+off = (FW / 2 - origin[0], FH / 2 - origin[1])
 open(os.path.join(OUT, f"{form}.tscn"), "w").write(
     f'[gd_scene load_steps=2 format=3]\n\n[ext_resource type="SpriteFrames" path="res://sprites/{form}/{form}_frames.tres" id="1"]\n\n'
     f'[node name="{form.capitalize()}" type="AnimatedSprite2D"]\ntexture_filter = 1\nsprite_frames = ExtResource("1")\n'
     f'animation = &"idle_down"\nautoplay = "idle_down"\noffset = Vector2({off[0]:.1f}, {off[1]:.1f})\n')
-json.dump({"form": form, "view": "top-down", "camera_elevation_deg": 45, "footprint": "standard", "frame_px": [FRAME, FRAME],
+json.dump({"form": form, "view": "top-down", "camera_elevation_deg": round(math.degrees(ELEV)), "footprint": FOOT, "frame_px": [FW, FH],
            "pixels_per_meter": EFF_PPM, "origin_px": list(origin), "directions": list(DIRS), "mirrored": MIRROR,
-           "colors": len(slots), "art_pixel_scale": 1, "style": "flat two-tone, 1 px outline", "clips": {n: {"frames": CLIPS[n][0], "fps": CLIPS[n][1], "loop": CLIPS[n][2]} for n in actions}},
+           "death_pixels_per_meter": cfg["ppm"] * FH / FITS["death"][2] if "death" in FITS else None, "colors": len(slots), "art_pixel_scale": 1, "style": "flat two-tone, 1 px outline", "clips": {n: {"frames": CLIPS[n][0], "fps": CLIPS[n][1], "loop": CLIPS[n][2]} for n in actions}},
           open(os.path.join(OUT, f"{form}_meta.json"), "w"), indent=2)
 print("done", form, sheet.size)

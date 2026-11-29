@@ -1,16 +1,16 @@
 {
   "form": "human",
   "view": "top-down",
-  "camera_elevation_deg": 45,
-  "footprint": "standard",
+  "camera_elevation_deg": 30,
+  "footprint": "tall",
   "frame_px": [
     96,
-    96
+    128
   ],
-  "pixels_per_meter": 42.666666666666664,
+  "pixels_per_meter": 49.74093264248705,
   "origin_px": [
-    47.78666666666667,
-    63.78558919810489
+    47.751295336787564,
+    97.80150628720948
   ],
   "directions": [
     "down",
@@ -27,6 +27,7 @@
     "left": "right",
     "down_left": "down_right"
   },
+  "death_pixels_per_meter": 51.336898395721924,
   "colors": 11,
   "art_pixel_scale": 1,
   "style": "flat two-tone, 1 px outline",
