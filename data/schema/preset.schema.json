@@ -79,6 +79,13 @@
           },
           "preset": {
             "type": "string"
+          },
+          "on_blocked": {
+            "enum": [
+              "skip",
+              "wait"
+            ],
+            "description": "What to do when the condition is false or the option is on cooldown. skip (the default) goes to the next action. wait holds on this action until it can run, up to max_wait_s."
           }
         }
       }

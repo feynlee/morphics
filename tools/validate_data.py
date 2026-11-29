@@ -572,6 +572,8 @@ def main():
             elif "target" in rule:
                 errors.append(f"{pf.name}: rule {i + 1} option {o['id']} takes no target")
         preset_ids.add(pr.get("id"))
+    if br.get("player_presets", {}).get("default_on_blocked") != "skip":
+        errors.append("data/battle_rules.json: player_presets.default_on_blocked must be skip (decided: by default go to the next action)")
     max_loop = br.get("player_presets", {}).get("max_actions_per_loop")
     if max_loop is None or max_loop > 20:
         errors.append("data/battle_rules.json: player_presets.max_actions_per_loop must be set and must not be above 20")

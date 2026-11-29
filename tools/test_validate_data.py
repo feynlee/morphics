@@ -128,6 +128,10 @@ def main():
                         lambda d: edit(d / "presets" / "kite.json", lambda m: m.update({"rules": m["rules"] * 5}))))
     results.append(case("loop maximum above 20", "must not be above 20",
                         lambda d: edit(d / "battle_rules.json", lambda m: m["player_presets"].update({"max_actions_per_loop": 30}))))
+    results.append(case("default on blocked is wait", "default_on_blocked must be skip",
+                        lambda d: edit(d / "battle_rules.json", lambda m: m["player_presets"].update({"default_on_blocked": "wait"}))))
+    results.append(case("bad on_blocked value", "is not one of",
+                        lambda d: edit(d / "presets" / "kite.json", lambda m: m["rules"][0].update({"on_blocked": "sulk"}))))
     results.append(case("option names an unknown target", "unknown target",
                         lambda d: edit(d / "battle_options.json", lambda m: m["options"][0]["allowed_targets"].append("moon"))))
     results.append(case("option that skips the cooldown", "True was expected",
