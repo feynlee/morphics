@@ -196,7 +196,7 @@ Fights do not happen in the open world. They happen on a **battle map**.
 - A dungeon boss uses the same system. A boss may use a special map (set in data), but it follows the same rules.
 
 **2. Battle map**
-- The map is a tile grid. **Reading of "6/12" (to confirm with Ziyue): 12 columns by 6 rows**, because the player starts on the left and the enemy on the right, so the long side runs left to right. At the 64 px base tile (section 1b) the map is 768 x 384 px, shown at a whole-number zoom (at 1080p, 2x = 1536 x 768, with a free strip for the battle UI). The other readings (6 x 12 tall, or either 6 or 12 columns) are listed in section 9.
+- The map is a tile grid. **Decided (Ziyue, 2026-11-29): 12 long by 6 high, that is 12 columns by 6 rows.** The long side runs left to right, because the player starts on the left and the enemy on the right. At the 64 px base tile (section 1b) the map is 768 x 384 px, shown at a whole-number zoom (at 1080p, 2x = 1536 x 768, with a free strip for the battle UI).
 - **Players start on the left** (columns 0 and 1). **Enemies start on the right** (columns 10 and 11).
 - **The middle holds auto-generated obstacles and interactable environment items** (columns 3 to 8). Obstacles block movement (rocks, logs, walls). Interactables can be used or triggered for an effect (for example an explosive barrel, a healing spring, a pit trap, a lever). Names and designs are original, and their effects are data.
 - The generator uses a **seed per battle**. It keeps at least one open path between the two sides, so the battle can never be blocked.
@@ -758,7 +758,7 @@ Decided questions were removed. v0.70 answered the questions in the first list. 
    - Free tools for editing by hand: **LibreSprite** (free Aseprite fork) or **Aseprite** (about USD 20, the standard tool), **Pixelorama** (free, built with Godot), **Krita** (free, for painted art), **Tiled** (free tile map editor, Godot reads it), and **Godot itself** for palette-swap shaders and animation. AI image generators are not recommended for sprite sheets: they do not keep the same character and frame layout across frames, and the license rules are unclear.
 
 **New: battle system questions (section 3d)**
-1. **Grid reading.** I read "6/12" as **12 columns by 6 rows**. Is that right, or do you mean 6 columns, or 12 by 12, or something else? (Default: 12 x 6.)
+1. ~~Grid reading~~ **Decided (Ziyue, 2026-11-29): 12 long by 6 high.**
 2. **Real time or turn-based?** Default: real time on the grid, because the morph cooldown is in seconds.
 3. **How many fighters per side?** One form per player and a group of enemies? Several party members? (Default: the player's one active form against 1 to 4 enemies.)
 4. **Interactable items:** which ones first? (Default: explosive barrel, healing spring, pit trap.)
