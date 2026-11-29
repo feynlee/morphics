@@ -1,0 +1,60 @@
+{
+  "form": "hawk",
+  "frame_px": [
+    384,
+    384
+  ],
+  "pixels_per_meter": 192.0,
+  "origin_px": [
+    192.0,
+    368.64
+  ],
+  "facing": "right",
+  "clips": {
+    "idle": {
+      "frames": 12,
+      "fps": 4,
+      "loop": true
+    },
+    "walk": {
+      "frames": 12,
+      "fps": 10,
+      "loop": true
+    },
+    "run": {
+      "frames": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "fly": {
+      "frames": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "glide": {
+      "frames": 8,
+      "fps": 4,
+      "loop": true
+    },
+    "jump": {
+      "frames": 12,
+      "fps": 10,
+      "loop": false
+    },
+    "attack_basic": {
+      "frames": 9,
+      "fps": 12,
+      "loop": false
+    },
+    "hit": {
+      "frames": 6,
+      "fps": 10,
+      "loop": false
+    },
+    "death": {
+      "frames": 14,
+      "fps": 9,
+      "loop": false
+    }
+  }
+}

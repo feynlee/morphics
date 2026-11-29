@@ -1,0 +1,50 @@
+{
+  "form": "wolf",
+  "frame_px": [
+    384,
+    320
+  ],
+  "pixels_per_meter": 160.0,
+  "origin_px": [
+    168.0,
+    300.8
+  ],
+  "facing": "right",
+  "clips": {
+    "idle": {
+      "frames": 12,
+      "fps": 4,
+      "loop": true
+    },
+    "walk": {
+      "frames": 12,
+      "fps": 10,
+      "loop": true
+    },
+    "run": {
+      "frames": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "jump": {
+      "frames": 12,
+      "fps": 10,
+      "loop": false
+    },
+    "attack_basic": {
+      "frames": 9,
+      "fps": 12,
+      "loop": false
+    },
+    "hit": {
+      "frames": 6,
+      "fps": 10,
+      "loop": false
+    },
+    "death": {
+      "frames": 14,
+      "fps": 9,
+      "loop": false
+    }
+  }
+}
