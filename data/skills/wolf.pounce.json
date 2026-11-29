@@ -2,7 +2,7 @@
   "id": "skill.wolf.pounce",
   "name": "Pounce",
   "type": "move",
-  "cooldown": 5,
+  "cooldown": 1,
   "cost": 0,
   "effects": [
     {

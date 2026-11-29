@@ -75,14 +75,17 @@ func take_turn() -> void:
 		return
 	if await _retreat_turn():
 		return
-	var rules: Array = preset.get("rules", [])
-	var n: int = mini(rules.size(), int(Data.rules["player_presets"]["max_actions_per_loop"]))
-	if n == 0:
-		return
-	idx = idx % n
 	var tries: int = 0
-	while tries <= n:
+	var limit: int = 1
+	while tries <= limit:
 		tries += 1
+		# Read the loop again each time: an instant morph can replace the preset.
+		var rules: Array = preset.get("rules", [])
+		var n: int = mini(rules.size(), int(Data.rules["player_presets"]["max_actions_per_loop"]))
+		if n == 0:
+			return
+		limit = n
+		idx = idx % n
 		var act: Dictionary = rules[idx]
 		var res: String = await _run(act)
 		if f.dead or f.battle.over:
@@ -90,6 +93,9 @@ func take_turn() -> void:
 		if res == "skip":
 			# The form cannot use this action at all (no such skill). Skip it, never wait.
 			_advance()
+			continue
+		if res == "instant":
+			# A morph is an instant. It does not use the turn. The loop restarted, so go on with it.
 			continue
 		if res == "running":
 			action_turns += 1
@@ -175,7 +181,7 @@ func _resolve_priority(odef: Dictionary, range_px: float) -> Dictionary:
 
 # ------------------------------------------------------------------ one action
 
-## Returns "done", "running" (the action goes on next turn), "blocked" (on_blocked applies) or
+## Returns "done", "instant" (a morph: the turn goes on), "running" (the action goes on next turn), "blocked" (on_blocked applies) or
 ## "skip" (the form cannot use it). Move then act: the unit walks toward the target first.
 func _run(act: Dictionary) -> String:
 	var f: Fighter = fighter
@@ -260,7 +266,7 @@ func _run(act: Dictionary) -> String:
 			_face_nearest_enemy()
 			return "done"
 		"morph":
-			return "done" if f.try_morph(str(act.get("form", ""))) else "blocked"
+			return "instant" if f.try_morph(str(act.get("form", ""))) else "blocked"
 		"switch_preset":
 			var new_id: String = str(act.get("preset", ""))
 			if new_id == "" or new_id == f.preset_id:

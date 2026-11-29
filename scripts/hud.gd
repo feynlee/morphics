@@ -32,15 +32,13 @@ func _draw() -> void:
 	_bar(Vector2(12, 14), Vector2(200, 16), p.hp / maxf(p.max_hp, 0.001), Color(0.85, 0.25, 0.3), "HEALTH  %d / %d" % [int(ceilf(p.hp)), int(p.max_hp)])
 	_bar(Vector2(12, 38), Vector2(200, 12), p.spirit / maxf(p.max_spirit, 0.001), Color(0.3, 0.55, 0.95), "SPIRIT  %d / %d" % [int(p.spirit), int(p.max_spirit)])
 
-	# Morph cooldown ring
+	# Morph indicator: one morph per round, instant
 	var c: Vector2 = Vector2(252, 38)
 	draw_circle(c, 24.0, COL_BG)
-	var frac: float = 1.0 - p.morph_cd / maxf(p.morph_cd_total, 0.001)
-	var is_ready: bool = p.morph_cd <= 0.0
+	var is_ready: bool = p.morph_ready()
 	var ring_col: Color = Color(0.45, 0.95, 0.55) if is_ready else Color(1.0, 0.7, 0.25)
-	draw_arc(c, 20.0, 0.0, TAU, 32, Color(1, 1, 1, 0.12), 4.0)
-	draw_arc(c, 20.0, -PI / 2.0, -PI / 2.0 + TAU * frac, 32, ring_col, 4.0)
-	_text(c + Vector2(-5, 5), "Q" if is_ready else "%.0f" % ceilf(p.morph_cd), 14, ring_col)
+	draw_arc(c, 20.0, 0.0, TAU, 32, ring_col, 4.0)
+	_text(c + Vector2(-5, 5), "Q" if is_ready else "-", 14, ring_col)
 	_text(Vector2(224, 72), str(p.form.get("name", "")), 11, Color(1, 1, 1, 0.85))
 
 	# Skill slots of the current form
@@ -49,14 +47,14 @@ func _draw() -> void:
 		if not p.slots.has(slot):
 			continue
 		var skill: Dictionary = p.slots[slot]
-		var cd: float = float(p.cooldowns.get(skill["id"], 0.0))
+		var cd: int = int(p.cooldowns.get(skill["id"], 0))
 		var total: float = maxf(float(skill.get("cooldown", 0.0)), 0.001)
 		draw_rect(Rect2(x, 12, 104, 38), COL_BG)
 		draw_rect(Rect2(x, 12, 104, 38), Color(1, 1, 1, 0.2), false, 1.0)
-		if cd > 0.0:
-			draw_rect(Rect2(x, 12, 104.0 * clampf(cd / total, 0.0, 1.0), 38), Color(0, 0, 0, 0.55))
+		if cd > 0:
+			draw_rect(Rect2(x, 12, 104.0 * clampf(float(cd) / total, 0.0, 1.0), 38), Color(0, 0, 0, 0.55))
 		_text(Vector2(x + 5, 27), str(skill.get("name", "")), 11)
-		_text(Vector2(x + 5, 44), "ready" if cd <= 0.0 else "%.0f s" % ceilf(cd), 11, Color(0.6, 1, 0.6) if cd <= 0.0 else Color(1, 0.75, 0.4))
+		_text(Vector2(x + 5, 44), "ready" if cd <= 0 else "%d turns" % cd, 11, Color(0.6, 1, 0.6) if cd <= 0 else Color(1, 0.75, 0.4))
 		x += 108.0
 
 	# Preset and mode
@@ -73,8 +71,6 @@ func _draw() -> void:
 	var queued: String = ""
 	if not battle.pending_preset.is_empty():
 		queued += "preset %s  " % str(battle.pending_preset.get("name", ""))
-	if battle.pending_morph != "":
-		queued += "morph %s  " % str(Data.form(battle.pending_morph).get("name", ""))
 	if queued != "":
 		_text(Vector2(8, 50), "Next turn: " + queued, 10, Color(1, 0.9, 0.5))
 	if p.runner != null:

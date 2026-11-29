@@ -2,7 +2,7 @@
   "id": "skill.ember_fox.dash",
   "name": "Fox Dash",
   "type": "move",
-  "cooldown": 4,
+  "cooldown": 1,
   "cost": 0,
   "effects": [
     {

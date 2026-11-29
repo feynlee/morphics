@@ -2,7 +2,7 @@
   "id": "skill.stone_tortoise.quake_step",
   "name": "Quake Step",
   "type": "attack",
-  "cooldown": 7,
+  "cooldown": 2,
   "cost": 0,
   "effects": [
     {

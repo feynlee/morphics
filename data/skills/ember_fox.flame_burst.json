@@ -2,7 +2,7 @@
   "id": "skill.ember_fox.flame_burst",
   "name": "Flame Burst",
   "type": "attack",
-  "cooldown": 6,
+  "cooldown": 2,
   "cost": 0,
   "effects": [
     {

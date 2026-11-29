@@ -27,8 +27,9 @@
       ]
     },
     "cooldown": {
-      "type": "number",
-      "minimum": 0
+      "type": "integer",
+      "minimum": 0,
+      "description": "Cooldown in turns (rounds). The skill cannot be used again for this many of its fighter's turns. 0 means every turn. Decided by Ziyue 2026-11-29: cooldowns count in turns. The numbers are PLACEHOLDERS converted from the old seconds (1 turn per 4 s)."
     },
     "cost": {
       "type": "number",

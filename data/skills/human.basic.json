@@ -2,7 +2,7 @@
   "id": "skill.human.basic",
   "name": "Human Strike",
   "type": "attack",
-  "cooldown": 0.6,
+  "cooldown": 0,
   "cost": 0,
   "effects": [
     {

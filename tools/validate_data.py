@@ -497,12 +497,8 @@ def main():
     mr_schema = json.loads((DATA / "schema" / "morph_rules.schema.json").read_text())
     for err in Draft202012Validator(mr_schema).iter_errors(mr):
         errors.append(f"data/morph_rules.json: {err.message}")
-    cd = mr.get("cooldown_s", {})
-    if all(isinstance(cd.get(k), (int, float)) for k in ("default", "min", "max")):
-        if not cd["min"] <= cd["default"] <= cd["max"]:
-            errors.append("data/morph_rules.json: cooldown_s.default must be between min and max")
-        if cd["min"] < 5 or cd["max"] > 10:
-            errors.append("data/morph_rules.json: the decided morph cooldown range is 5 to 10 seconds")
+    if mr.get("uses_turn", False):
+        errors.append("data/morph_rules.json: a morph is an instant and must not use the turn (uses_turn is false)")
     if mr.get("input_lock_s", 0) != 0:
         errors.append("data/morph_rules.json: a morph must not lock input (seamless morph, input_lock_s is 0)")
 

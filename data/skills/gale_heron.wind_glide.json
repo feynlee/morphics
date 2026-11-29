@@ -2,7 +2,7 @@
   "id": "skill.gale_heron.wind_glide",
   "name": "Wind Glide",
   "type": "move",
-  "cooldown": 3,
+  "cooldown": 1,
   "cost": 0,
   "effects": [
     {

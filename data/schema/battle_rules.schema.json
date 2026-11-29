@@ -163,6 +163,8 @@
         "order",
         "actions_per_turn",
         "plays_automatically",
+        "cooldowns_in",
+        "initiative_recalculated",
         "player_changes_apply",
         "movement"
       ],
@@ -179,6 +181,16 @@
         },
         "plays_automatically": {
           "type": "boolean"
+        },
+        "cooldowns_in": {
+          "enum": [
+            "turns"
+          ]
+        },
+        "initiative_recalculated": {
+          "enum": [
+            "each_round"
+          ]
         },
         "player_changes_apply": {
           "enum": [

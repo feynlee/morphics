@@ -548,5 +548,5 @@ func _rebuild() -> void:
 		rows_box.add_child(row)
 
 	var max_actions: int = int(Data.rules["player_presets"]["max_actions_per_loop"])
-	count_label.text = "Actions: %d of %d   (the loop runs in order, then starts again; wait holds up to %d s)" % [rules.size(), max_actions, int(Data.rules["player_presets"]["max_wait_s"])]
+	count_label.text = "Actions: %d of %d   (the loop runs in order, then starts again; wait holds up to %d turns)" % [rules.size(), max_actions, int(Data.rules["player_presets"]["max_wait_turns"])]
 	add_button.disabled = rules.size() >= max_actions

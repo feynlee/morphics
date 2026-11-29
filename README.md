@@ -16,7 +16,7 @@ or morph during the fight. The change starts at your next turn.
 | Key | Action |
 |---|---|
 | Enter / M (window) | Start / Modify |
-| Q / F | Queue a morph to the next / previous form (7 s cooldown, ring on the HUD) |
+| Q / F | Morph to the next / previous form (instant, once per round) |
 | 1 - 4 | Queue a preset: aggressive, defensive, kite, support |
 | M (in the fight) | Open the preset builder. The fight goes on. |
 | G | Grid debug overlay |

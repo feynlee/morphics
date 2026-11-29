@@ -2,7 +2,7 @@
   "id": "skill.hawk.screech",
   "name": "Screech",
   "type": "buff",
-  "cooldown": 12,
+  "cooldown": 3,
   "cost": 0,
   "effects": [
     {

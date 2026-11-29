@@ -16,7 +16,7 @@ var max_hp: float = 1.0
 var hp: float = 1.0
 var max_spirit: float = 0.0
 var spirit: float = 0.0
-var spirit_regen: float = 0.0
+var spirit_regen: float = 0.0       # Spirit gained at the end of every round
 
 var facing: Vector2 = Vector2.DOWN
 var cell: Vector2i = Vector2i.ZERO      # top left tile of the footprint
@@ -28,9 +28,9 @@ var _step_from_pos: Vector2 = Vector2.ZERO
 var _step_t: float = 0.0
 var _step_dur: float = 0.2
 
-var cooldowns: Dictionary = {}      # skill id -> game seconds left. Each round removes seconds_per_round. Keeps running while the form is off.
-var morph_cd: float = 0.0
-var morph_cd_total: float = 7.0
+var cooldowns: Dictionary = {}      # skill id -> turns left. Each round removes 1. Keeps running while the form is off.
+var _cd_fresh: Dictionary = {}      # skill id -> true in the round it was used (no tick that round)
+var last_morph_round: int = -1      # the round of the last morph. One morph per round.
 var buffs: Array = []               # {stat, value, t}
 var guard_t: float = 0.0            # > 0 while guarding. Ends when the fighter's next turn starts.
 var attack_t: float = 0.0
@@ -52,15 +52,14 @@ var _bar_y: float = -70.0
 const DIR_NAMES: Array = ["right", "down_right", "down", "down_left", "left", "up_left", "up", "up_right"]
 
 
-func setup(p_battle: Node, p_side: String, start_form: String, health: float, spirit_max: float, spirit_regen_per_s: float) -> void:
+func setup(p_battle: Node, p_side: String, start_form: String, health: float, spirit_max: float, spirit_regen_per_round: float) -> void:
 	battle = p_battle
 	side = p_side
 	max_hp = health
 	hp = health
 	max_spirit = spirit_max
 	spirit = spirit_max
-	spirit_regen = spirit_regen_per_s
-	morph_cd_total = Data.morph_cooldown()
+	spirit_regen = spirit_regen_per_round
 	set_form(start_form)
 
 
@@ -102,7 +101,7 @@ func _make_sprite(scene_path: String) -> void:
 # ---------------------------------------------------------------- per frame
 
 ## Display only: step animation, hit flash and clip timers run in real time. Rules (cooldowns,
-## Spirit, buffs) run in advance_clock(), once per round.
+## Spirit, buffs) run in advance_round(), once per round.
 func _physics_process(delta: float) -> void:
 	attack_t = maxf(0.0, attack_t - delta)
 	hurt_t = maxf(0.0, hurt_t - delta)
@@ -115,17 +114,20 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
-## End of a round: cooldowns, the morph cooldown, buffs and Spirit move on by "seconds" game seconds.
-func advance_clock(seconds: float) -> void:
+## End of a round (every living fighter has acted): cooldowns, buffs and Spirit move on.
+## A skill used in this round does not tick yet, so a cooldown of N blocks the next N turns.
+func advance_round() -> void:
 	if dead:
 		return
 	for sid in cooldowns.keys():
-		cooldowns[sid] = maxf(0.0, float(cooldowns[sid]) - seconds)
-	morph_cd = maxf(0.0, morph_cd - seconds)
+		if _cd_fresh.has(sid):
+			_cd_fresh.erase(sid)
+			continue
+		cooldowns[sid] = maxi(0, int(cooldowns[sid]) - 1)
 	for b in buffs:
-		b["t"] = float(b["t"]) - seconds
-	buffs = buffs.filter(func(b: Dictionary) -> bool: return float(b["t"]) > 0.0)
-	spirit = minf(max_spirit, spirit + spirit_regen * seconds)
+		b["t"] = int(b["t"]) - 1
+	buffs = buffs.filter(func(b: Dictionary) -> bool: return int(b["t"]) > 0)
+	spirit = minf(max_spirit, spirit + spirit_regen)
 
 
 # ---------------------------------------------------------------- grid movement
@@ -177,7 +179,6 @@ func try_start_step(dir: Vector2i, duration: float = -1.0) -> bool:
 	_step_t = 0.0
 	_step_dur = maxf(duration, 0.001) if duration > 0.0 else float(Data.proto["turn_model"]["step_anim_s"])
 	facing = Vector2(dir)
-	_last_axis = 0 if dir.x != 0 else 1
 	return true
 
 
@@ -316,7 +317,7 @@ func slot_ready(slot: String) -> bool:
 	if not slots.has(slot):
 		return false
 	var skill: Dictionary = slots[slot]
-	return float(cooldowns.get(skill["id"], 0.0)) <= 0.0 and spirit >= float(skill.get("cost", 0))
+	return int(cooldowns.get(skill["id"], 0)) <= 0 and spirit >= float(skill.get("cost", 0))
 
 
 ## Use the skill in a slot. Returns false when it cannot run now (cooldown, cost, range).
@@ -333,7 +334,10 @@ func use_skill(slot: String, target: Fighter) -> bool:
 		if battle.unit_dist(self, target) > skill_range_px(skill):
 			return false
 	spirit -= float(skill.get("cost", 0))
-	cooldowns[skill["id"]] = float(skill.get("cooldown", 0))
+	var cd_turns: int = int(skill.get("cooldown", 0))
+	if cd_turns > 0:
+		cooldowns[skill["id"]] = cd_turns
+		_cd_fresh[skill["id"]] = true
 	if target != null and target != self:
 		var to: Vector2 = target.position - position
 		if to.length() > 1.0:
@@ -367,7 +371,7 @@ func _apply_effects(skill: Dictionary, target: Fighter) -> void:
 			"status":
 				var map: Dictionary = Data.proto["combat"].get("status_effects", {})
 				if map.has(stype):
-					buffs.append({"stat": map[stype]["stat"], "value": map[stype]["value"], "t": amount})
+					buffs.append({"stat": map[stype]["stat"], "value": map[stype]["value"], "t": int(amount)})
 					battle.float_text(position + Vector2(0, _bar_y), str(skill.get("name", "Buff")), Color(1.0, 0.9, 0.4))
 			_:
 				push_warning("Fighter: effect kind '%s' is not handled" % str(eff.get("kind", "")))
@@ -375,16 +379,19 @@ func _apply_effects(skill: Dictionary, target: Fighter) -> void:
 
 # ---------------------------------------------------------------- morph
 
+## One morph per game round (data/morph_rules.json morphs_per_round). The player may morph at any
+## time, whatever the turn order. A morph is an instant and does not use the turn.
 func morph_ready() -> bool:
-	return morph_cd <= 0.0 and not dead
+	return not dead and battle.round_no > last_morph_round
 
 
 func try_morph(new_form: String) -> bool:
 	if not morph_ready() or new_form == form_id:
 		return false
 	if stepping:
-		# The footprint is mid-step. Morph when the step ends.
+		# The footprint is mid-step. Morph when the step ends. The round's morph is used now.
 		_pending_morph = new_form
+		last_morph_round = battle.round_no
 		return true
 	return _do_morph(new_form)
 
@@ -400,8 +407,8 @@ func _do_morph(new_form: String) -> bool:
 		return false
 	var id: int = get_instance_id()
 	battle.occupancy.release_all(tiles_at(cell), id)
-	morph_cd = morph_cd_total
 	set_form(new_form)
+	last_morph_round = battle.round_no
 	cell = anchor
 	battle.occupancy.reserve_all(tiles_at(cell), id)
 	position = battle.foot_pos(cell, size)

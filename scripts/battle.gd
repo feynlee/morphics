@@ -31,7 +31,6 @@ var editor: PresetEditor
 var round_no: int = 0                    # rounds started in this fight (a round: every living fighter acts once)
 var active: Fighter = null               # the fighter whose turn it is
 var pending_preset: Dictionary = {}      # the player's preset change, applied at the player's next turn
-var pending_morph: String = ""           # the player's morph change, applied at the player's next turn
 var _run_id: int = 0                     # changes on a new battle, so an old fight loop stops
 var _mid_fight_editor: bool = false
 var auto_run: bool = true                # false: tests start no fight loop and call take_turn by hand
@@ -112,7 +111,6 @@ func new_battle(new_seed: int) -> void:
 	round_no = 0
 	active = null
 	pending_preset = {}
-	pending_morph = ""
 	_mid_fight_editor = false
 	debug_grid = bool(Data.proto.get("debug", {}).get("grid_overlay_default", false))
 
@@ -137,7 +135,7 @@ func new_battle(new_seed: int) -> void:
 	var pdata: Dictionary = Data.proto["player"]
 	player = Fighter.new()
 	world.add_child(player)
-	player.setup(self, "player", str(pdata["start_form"]), float(pdata["health"]), float(pdata["spirit"]), float(pdata["spirit_regen_per_s"]))
+	player.setup(self, "player", str(pdata["start_form"]), float(pdata["health"]), float(pdata["spirit"]), float(pdata["spirit_regen_per_round"]))
 	_place_at_spawn(player, gen["player_spawn"], "player_start")
 	player.facing = Vector2.RIGHT
 	player.runner = PresetRunner.new(player, str(pdata["start_preset"]))
@@ -156,7 +154,7 @@ func new_battle(new_seed: int) -> void:
 		var e: Fighter = Fighter.new()
 		world.add_child(e)
 		var ed: Dictionary = edefs[i]
-		e.setup(self, "enemy", str(ed["form"]), float(ed["health"]), float(ed["spirit"]), float(ed.get("spirit_regen_per_s", 0)))
+		e.setup(self, "enemy", str(ed["form"]), float(ed["health"]), float(ed["spirit"]), float(ed.get("spirit_regen_per_round", 0)))
 		_place_at_spawn(e, spawns[i], "enemy_start")
 		e.facing = Vector2.LEFT
 		e.runner = PresetRunner.new(e, str(ed["preset"]))
@@ -592,6 +590,8 @@ func step_unit(f: Fighter, dir: Vector2i, anim_s: float = -1.0) -> bool:
 func _pause(seconds: float) -> void:
 	if seconds > 0.0:
 		await get_tree().create_timer(seconds).timeout
+	else:
+		await get_tree().physics_frame      # never loop without yielding a frame
 
 
 ## The fight: rounds of turns in initiative order (data/battle_rules.json turn_model). It plays by
@@ -615,7 +615,7 @@ func _fight_loop(id: int) -> void:
 		if id != _run_id:
 			return
 		for f in fighters:
-			f.advance_clock(float(tm["seconds_per_round"]))
+			f.advance_round()
 		await _pause(float(tm["round_gap_s"]))
 	active = null
 
@@ -631,20 +631,13 @@ func take_turn(f: Fighter) -> void:
 	f.acting = false
 
 
-## Apply the player's queued changes (preset, morph). A morph waits until the morph cooldown is over.
+## Apply the player's queued preset change at the start of the player's turn.
 func apply_pending() -> void:
 	if not pending_preset.is_empty():
 		player.runner.preset = pending_preset
 		player.preset_id = str(pending_preset.get("id", ""))
 		player.runner.reset()
 		pending_preset = {}
-	if pending_morph != "":
-		if pending_morph == player.form_id:
-			pending_morph = ""
-		elif player.morph_ready():
-			var target: String = pending_morph
-			pending_morph = ""
-			player.try_morph(target)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -693,12 +686,16 @@ func _queue_preset(i: int) -> void:
 		pending_preset = Data.preset(str(list[i])).duplicate(true)
 
 
-## Queue a morph to the next owned form. It starts at the player's next turn.
+## Morph to the next owned form at once (data/morph_rules.json). A morph is an instant. It does not
+## use the turn and the player may do it at any time. Only one morph is allowed per round.
 func _morph_step(dir: int) -> void:
 	var owned: Array = Data.proto["player"]["owned_forms"]
-	var base: String = pending_morph if pending_morph != "" else player.form_id
-	var i: int = owned.find(base)
-	pending_morph = str(owned[posmod(i + dir, owned.size())])
+	var i: int = owned.find(player.form_id)
+	var next_id: String = str(owned[posmod(i + dir, owned.size())])
+	if not player.morph_ready():
+		float_text(player.position + Vector2(0, -60), "Already morphed this round", Color(0.9, 0.9, 0.9))
+		return
+	player.try_morph(next_id)
 
 
 func _check_end() -> void:

@@ -216,10 +216,11 @@ func _test_extras() -> void:
 	r.preset = {"id": "preset.test", "name": "Test", "range": "close", "target_priorities": ["farthest_enemy_in_range", "nearest_enemy_in_range"], "rules": [{"option": "basic_attack", "target": "@priority", "when": "always"}, {"option": "hold_position", "when": "always"}]}
 	r.reset()
 	await r.take_turn()
-	_check(float(p.cooldowns.get(p.slots["basic_attack"]["id"], 0.0)) > 0.0, "target priorities: an action set to the priority list picks a target from it")
+	_check(e.hp < e.max_hp, "target priorities: an action set to the priority list picks a target from it")
+	e.hp = e.max_hp
 	r = PresetRunner.new(p, "preset.aggressive")
 	r.preset = {"id": "preset.test", "name": "Test", "range": "close", "target_priorities": [], "rules": [{"option": "basic_attack", "target": "@priority", "when": "always"}, {"option": "hold_position", "when": "always"}]}
 	p.cooldowns.clear()
 	r.reset()
 	await r.take_turn()
-	_check(float(p.cooldowns.get(p.slots["basic_attack"]["id"], 0.0)) == 0.0, "target priorities: an empty list gives no target, so the attack is skipped")
+	_check(e.hp == e.max_hp, "target priorities: an empty list gives no target, so the attack is skipped")

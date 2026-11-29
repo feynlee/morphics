@@ -1,6 +1,6 @@
 {
   "status": "draft",
-  "note": "DRAFT for Ziyue to review. Do not treat as final. What changes in battle when the player morphs (data/morph_rules.json has the cooldown).",
+  "note": "DRAFT for Ziyue to review. Do not treat as final. What changes in battle when the player morphs (data/morph_rules.json has the once per round limit).",
   "on_morph": {
     "abilities": "use_new_form",
     "skill_cooldowns": "per_form_keep_running",

@@ -9,6 +9,8 @@
     "order": "initiative_highest_first",
     "actions_per_turn": 1,
     "plays_automatically": true,
+    "cooldowns_in": "turns",
+    "initiative_recalculated": "each_round",
     "player_changes_apply": "at_players_next_turn",
     "movement": {
       "speed_per_tile": 5,

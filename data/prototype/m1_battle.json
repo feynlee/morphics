@@ -17,7 +17,7 @@
     ],
     "health": 100,
     "spirit": 50,
-    "spirit_regen_per_s": 2
+    "spirit_regen_per_round": 2
   },
   "enemies": [
     {
@@ -25,7 +25,7 @@
       "preset": "preset.aggressive",
       "health": 90,
       "spirit": 50,
-      "spirit_regen_per_s": 2
+      "spirit_regen_per_round": 2
     }
   ],
   "forms": {
@@ -66,7 +66,7 @@
       "buff": {
         "stat": "damage_mult",
         "value": 1.25,
-        "note": "Skill effect kind 'status' with a buff skill. The skill amount is the length in seconds."
+        "note": "Skill effect kind 'status' with a buff skill. The skill amount is the length in turns (rounds)."
       }
     },
     "guard": {
@@ -180,8 +180,7 @@
     }
   },
   "turn_model": {
-    "note": "PLACEHOLDER numbers for the initiative turn model (data/battle_rules.json turn_model). Not decided by Ziyue. Tiles per turn come from speed (data/battle_rules.json turn_model.movement). seconds_per_round: game seconds one round adds. Cooldowns, Spirit regeneration and buff lengths in this file are in game seconds, so one round ends that many seconds of them. step_anim_s, dash_step_anim_s, turn_gap_s and round_gap_s are only display pauses so a player can follow the fight. They do not change any result.",
-    "seconds_per_round": 1.0,
+    "note": "PLACEHOLDER numbers for the initiative turn model (data/battle_rules.json turn_model). Not decided by Ziyue. Cooldowns (skills), buff lengths and Spirit regeneration all count in turns (rounds). Tiles per turn come from speed. step_anim_s, dash_step_anim_s, turn_gap_s, round_gap_s and action_anim_s are only display pauses so a player can follow the fight. They do not change any result.",
     "step_anim_s": 0.18,
     "dash_step_anim_s": 0.08,
     "turn_gap_s": 0.3,

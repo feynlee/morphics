@@ -2,7 +2,7 @@
   "id": "skill.ember_fox.cinder_storm",
   "name": "Cinder Storm",
   "type": "attack",
-  "cooldown": 40,
+  "cooldown": 10,
   "cost": 0,
   "effects": [
     {

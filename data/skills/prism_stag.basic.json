@@ -2,7 +2,7 @@
   "id": "skill.prism_stag.basic",
   "name": "Stag Strike",
   "type": "attack",
-  "cooldown": 0.7,
+  "cooldown": 0,
   "cost": 0,
   "effects": [
     {

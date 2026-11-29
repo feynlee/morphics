@@ -2,7 +2,7 @@
   "id": "skill.stone_tortoise.shell_guard",
   "name": "Shell Guard",
   "type": "buff",
-  "cooldown": 8,
+  "cooldown": 2,
   "cost": 0,
   "effects": [
     {

@@ -2,7 +2,7 @@
   "id": "skill.prism_stag.dawn_veil",
   "name": "Dawn Veil",
   "type": "buff",
-  "cooldown": 42,
+  "cooldown": 11,
   "cost": 0,
   "effects": [
     {

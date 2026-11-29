@@ -2,7 +2,7 @@
   "id": "skill.raptor.rake",
   "name": "Rake",
   "type": "attack",
-  "cooldown": 35,
+  "cooldown": 9,
   "cost": 0,
   "effects": [
     {

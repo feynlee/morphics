@@ -54,13 +54,6 @@ func preset(id: String) -> Dictionary:
 	return load_json("res://data/presets/%s.json" % id.trim_prefix("preset."))
 
 
-## Morph cooldown in seconds, clamped to the min and max of the morph rules.
-func morph_cooldown() -> float:
-	var cd: Dictionary = morph_rules.get("cooldown_s", {})
-	var value: float = float(cd.get("default", 7))
-	return clampf(value, float(cd.get("min", 5)), float(cd.get("max", 10)))
-
-
 ## Footprint of a form in tiles (wide x tall). Class from the form's base and footprint_by_tag,
 ## then the class-to-tiles table in data/footprints.json.
 func footprint_tiles(form_id: String) -> Vector2i:

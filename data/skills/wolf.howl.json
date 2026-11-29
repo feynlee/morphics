@@ -2,7 +2,7 @@
   "id": "skill.wolf.howl",
   "name": "Howl",
   "type": "buff",
-  "cooldown": 12,
+  "cooldown": 3,
   "cost": 0,
   "effects": [
     {

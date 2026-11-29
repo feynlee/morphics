@@ -2,7 +2,7 @@
   "id": "skill.human.rally",
   "name": "Rally",
   "type": "buff",
-  "cooldown": 30,
+  "cooldown": 8,
   "cost": 0,
   "effects": [
     {

@@ -3,18 +3,10 @@
   "title": "Morph rules",
   "type": "object",
   "additionalProperties": false,
-  "required": ["cooldown_s", "input_lock_s"],
+  "required": ["morphs_per_round", "uses_turn", "input_lock_s"],
   "properties": {
-    "cooldown_s": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["default", "min", "max"],
-      "properties": {
-        "default": { "type": "number", "exclusiveMinimum": 0 },
-        "min": { "type": "number", "exclusiveMinimum": 0 },
-        "max": { "type": "number", "exclusiveMinimum": 0 }
-      }
-    },
+    "morphs_per_round": { "type": "integer", "minimum": 1, "maximum": 1 },
+    "uses_turn": { "type": "boolean" },
     "input_lock_s": { "type": "number", "minimum": 0 },
     "note": { "type": "string" }
   }

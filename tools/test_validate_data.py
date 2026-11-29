@@ -104,8 +104,10 @@ def main():
         lambda d: edit(d / "forms/human.json", lambda f: f.update(starter=False))))
     results.append(case("height range does not match the variation", "height min_m should be",
         lambda d: edit(d / "bases/humanoid.human.json", lambda b: b["height"].update(min_m=1.2))))
-    results.append(case("morph cooldown outside 5 to 10 seconds", "decided morph cooldown range",
-                        lambda d: edit(d / "morph_rules.json", lambda m: m["cooldown_s"].update({"max": 20, "default": 7}))))
+    results.append(case("morph that uses the turn", "must not use the turn",
+                        lambda d: edit(d / "morph_rules.json", lambda m: m.update({"uses_turn": True}))))
+    results.append(case("two morphs per round", "greater than the maximum",
+                        lambda d: edit(d / "morph_rules.json", lambda m: m.update({"morphs_per_round": 2}))))
     results.append(case("morph input lock", "must not lock input",
                         lambda d: edit(d / "morph_rules.json", lambda m: m.update({"input_lock_s": 0.5}))))
     results.append(case("battle zones overlap", "zones must run left to right",

@@ -2,7 +2,7 @@
   "id": "skill.gale_heron.storm_lift",
   "name": "Storm Lift",
   "type": "buff",
-  "cooldown": 38,
+  "cooldown": 10,
   "cost": 0,
   "effects": [
     {

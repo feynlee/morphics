@@ -136,17 +136,13 @@ func _test_battle() -> void:
 	_check(b.debug_grid != before, "key G toggles the grid debug overlay")
 	_check(b.player.form_id == "form.human" and b.player.size == Vector2i(1, 2), "the player starts as the tall human")
 	b._unhandled_key_input(_key(KEY_Q))
-	_check(b.player.form_id == "form.human" and b.pending_morph == "form.wolf", "key Q queues the morph, it does not start at once")
-	b.apply_pending()
-	_check(b.player.form_id == "form.wolf" and b.player.size == Vector2i(2, 1), "the queued morph starts at the player's next turn: the long wolf")
+	_check(b.player.form_id == "form.wolf" and b.player.size == Vector2i(2, 1), "key Q morphs the human into the long wolf at once")
 	_check(b.occupancy.held_cells().size() == 4, "after the morph the player holds 2 tiles (+2 enemy tiles)")
-	_check(b.player.morph_cd > 6.0, "the morph cooldown starts at about 7 s (from data/morph_rules.json)")
 	b._unhandled_key_input(_key(KEY_Q))
-	b.apply_pending()
-	_check(b.player.form_id == "form.wolf" and b.pending_morph != "", "a morph during the cooldown waits in the queue")
-	b.player.morph_cd = 0.0
-	b.apply_pending()
-	_check(b.player.form_id == "form.hawk" and b.player.size == Vector2i(1, 1), "morph to the 1x1 hawk when the cooldown is over")
+	_check(b.player.form_id == "form.wolf", "a second morph in the same round is refused")
+	b.round_no += 1
+	b._unhandled_key_input(_key(KEY_Q))
+	_check(b.player.form_id == "form.hawk" and b.player.size == Vector2i(1, 1), "morph to the 1x1 hawk in a new round")
 	b.queue_free()
 
 

@@ -42,6 +42,8 @@ func _ready() -> void:
 	_test_defaults()
 	_test_speed_rule()
 	await _test_runner()
+	_test_cooldown_turns()
+	await _test_morph_lock()
 	await _test_movement_and_acting()
 	await _test_initiative()
 	await _test_full_fight()
@@ -147,7 +149,7 @@ func _test_runner() -> void:
 	p.place(Vector2i(4, 2))
 	e.place(Vector2i(5, 2))
 	await r.take_turn()
-	_check(float(p.cooldowns.get(p.slots["basic_attack"]["id"], 0.0)) > 0.0, "wait: the basic attack runs as soon as the enemy is in range")
+	_check(e.hp < e.max_hp, "wait: the basic attack runs as soon as the enemy is in range")
 	_check(r.idx == 1, "wait: the loop moves on after the action ran")
 
 	# The loop is cut at 20 actions. Rule 21 would run if it were read.
@@ -206,12 +208,96 @@ func _test_runner() -> void:
 	p.runner.on_form_changed()
 	_check(p.preset_id == str(Data.proto["default_preset"]), "morph: a preset the new form cannot use is replaced by the default preset")
 
-	# Cooldowns and Spirit move on once per round, by seconds_per_round.
-	p.cooldowns["x"] = 3.0
+	# Cooldowns, buffs and Spirit count in turns (rounds). A round removes 1 turn from every cooldown.
+	p.cooldowns["x"] = 3
 	p.spirit = 10.0
-	p.advance_clock(float(Data.proto["turn_model"]["seconds_per_round"]))
-	_check(float(p.cooldowns["x"]) == 3.0 - float(Data.proto["turn_model"]["seconds_per_round"]), "a round removes seconds_per_round from every cooldown")
-	_check(p.spirit > 10.0, "a round gives Spirit back")
+	p.advance_round()
+	_check(int(p.cooldowns["x"]) == 2, "a round removes 1 turn from every cooldown")
+	_check(p.spirit == minf(p.max_spirit, 10.0 + p.spirit_regen), "a round gives Spirit back: spirit_regen_per_round")
+	_check(not Data.proto["turn_model"].has("seconds_per_round"), "no seconds per round value is left")
+
+
+## A skill with a cooldown of N turns is blocked for the next N turns of its fighter.
+func _test_cooldown_turns() -> void:
+	var p: Array = _setup("form.hawk", Vector2i(4, 2), "form.hawk", Vector2i(5, 2))
+	var f: Fighter = p[0]
+	var slot: String = ""
+	for sl in f.slots.keys():
+		if int(f.slots[sl].get("cooldown", 0)) >= 2 and str(f.slots[sl].get("type", "")) != "summon":
+			slot = sl
+	_check(slot != "", "the hawk has a skill with a cooldown of 2 turns or more (cooldowns are whole turns in data)")
+	if slot == "":
+		return
+	var n: int = int(f.slots[slot]["cooldown"])
+	f.spirit = f.max_spirit
+	_check(f.use_skill(slot, p[1]), "the skill runs when it is ready")
+	_check(not f.slot_ready(slot), "the skill is blocked right after use")
+	for i in range(n):
+		f.advance_round()
+		_check(not f.slot_ready(slot), "cooldown %d: still blocked in the turn after round %d of %d" % [n, i + 1, n])
+		f.spirit = f.max_spirit
+	f.advance_round()
+	_check(f.slot_ready(slot), "cooldown %d: ready again after %d turns" % [n, n])
+
+
+## A morph is an instant, does not use the turn, and is allowed once per round.
+func _test_morph_lock() -> void:
+	var b: Node = _battle
+	var p: Array = _setup("form.human", Vector2i(0, 2), "form.hawk", Vector2i(11, 5))
+	var f: Fighter = p[0]
+	b.round_no = 1
+	_check(f.morph_ready(), "morph lock: a morph is allowed at the start of a round")
+	_check(f.try_morph("form.wolf") and f.form_id == "form.wolf", "morph lock: the first morph is done at once")
+	_check(not f.morph_ready() and not f.try_morph("form.hawk") and f.form_id == "form.wolf", "morph lock: a second morph in the same round is blocked")
+	b.round_no = 2
+	_check(f.morph_ready() and f.try_morph("form.hawk") and f.form_id == "form.hawk", "morph lock: a new round allows a morph again")
+
+	# A morph action in a preset does not use the turn. The next action runs in the same turn.
+	p = _setup("form.human", Vector2i(0, 2), "form.hawk", Vector2i(11, 5))
+	f = p[0]
+	b.round_no = 3
+	var r: PresetRunner = _runner(f, [
+		{"option": "morph", "form": "form.wolf", "when": "always"},
+		{"option": "guard", "when": "always"},
+	])
+	await r.take_turn()
+	_check(f.form_id == "form.wolf" and f.guard_t > 0.0, "morph action: the morph is instant, the guard action still runs in the same turn")
+	# The loop restarts after the morph, so the morph action comes up again. The lock blocks it.
+	_check(f.form_id == "form.wolf", "morph action: the repeat morph in the same round is blocked")
+
+	# The player's key works at any time, on any fighter's turn, and the lock applies to it too.
+	p = _setup("form.human", Vector2i(0, 2), "form.hawk", Vector2i(11, 5))
+	b.round_no = 4
+	b.active = p[1]
+	b._morph_step(1)
+	_check(p[0].form_id == "form.wolf", "player key: the morph is done at once, even on the enemy's turn")
+	b._morph_step(1)
+	_check(p[0].form_id == "form.wolf", "player key: a second morph in the same round is refused")
+	b.active = null
+	b.round_no = 5
+	b._morph_step(1)
+	_check(p[0].form_id == "form.hawk", "player key: a new round allows the next morph")
+
+	# Over a real fight the lock holds: no fighter morphs twice in one round.
+	b.auto_run = true
+	b.new_battle(33)
+	b.start_fight()
+	var worst: int = 0
+	var last_round: int = -1
+	var count: int = 0
+	var frames: int = 0
+	Engine.time_scale = 8.0
+	while not b.over and frames < 6000:
+		await get_tree().physics_frame
+		frames += 1
+		if b.round_no == 2 and b.player.form_id == "form.human":
+			b._morph_step(1)
+			b._morph_step(1)
+			b._morph_step(1)
+			_check(b.player.form_id == "form.wolf", "in a fight: three morph presses in one round give one morph")
+			break
+	Engine.time_scale = 1.0
+	b.auto_run = false
 
 
 ## Movement per turn comes from speed. A unit walks toward its target, then acts in the same turn.
@@ -368,13 +454,12 @@ func _test_full_fight() -> void:
 	_check(_overlap_frames == 0, "full fight: no two units shared a tile in any frame")
 	_check(_blocked_frames == 0, "full fight: no unit stood on an obstacle tile")
 	_check(b.player.dead != b.enemies[0].dead, "full fight: exactly one side lost")
-	# The player's queued changes start at the player's next turn.
+	# The player's queued preset change starts at the player's next turn.
 	b.auto_run = false
 	b.new_battle(5)
 	b.start_fight()
-	b.pending_morph = "form.wolf"
 	b.pending_preset = Data.preset("preset.kite").duplicate(true)
-	_check(b.player.form_id == "form.human", "queued change: the morph does not start at once")
+	_check(b.player.preset_id != "preset.kite", "queued change: the preset does not start at once")
 	await b.take_turn(b.player)
-	_check(b.player.form_id == "form.wolf" and b.player.preset_id == "preset.kite", "queued change: the morph and the preset start at the player's next turn")
-	_check(b.pending_morph == "" and b.pending_preset.is_empty(), "queued change: the queue is empty afterwards")
+	_check(b.player.preset_id == "preset.kite", "queued change: the preset starts at the player's next turn")
+	_check(b.pending_preset.is_empty(), "queued change: the queue is empty afterwards")

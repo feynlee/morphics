@@ -2,7 +2,7 @@
   "id": "skill.human.guard_strike",
   "name": "Guard Strike",
   "type": "attack",
-  "cooldown": 5,
+  "cooldown": 1,
   "cost": 0,
   "effects": [
     {

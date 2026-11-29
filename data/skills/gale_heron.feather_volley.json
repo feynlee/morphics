@@ -2,7 +2,7 @@
   "id": "skill.gale_heron.feather_volley",
   "name": "Feather Volley",
   "type": "attack",
-  "cooldown": 5,
+  "cooldown": 1,
   "cost": 0,
   "effects": [
     {
