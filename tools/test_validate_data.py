@@ -70,8 +70,10 @@ def main():
         lambda d: add_base(d, {k: v for k, v in sub().items() if k != "footprint"})))
     results.append(case("footprint with an unknown class", "is not a footprint class",
         lambda d: add_base(d, sub(footprint="huge"))))
-    results.append(case("footprint tag that does not exist", "unknown tag",
-        lambda d: add_base(d, sub(footprint_by_tag={"nope": "large"}))))
+    results.append(case("footprint class that was removed (tall)", "is not a footprint class",
+        lambda d: add_base(d, sub(footprint="tall"))))
+    results.append(case("footprint_by_tag is no longer allowed", "footprint_by_tag",
+        lambda d: add_base(d, sub(footprint_by_tag={"small": "standard"}))))
     results.append(case("base type with a sprite rig", "a base type has no sprite_rig",
         lambda d: edit(d / "bases/humanoid.human.json", lambda b: b.update(sprite_rig="sprite_rig.x.y"))))
     results.append(case("base type with a spectrum", "a base type has no spectrum",
@@ -81,7 +83,7 @@ def main():
     results.append(case("body type with a height", "only a base type has a height range",
         lambda d: edit(d / "bases/beast.json", lambda b: b.update(height=json.loads((d / "bases/humanoid.human.json").read_text())["height"]))))
     results.append(case("body type with base types and its own footprint", "base types carry it",
-        lambda d: edit(d / "bases/humanoid.json", lambda b: b.update(footprint="tall"))))
+        lambda d: edit(d / "bases/humanoid.json", lambda b: b.update(footprint="standard"))))
     results.append(case("base type under a base type", "too deep",
         lambda d: add_base(d, {"id": "base.humanoid.human.mini", "name": "Mini", "parent": "base.humanoid.human", "status": "planned", "footprint": "standard"})))
     results.append(case("override not in the body type list", "is not in the required animations",

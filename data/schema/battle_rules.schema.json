@@ -105,16 +105,10 @@
         "seed",
         "obstacle_count",
         "interactable_count",
-        "keep_path_open",
-        "clearance_tiles"
+        "keep_path_open"
       ],
       "properties": {
-        "clearance_tiles": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 6
-        },
-        "clearance_note": {
+        "obstacle_note": {
           "type": "string"
         },
         "seed": {

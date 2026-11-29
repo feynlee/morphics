@@ -124,26 +124,9 @@
     },
     "footprint": {
       "enum": [
-        "standard",
-        "tall",
-        "long",
-        "large",
-        "massive"
+        "standard"
       ],
-      "description": "Footprint class (section 1b). Set on every leaf node."
-    },
-    "footprint_by_tag": {
-      "type": "object",
-      "additionalProperties": {
-        "enum": [
-          "standard",
-          "tall",
-          "long",
-          "large",
-          "massive"
-        ]
-      },
-      "description": "Optional, on a body type. A form with the tag uses that footprint class instead (for example small: standard)."
+      "description": "Footprint class. Every unit is one tile (1x1), decided by Ziyue 2026-11-29. Set on every leaf node."
     }
   }
 }

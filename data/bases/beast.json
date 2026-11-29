@@ -22,8 +22,5 @@
   ],
   "spectrum": "green",
   "description": "Four legs. A beast that trots and lopes. Long (2x1) by default. A beast with the small tag is 1x1.",
-  "footprint": "long",
-  "footprint_by_tag": {
-    "small": "standard"
-  }
+  "footprint": "standard"
 }

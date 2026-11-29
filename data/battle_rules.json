@@ -57,8 +57,7 @@
       "max": 3
     },
     "keep_path_open": true,
-    "clearance_tiles": 4,
-    "clearance_note": "Decided by Ziyue 2026-11-29: at most 4 obstacles at a time (and solid items count as obstacles for this rule). The obstacles and solid items must never stop a square unit of clearance_tiles x clearance_tiles from crossing the map from the left edge to the right edge and back. 4 x 4 is not a footprint class (data/footprints.json tops out at massive 3 x 3), so this number is a map rule only. The generator checks it for every map."
+    "obstacle_note": "Decided by Ziyue 2026-11-29: at most 4 obstacles at a time. Solid items also block movement. The generator keeps a walkable path between the two start zones (keep_path_open). The 4 x 4 clearance lane is dropped: every unit is 1x1."
   },
   "interactables": [
     "explosive_barrel",

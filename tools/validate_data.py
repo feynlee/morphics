@@ -30,8 +30,8 @@ Needs the `jsonschema` package. Cross checks:
 - body types have two levels: body type (base.<name>) > base type (only the humanoid has them).
   A body type has sprite_rig, sprite_set, gait, required_animations and a spectrum from data/spectrums.json
   (body types may share a color; a color may have no body type). A base type has none of these, and has a
-  height range. Every leaf node has a footprint class. A body type may set footprint_by_tag
-  (for example small: standard), so a size is a tag, not a node
+  height range. Every leaf node has a footprint class (only "standard", 1x1: every unit is one tile,
+  decided by Ziyue 2026-11-29). footprint_by_tag is removed, so a size is a tag, not a node
 - bases form a tree: parents exist, no cycles, a child id is parent id + one segment,
   a child is not "active" under a "planned" parent
 - animation_overrides only name animations that the body type requires
@@ -207,7 +207,7 @@ def check_prisms_market_only():
 
 
 BODY_FIELDS = ("sprite_rig", "sprite_set", "gait", "required_animations")
-FOOTPRINT_CLASSES = ("standard", "tall", "long", "large", "massive")
+FOOTPRINT_CLASSES = ("standard",)     # every unit is 1x1 (Ziyue, 2026-11-29)
 
 
 def level(bases, base_id):
@@ -270,9 +270,9 @@ def check_bases(bases, tag_ids=None):
             if "height" in b:
                 errors.append(f"{b['id']}: only a base type has a height range")
         elif lvl == 1:
-            for field in BODY_FIELDS + ("spectrum", "footprint_by_tag"):
+            for field in BODY_FIELDS + ("spectrum",):
                 if field in b:
-                    errors.append(f"{b['id']}: a base type has no {field}. It inherits from {parent_id}" if field != "footprint_by_tag" else f"{b['id']}: a base type has no footprint_by_tag. Use tags on the form")
+                    errors.append(f"{b['id']}: a base type has no {field}. It inherits from {parent_id}")
             if "height" not in b:
                 errors.append(f"{b['id']}: a base type needs a height range (height)")
             errors.extend(check_height(b))
@@ -289,11 +289,8 @@ def check_bases(bases, tag_ids=None):
             errors.append(f"{b['id']}: a body type with base types has no footprint of its own. Its base types carry it")
         if b.get("footprint") not in (None,) + FOOTPRINT_CLASSES:
             errors.append(f"{b['id']}: footprint {b.get('footprint')} is not a footprint class")
-        for tg, fp in b.get("footprint_by_tag", {}).items():
-            if fp not in FOOTPRINT_CLASSES:
-                errors.append(f"{b['id']}: footprint_by_tag {tg} uses unknown class {fp}")
-            if tag_ids is not None and tg not in tag_ids:
-                errors.append(f"{b['id']}: footprint_by_tag uses unknown tag {tg}")
+        if "footprint_by_tag" in b:
+            errors.append(f"{b['id']}: footprint_by_tag is removed. Every unit is 1x1 (Ziyue, 2026-11-29)")
     return errors
 
 
@@ -639,10 +636,6 @@ def main():
         for g_ in t_.get("grants", []):
             if g_ not in tag_info:
                 errors.append(f"data/tags.json: tag {t_['id']} grants unknown tag {g_}")
-    for b_ in bases.values():
-        for tg_ in b_.get("footprint_by_tag", {}):
-            if tg_ not in tag_info:
-                errors.append(f"{b_['id']}: footprint_by_tag uses unknown tag {tg_}")
     if len(tag_info) != len(tg2.get("tags", [])):
         errors.append("data/tags.json: tag ids must be unique")
     an = json.loads((DATA / "animations.json").read_text())

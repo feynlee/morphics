@@ -22,8 +22,5 @@
   ],
   "spectrum": "yellow",
   "description": "A winged creature that usually stands and walks on two legs. It has two wings.",
-  "footprint": "standard",
-  "footprint_by_tag": {
-    "large": "large"
-  }
+  "footprint": "standard"
 }

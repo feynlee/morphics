@@ -22,8 +22,5 @@
   ],
   "spectrum": "blue",
   "description": "The first swimmer body type (Ziyue).",
-  "footprint": "long",
-  "footprint_by_tag": {
-    "large": "large"
-  }
+  "footprint": "standard"
 }

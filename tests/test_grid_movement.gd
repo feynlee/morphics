@@ -1,5 +1,5 @@
 extends Node
-## Grid movement tests: one tile, one unit, for 1x1, 1x2 (tall) and 2x1 (long) footprints.
+## Grid movement tests: one tile, one unit. Every unit is 1x1 (Ziyue, 2026-11-29).
 ## Run as a scene, so the Data autoload exists (needs Godot 4.3+; run once with --import first):
 ##   godot --headless --path . res://tests/test_grid_movement.tscn
 ## Exit code 0 means all checks passed.
@@ -68,53 +68,33 @@ func _test_battle() -> void:
 	b.interactables.clear()
 	b._blocked.clear()
 
-	_check(Data.footprint_tiles("form.human") == Vector2i(1, 2), "footprint from data: human is tall 1x2")
-	_check(Data.footprint_tiles("form.wolf") == Vector2i(2, 1), "footprint from data: wolf is long 2x1")
-	_check(Data.footprint_tiles("form.hawk") == Vector2i(1, 1), "footprint from data: hawk is standard 1x1")
+	for form_id in ["form.human", "form.wolf", "form.hawk", "form.orc", "form.elf", "form.dwarf", "form.raptor", "form.stone_tortoise", "form.prism_stag", "form.ember_fox", "form.gale_heron"]:
+		_check(Data.footprint_tiles(form_id) == Vector2i(1, 1), "footprint from data: %s is 1x1" % form_id)
+	_check(Data.load_json("res://data/footprints.json")["classes"].keys() == ["standard"], "the footprint table has one active class: standard")
 
-	# Two single tile units into the same tile.
+	# Two units into the same tile.
 	var p: Array = _setup(b, "form.hawk", Vector2i(4, 2), "form.hawk", Vector2i(6, 2))
 	var first: bool = p[0].try_start_step(Vector2i.RIGHT)
 	var second: bool = p[1].try_start_step(Vector2i.LEFT)
-	_check(first and not second, "two 1x1 units cannot enter one tile (first wins, second is refused)")
+	_check(first and not second, "two units cannot enter one tile (first wins, second is refused)")
 
-	# A tall 1x2 blocks a 1x1 from every side. The blocker covers (5,2) and (5,3).
-	p = _setup(b, "form.hawk", Vector2i(4, 3), "form.human", Vector2i(5, 2))
-	_check(not p[0].try_start_step(Vector2i.RIGHT), "tall 1x2 blocks: step into its lower tile from the left")
+	# A unit blocks the tile it stands on from every side.
+	for case in [[Vector2i(4, 2), Vector2i.RIGHT], [Vector2i(6, 2), Vector2i.LEFT], [Vector2i(5, 1), Vector2i.DOWN], [Vector2i(5, 3), Vector2i.UP]]:
+		p = _setup(b, "form.hawk", case[0], "form.human", Vector2i(5, 2))
+		_check(not p[0].try_start_step(case[1]), "a unit cannot step into a tile another unit holds (from %s)" % str(case[0]))
 	p = _setup(b, "form.hawk", Vector2i(4, 2), "form.human", Vector2i(5, 2))
-	_check(not p[0].try_start_step(Vector2i.RIGHT), "tall 1x2 blocks: step into its upper tile from the left")
-	p = _setup(b, "form.hawk", Vector2i(5, 1), "form.human", Vector2i(5, 2))
-	_check(not p[0].try_start_step(Vector2i.DOWN), "tall 1x2 blocks: step into its top from above")
-	p = _setup(b, "form.hawk", Vector2i(5, 4), "form.human", Vector2i(5, 2))
-	_check(not p[0].try_start_step(Vector2i.UP), "tall 1x2 blocks: step into its bottom from below")
-	p = _setup(b, "form.hawk", Vector2i(4, 3), "form.human", Vector2i(5, 2))
-	_check(p[0].try_start_step(Vector2i.DOWN), "control: a 1x1 can step to a free tile next to the tall unit")
+	_check(p[0].try_start_step(Vector2i.DOWN), "control: a unit can step to a free tile next to another unit")
 
-	# A long 2x1 blocks a 1x1 from every side. The blocker covers (5,2) and (6,2).
-	p = _setup(b, "form.hawk", Vector2i(5, 1), "form.wolf", Vector2i(5, 2))
-	_check(not p[0].try_start_step(Vector2i.DOWN), "long 2x1 blocks: step into its left tile from above")
-	p = _setup(b, "form.hawk", Vector2i(6, 3), "form.wolf", Vector2i(5, 2))
-	_check(not p[0].try_start_step(Vector2i.UP), "long 2x1 blocks: step into its right tile from below")
-	p = _setup(b, "form.hawk", Vector2i(7, 2), "form.wolf", Vector2i(5, 2))
-	_check(not p[0].try_start_step(Vector2i.LEFT), "long 2x1 blocks: step into its right tile from the right")
-	p = _setup(b, "form.hawk", Vector2i(4, 2), "form.wolf", Vector2i(5, 2))
-	_check(not p[0].try_start_step(Vector2i.RIGHT), "long 2x1 blocks: step into its left tile from the left")
-
-	# The whole footprint moves, and every new tile must be free.
-	p = _setup(b, "form.hawk", Vector2i(7, 2), "form.wolf", Vector2i(5, 2))
-	_check(not p[1].try_start_step(Vector2i.RIGHT), "long 2x1 cannot step right when a unit holds its next tile")
-	_check(b.occupancy.held_cells().size() == 3, "a refused step reserves nothing (3 tiles held: 2 wolf + 1 hawk)")
-	p = _setup(b, "form.hawk", Vector2i(0, 0), "form.wolf", Vector2i(5, 2))
-	_check(p[1].try_start_step(Vector2i.RIGHT), "long 2x1 steps right when the next tile is free")
-	_check(b.occupancy.held_cells().size() == 4, "while stepping, the long unit holds 3 tiles (+1 hawk)")
-	await get_tree().create_timer(0.5).timeout
-	_check(b.occupancy.held_cells().size() == 3, "after the step, the long unit holds 2 tiles again (+1 hawk)")
-	_check(not b.occupancy.is_free(Vector2i(7, 2)) and b.occupancy.is_free(Vector2i(5, 2)), "the old tile is released and the new tile is held")
-
+	# A refused step reserves nothing. A step reserves the new tile at once and frees the old one on arrival.
+	p = _setup(b, "form.hawk", Vector2i(6, 2), "form.human", Vector2i(5, 2))
+	_check(not p[1].try_start_step(Vector2i.RIGHT), "a unit cannot step right when a unit holds its next tile")
+	_check(b.occupancy.held_cells().size() == 2, "a refused step reserves nothing (2 tiles held)")
 	p = _setup(b, "form.hawk", Vector2i(0, 0), "form.human", Vector2i(5, 2))
-	_check(p[1].try_start_step(Vector2i.DOWN), "tall 1x2 steps down when the next tile is free")
+	_check(p[1].try_start_step(Vector2i.RIGHT), "a unit steps right when the next tile is free")
+	_check(b.occupancy.held_cells().size() == 3, "while stepping, the unit holds 2 tiles (+1 other unit)")
 	await get_tree().create_timer(0.5).timeout
-	_check(p[1].cell == Vector2i(5, 3), "tall unit arrived at its new anchor tile")
+	_check(b.occupancy.held_cells().size() == 2, "after the step, the unit holds 1 tile again (+1 other unit)")
+	_check(not b.occupancy.is_free(Vector2i(6, 2)) and b.occupancy.is_free(Vector2i(5, 2)), "the old tile is released and the new tile is held")
 
 	# A unit cannot step onto an obstacle.
 	b._blocked[Vector2i(5, 2)] = true
@@ -122,11 +102,9 @@ func _test_battle() -> void:
 	_check(not p[0].try_start_step(Vector2i.RIGHT), "a unit cannot step onto an obstacle tile")
 	b._blocked.clear()
 
-	# Morph needs room for the new footprint.
+	# Morph keeps the unit on its tile (1x1 to 1x1) and needs no extra room.
 	p = _setup(b, "form.hawk", Vector2i(5, 5), "form.hawk", Vector2i(0, 0))
-	_check(b.find_anchor(p[0], Vector2i(1, 2)) == Vector2i(5, 4), "morph: a tall form grows upward from the feet tile")
-	p = _setup(b, "form.hawk", Vector2i(5, 5), "form.hawk", Vector2i(5, 4))
-	_check(b.find_anchor(p[0], Vector2i(1, 2)).x < 0, "morph: no room when the tile above is held")
+	_check(b.find_anchor(p[0], Vector2i(1, 1)) == Vector2i(5, 5), "morph: the unit keeps its tile")
 
 	# Input path: synthetic key events go through the same function as real keys.
 	b.new_battle(11)
@@ -134,10 +112,10 @@ func _test_battle() -> void:
 	var before: bool = b.debug_grid
 	b._unhandled_key_input(_key(KEY_G))
 	_check(b.debug_grid != before, "key G toggles the grid debug overlay")
-	_check(b.player.form_id == "form.human" and b.player.size == Vector2i(1, 2), "the player starts as the tall human")
+	_check(b.player.form_id == "form.human" and b.player.size == Vector2i(1, 1), "the player starts as the human, 1x1")
 	b._unhandled_key_input(_key(KEY_Q))
-	_check(b.player.form_id == "form.wolf" and b.player.size == Vector2i(2, 1), "key Q morphs the human into the long wolf at once")
-	_check(b.occupancy.held_cells().size() == 4, "after the morph the player holds 2 tiles (+2 enemy tiles)")
+	_check(b.player.form_id == "form.wolf" and b.player.size == Vector2i(1, 1), "key Q morphs the human into the wolf at once")
+	_check(b.occupancy.held_cells().size() == 2, "after the morph the player holds 1 tile (+1 enemy tile)")
 	b._unhandled_key_input(_key(KEY_Q))
 	_check(b.player.form_id == "form.wolf", "a second morph in the same round is refused")
 	b.round_no += 1

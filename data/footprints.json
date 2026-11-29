@@ -1,10 +1,12 @@
 {
-  "note": "Footprint class to tiles (wide x tall). From docs/DESIGN.md section 1b, decided by Ziyue 2026-11-29. A form's class comes from its base (data/bases) and footprint_by_tag. Massive is up to 3 x 3.",
+  "note": "DECIDED (Ziyue, 2026-11-29): every unit is one tile (1x1). Every body type and form uses the standard class. The old classes (tall 1x2, long 2x1, large 2x2, massive up to 3x3) and footprint_by_tag are removed from the active rules. They are kept in parked_classes for history only. No code reads parked_classes. Size is an art scale setting only (sprite_scale, height). It no longer changes tiles.",
   "classes": {
     "standard": [
       1,
       1
-    ],
+    ]
+  },
+  "parked_classes": {
     "tall": [
       1,
       2

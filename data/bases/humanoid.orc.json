@@ -15,5 +15,5 @@
     "max_m": 2.01,
     "note": "Tile category 1x2: same range as the Human (Ziyue, 2026-11-29). Change it if Ziyue sets one for this type."
   },
-  "footprint": "tall"
+  "footprint": "standard"
 }

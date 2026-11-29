@@ -16,17 +16,9 @@ Forms and skins are the main product the studio sells. Readable, attractive spri
 - **Pixel style (decided by Ziyue, 2026-11-29): hard pixel art.** Crisp edges, flat colors, a dark outline, no soft gradients or anti-aliasing. Art is drawn in **indexed color slots** (for example fur, fur shade, belly, dark, eyes) so a skin can swap them.
 - **Style: top-down 2D with a friendly, stylized look** (the Palworld-like direction stays, now in 2D). Creatures have a bold silhouette, a larger head, and thick limbs. These shapes read well at small sizes. **Detail comes from color and shading, not from many pixels.**
 - **Scale (decided): the base unit is a 64 px tile.** Sprites and tiles use 64 px as the base. A medium form must keep a **readable silhouette inside a 64 to 96 px frame**. Small forms use the low end. Bigger forms use more tiles (footprint classes, below).
-- **Footprint classes (decided by Ziyue, 2026-11-29).** Size is shown by how many 64 px tiles a form covers. Width is across the screen, length is along the facing, and tiles are counted as wide x tall on screen.
+- **Footprint: every unit is one tile, 1x1 (decided by Ziyue, 2026-11-29; this replaces the footprint classes decided earlier the same day).** Every body type and every form uses the `standard` class (1 x 1, a 64 to 96 px frame). The classes `tall` (1x2), `long` (2x1), `large` (2x2) and `massive` (up to 3x3), and `footprint_by_tag`, are **removed from the active rules**. They are kept as `parked_classes` in `data/footprints.json` for history, and no code reads them. **Size is an art scale setting only** (`sprite_scale`, height, size tags): it no longer changes tiles, hitbox or room on the map. One tile holds one unit.
 
-| Class | Footprint (tiles, wide x tall) | Frame | Use |
-|---|---|---|---|
-| `standard` | 1 x 1 | 64 to 96 px | Small and medium forms, most humanoids |
-| `tall` | 1 x 2 | 64 x 128 px | Tall, upright forms (human, elf, orc) |
-| `long` | 2 x 1 | 128 x 64 px | Four-legged beasts and mounts without the `small` tag (wolf, lion, bear). Beasts with the `small` tag (fox, cat, skunk) are `standard` 1x1. |
-| `large` | 2 x 2 | 128 x 128 px | Large forms |
-| `massive` | up to 3 x 3 | up to 192 x 192 px | Gargantuan and massive forms (a rex type) |
-
-  The class is stored on each leaf node in `data/bases/*.json` as `footprint` (engine-neutral, just a class name). The engine adapter turns it into tiles, hitbox size, and frame size. Humanoid sizes are decided (Ziyue, 2026-11-29): **human, elf, and orc are `tall` (1x2); dwarf, gnome, and halfling are `standard` (1x1)**. The other class assignments in the data are proposals: shelled, four-legged dinosaur, large flier, large shark = `large`; medium canine (wolf), medium feline (lion), heavy beast, hoofed, medium shark = `long`; tyrant = `massive`; the heron (wader) and everything else = `standard` (Ziyue, 2026-11-29). Ziyue can change any of them. A bigger footprint costs more art per animation frame, so use it only where size matters.
+  The class is still stored on each leaf node in `data/bases/*.json` as `footprint`, and it is always `standard`. The old per-form assignments (human, elf, orc tall; beasts long; shelled, dinosaur large; tyrant massive) are **superseded** and appear below only as history. The old text: classes standard 1x1, tall 1x2, long 2x1, large 2x2, massive up to 3x3.
 - **Palette (decided): each area uses a palette of 64 to 128 colors.** A palette keeps an area consistent and keeps art cheap to make and to check. Form sprites use their own small set of color slots so a skin can swap them. **Skin swap rule: the starting target is 6 color slots per form** (the Wolf sample uses 6), with up to 12 slots for complex forms. A skin is one palette file that maps each slot to a new color. Overlay sprites (armor, horns) are separate and also use slots. A form must still look good in every area palette. Ziyue to confirm the numbers.
 - **Skins are mostly palette swaps** (section 2c). A skin costs a small palette file in most cases. Some skins add overlay sprites (armor, horns) on the same frame grid.
 - Mood and light: warm, rich color. Godot 2D lights and a per-area color grade can add mood. This is optional polish, not a requirement for M1.
@@ -189,10 +181,10 @@ Fights do not happen in the open world. They happen on a **battle map**.
 **2. Battle map**
 - The map is a tile grid. **Decided (Ziyue, 2026-11-29): 12 long by 6 high, that is 12 columns by 6 rows.** The long side runs left to right, because the player starts on the left and the enemy on the right. At the 64 px base tile (section 1b) the map is 768 x 384 px, shown at a whole-number zoom (at 1080p, 2x = 1536 x 768, with a free strip for the battle UI).
 - **Players start on the left** (columns 0 and 1). **Enemies start on the right** (columns 10 and 11).
-- **The middle holds auto-generated obstacles and interactable environment items** (columns 3 to 8). Obstacles block movement (rocks, logs, walls). Interactables can be used or triggered for an effect. **The first three (decided): explosive barrel, healing spring, pit trap.** More come later. Names and designs are original, and their effects are data. **Obstacle limit and clearance (decided by Ziyue, 2026-11-29):** at most **4 obstacles** at a time, and they (with solid items) must never stop a **4 x 4** unit from crossing the map from left to right and back. Data: `generation.obstacle_count` and `generation.clearance_tiles` in `data/battle_rules.json`. **4 x 4 is not a footprint class yet** (the table in `data/footprints.json` tops out at massive 3 x 3), so the 4 is only a map rule. Open: does a 4 x 4 class come later?
+- **The middle holds auto-generated obstacles and interactable environment items** (columns 3 to 8). Obstacles block movement (rocks, logs, walls). Interactables can be used or triggered for an effect. **The first three (decided): explosive barrel, healing spring, pit trap.** More come later. Names and designs are original, and their effects are data. **Obstacle limit (decided by Ziyue, 2026-11-29):** at most **4 obstacles** at a time (`generation.obstacle_count` in `data/battle_rules.json`). The generator keeps a walkable path between the two start zones. The 4 x 4 clearance lane was dropped when every unit became 1x1.
 - The generator uses a **seed per battle**. It keeps at least one open path between the two sides, so the battle can never be blocked.
 - **Sides (decided):** the left side has **1 fighter, the player's active form**. **Helper units may come later**, so the data has a reserved `helper_slots` value (0 now). They are not built yet. The right side has **1 to 4 enemies**.
-- Large footprints (section 1b) occupy several tiles, so a 3x3 form needs open space. The generator and the start zones must leave room for the largest enemy.
+- Every unit is 1x1 (section 1b), so one tile holds one unit and the generator needs no extra room for big units.
 - The terrain look (grass, cave, snow) comes from the area the battle started in.
 - **All grid size and placement rules are data, not code:** `data/battle_rules.json` (columns, rows, tile size, the start zones, the middle zone, obstacle and item counts, and the preset ids). The validator checks that the zones do not overlap and run left to right, that the counts are valid, and that the middle zone is not overfilled.
 
@@ -454,9 +446,9 @@ Six base types under the humanoid body type (`base.humanoid`, Red). The old "Wan
 
 | Base type | Node id | Base form | Footprint | Height (draft) | Notes |
 |---|---|---|---|---|---|
-| Human | `base.humanoid.human` | `form.human` | tall 1x2 | 1.51 to 2.01 m (decided) | Plain starter, proof of concept |
-| Elf | `...humanoid.elf` | `form.elf` | tall 1x2 | 1.51 to 2.01 m (tile category, same as Human) | |
-| Orc | `...humanoid.orc` | `form.orc` | tall 1x2 | 1.51 to 2.01 m (tile category, same as Human) | |
+| Human | `base.humanoid.human` | `form.human` | 1x1 (was tall 1x2) | 1.51 to 2.01 m (decided) | Plain starter, proof of concept |
+| Elf | `...humanoid.elf` | `form.elf` | 1x1 (was tall 1x2) | 1.51 to 2.01 m (tile category, same as Human) | |
+| Orc | `...humanoid.orc` | `form.orc` | 1x1 (was tall 1x2) | 1.51 to 2.01 m (tile category, same as Human) | |
 | Dwarf | `...humanoid.dwarf` | `form.dwarf` | standard 1x1 | 1.17 to 1.43 m (estimate) | tag `short` |
 | Gnome | `...humanoid.gnome` | `form.gnome` | standard 1x1 | 0.90 to 1.10 m (estimate) | tag `short` |
 | Halfling | `...humanoid.halfling` | `form.halfling` | standard 1x1 | 0.99 to 1.21 m (estimate) | tag `short` |
@@ -466,8 +458,8 @@ Six base types under the humanoid body type (`base.humanoid`, Red). The old "Wan
 
 **Player-level pools.** Health and **Spirit** (the mana-like resource, named by Ziyue, 2026-11-29) belong to the **player**, not to a morph or a base type. They stay with the player and carry across every morph, so a morph switch never refills, empties, or rescales them. They are in `data/player_stats.json` (values are open) and are not allowed in a form's `base_stats` (the validator rejects them). A form can still use Spirit: its skills have a Spirit cost that draws from the shared pool.
 
-- Size and footprint do **not** add stats. A tall (1x2) form is not stronger for being tall. Size changes the hitbox and how much room the form needs on the battle map (section 3d).
-- **Heights follow the tile category (Ziyue, 2026-11-29).** Every 1x2 humanoid uses the Human's range (1.51 to 2.01 m): Human, Elf, and Orc. The 1x1 humanoids (Dwarf, Gnome, Halfling) have estimates, marked `estimate` in the data, to confirm. A form's hitbox must fit its height range.
+- Size and footprint do **not** add stats. A tall (1x2) form is not stronger for being tall. Size changes the hitbox and how much room the form needs on the battle map (section 3d). **[Superseded 2026-11-29: every unit is 1x1, see section 1b.]**
+- **Heights follow the tile category (Ziyue, 2026-11-29).** Every 1x2 humanoid uses the Human's range (1.51 to 2.01 m): Human, Elf, and Orc. The 1x1 humanoids (Dwarf, Gnome, Halfling) have estimates, marked `estimate` in the data, to confirm. A form's hitbox must fit its height range. **[Superseded 2026-11-29: every unit is 1x1, see section 1b.]**
 
 - **Deferred:** **ogre**, giant, werewolf, and fox-person are out of the first set for now. They can come back later as new base types. A note is in `data/bases/humanoid.json`.
 - The five non-human base forms are **placeholders**: they reuse the Human's skills so the data is complete and valid. Their looks, skills, and presets are to be designed with Ziyue. Their earn recipes, bosses, and loot tables are placeholders too. Heights other than the Human's are placeholders to confirm.
@@ -479,22 +471,22 @@ A **body type** is a node in `data/bases/`. It is the group of forms that share 
 
 **Cleanup decision (Ziyue, 2026-11-29).** The old groups and sizes are gone:
 - **No Walker, Swimmer, or Flyer groups.** Ids have no group segment: `base.humanoid`, `base.beast`, `base.flier`. If the data ever needs a group, it uses **tags**.
-- **No size nodes** (small, medium, large). **Size is the footprint class** (section 1b) and **size tags** such as `small`, `short`, and `large`. A body type has a default `footprint`, and `footprint_by_tag` changes it for forms that carry a tag.
+- **No size nodes** (small, medium, large). **Size is the footprint class** (section 1b) and **size tags** such as `small`, `short`, and `large`. A body type has a default `footprint`, and `footprint_by_tag` changes it for forms that carry a tag. **[Superseded 2026-11-29: every unit is 1x1, see section 1b.]**
 - **No beast nodes** for canine, feline, heavy, or hoofed. All four-legged beasts share the one **`base.beast`** body type. The family is a **tag** (`canine`, `feline`, `hoofed`). The family tag grants the family's body parts and build (`grants` in `data/tags.json`), so a form with `canine` can bite and howl.
 
 | Body type | Id | Color | Footprint | Forms and notes |
 |---|---|---|---|---|
 | Humanoid | `base.humanoid` | Red | by base type | Human, Elf, Orc, Dwarf, Gnome, Halfling (base types, section 4) |
-| Four-legged beast | `base.beast` | Green | long 2x1; `small` is 1x1 | Wolf (`canine`), Ember Fox (`canine`, `small`), Prism Stag (`hoofed`). Planned: cat and lion (`feline`), bear (no family tag, 2x1), skunk (`small`, 1x1, no family tag) |
+| Four-legged beast | `base.beast` | Green | 1x1 (was long 2x1) | Wolf (`canine`), Ember Fox (`canine`, `small`), Prism Stag (`hoofed`). Planned: cat and lion (`feline`), bear (no family tag, 2x1), skunk (`small`, 1x1, no family tag) |
 | Shelled | `base.shelled` | Green | large 2x2 | Stone Tortoise |
 | Four-legged dinosaur | `base.quadruped_dino` | Green | large 2x2 | Planned |
 | Raptor | `base.raptor` | Green | standard 1x1 | Raptor (planned) |
-| Tyrant | `base.tyrant` | Green | massive 3x3 | Planned |
-| Shark | `base.shark` | Blue | long 2x1; `large` is 2x2 | Planned |
+| Tyrant | `base.tyrant` | Green | 1x1 (was massive 3x3) | Planned |
+| Shark | `base.shark` | Blue | 1x1 (was long 2x1) | Planned |
 | Flier | `base.flier` | Yellow | standard 1x1; `large` is 2x2 | Hawk (planned) |
 | Wader | `base.wader` | Yellow | standard 1x1 | Gale Heron (planned) |
 
-**Beast footprint (Ziyue, 2026-11-29):** beasts are `long` (2x1) by default, which covers wolf, lion, and bear. Fox, cat, and skunk carry the `small` tag and are `standard` (1x1).
+**Beast footprint (Ziyue, 2026-11-29):** beasts are `long` (2x1) by default, which covers wolf, lion, and bear. Fox, cat, and skunk carry the `small` tag and are `standard` (1x1). **[Superseded 2026-11-29: every unit is 1x1, see section 1b.]**
 
 **Beast family tags (Ziyue, 2026-11-29):** fox and wolf carry `canine`. Cat and lion carry `feline`. These are added on top of the tags a form already has. **Bear and skunk carry the `beast` tag** (every beast does, from the body type) and **no family tag**, because Ziyue has none for them. The skunk also carries `small`, so it is 1x1. The bear has no `small`, so it is 2x1. Neither needs a special place in the tree: tags do the work. The `hoofed` tag is new: it keeps the Prism Stag's hoofed abilities now that the hoofed body type is gone. The `large` tag is new too (for a large shark or flier). Both names are open and need Ziyue's check.
 
@@ -521,7 +513,7 @@ Data rules (`data/bases/*.json`, checked by `tools/validate_data.py`, with negat
 - A node has `id`, `name`, and `status` (active or planned). A base type also has `parent`.
 - A body type id is `base.<name>`. A base type adds one segment to its body type's id.
 - A body type has `sprite_rig`, `sprite_set`, `gait`, `required_animations` (idle, walk, run, jump, basic attack, 2 skills, ultimate, morph in, morph out, hit, death), and `spectrum`. A base type has none of these and inherits them. Top-down play may drop `jump` for ground forms. Decide with the first sprite sheets.
-- Every leaf node has a `footprint` class. A body type with base types has none. A body type may set `footprint_by_tag` (tag to class).
+- Every leaf node has a `footprint` class. A body type with base types has none. A body type may set `footprint_by_tag` (tag to class). **[Superseded 2026-11-29: every unit is 1x1, see section 1b.]**
 - A base type has a `height` range. A body type does not. A base type may list `animation_overrides`, each from the body type's required list.
 - A form may add `extra_animations` for its own signature moves. Lookup order: form extra, then base type override, then body type.
 - A node cannot be `active` under a `planned` parent. Every form declares `base`, and the validator rejects an unknown node.
@@ -841,7 +833,7 @@ Decided questions were removed. v0.70 answered the questions in the first list. 
 - ~~Minimum PC spec~~: no longer a concern for 2D. Set a low target at M2.
 - ~~M1 scope~~: one room or area, 3 forms, morph, **single player** with networking hooks, no store.
 - ~~Pixel look~~: hard pixel art with indexed color slots (section 1b).
-- ~~Large forms~~: footprint classes up to 3x3 tiles (section 1b).
+- ~~Large forms~~: footprint classes up to 3x3 tiles (section 1b). **[Superseded 2026-11-29: every unit is 1x1, see section 1b.]**
 - ~~Flyers in top-down~~: yes, Flyers cross water and pits on a flying layer (Ziyue, 2026-11-29).
 - ~~Relay choice~~: Steam first (Steam Networking), behind one transport interface.
 - ~~Session size~~: not now. Single player first. The defaults (overworld 2 to 8, dungeon 2 to 4) wait until M2b.
@@ -849,7 +841,7 @@ Decided questions were removed. v0.70 answered the questions in the first list. 
 
 **Explained, waiting for a decision (and decided items)**
 
-1. ~~Large forms~~ **Decided (Ziyue, 2026-11-29):** footprint classes `standard` 1x1, `tall` 1x2, `long` 2x1 (four-legged creatures and mounts that are not small), `large` 2x2, and `massive` up to 3x3 (section 1b). Open detail: a large animated sprite costs more art, so check the art budget when the first large form is made.
+1. ~~Large forms~~ **Decided (Ziyue, 2026-11-29):** footprint classes `standard` 1x1, `tall` 1x2, `long` 2x1 (four-legged creatures and mounts that are not small), `large` 2x2, and `massive` up to 3x3 (section 1b). Open detail: a large animated sprite costs more art, so check the art budget when the first large form is made. **[Superseded 2026-11-29: every unit is 1x1, see section 1b.]**
 2. ~~Prism storage~~ **Decided (Ziyue, 2026-11-29): use the Steam Inventory Service** for Prisms and for morph and skin ownership. How it works: Prisms are what players pay money for. If the Prism count lived only in a save file on the player's PC, a player could edit the file and give themselves free Prisms. The Steam Inventory Service is a list of items that **Valve keeps on Steam's servers** for each player. We define items there (for example "Prism" and each bought morph or skin). The game asks Steam "how many Prisms does this player have?" and tells Steam "spend 300 Prisms". Steam checks the rules and saves the result. A player cannot edit it on their own PC. We do not run any server, and Steam is already our store, so it costs no extra hosting. Limits: it works only on Steam (Epic needs its own version later, behind our one ownership interface), and we must set it up in Steamworks. Earned things (Spectrums, progress, skill points) stay in the local save, and cheating there is accepted in a PvE game. Default: use it for Prisms and bought items. It is only needed from M3 (the store), so there is no work for it now.
    **How it would work in Morphics (sketch):** (a) In Steamworks we define items: one `Prism` item that stacks, plus one item per bought morph and skin. (b) Prism bundles are sold through Steam checkout. After payment, Steam adds the Prisms to the player's inventory on its servers. (c) When the player buys a morph in the market, the game asks Steam to **exchange** Prisms for that morph's item (an exchange recipe in the item definitions). Steam checks the player has enough Prisms, takes them, and grants the morph. A player cannot fake this on their own PC. (d) On start, and after each purchase, the game reads the inventory and shows the owned items through our one ownership interface. (e) The game needs the internet for purchases. It can cache the last known inventory for offline play. (f) Small Prism drops from play (if we allow them) can be granted by Steam item drops, so they are also checked by Steam. (g) The JSON in `data/` still defines every morph and its price. A small script keeps the Steam item definitions in step with it.
 3. ~~Pixel look~~ **Decided (Ziyue, 2026-11-29): hard pixel art** (Option A). Samples are in `art/style_samples/` (rough sketches made by script). Smooth painted art (Option B) is not used.
@@ -867,7 +859,7 @@ Decided questions were removed. v0.70 answered the questions in the first list. 
 **Humanoid base types (draft, waiting for Ziyue)**
 1. Are the six base types right, and is the order of work right (Human first)?
 2. **Heights** of the 1x1 humanoids (dwarf, gnome, halfling). They are estimates. The 1x2 humanoids use the Human's 1.51 to 2.01 m.
-3. **Footprints**: human, elf, and orc tall 1x2; dwarf, gnome, and halfling standard 1x1 (decided). Is the orc big enough at 1x2, or should it be wider?
+3. **Footprints**: human, elf, and orc tall 1x2; dwarf, gnome, and halfling standard 1x1 (decided). Is the orc big enough at 1x2, or should it be wider? **[Superseded 2026-11-29: every unit is 1x1, see section 1b.]**
 4. **Stats** (speed, power, defense): not designed yet, so how they work is open. Also the player-level pools: the health and Spirit values.
 5. Do the base types need different **starting skills or rules** beyond stats (for example a dwarf that takes less damage, an elf with a ranged basic attack)? Or is it only stats and look for now?
 6. Should **elf, orc, dwarf, gnome, and halfling** be farmable like the Human, or do some need special rules (for example a boss for each)?

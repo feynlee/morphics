@@ -9,5 +9,5 @@ The frames files read `res://sprites/<form>/<form>_sheet.png`.
   in the same frame layout. They are **fallbacks only**. If a real sheet is missing, copy the stand-in
   to `sprites/<form>/<form>_sheet.png`.
 
-Per form: human 64 x 128 (tall 1x2, 30 degree camera), wolf and hawk 96 x 96 (45 degree camera).
+Per form: human 64 x 128 (tall 1x2, 30 degree camera), wolf and hawk 96 x 96 (45 degree camera). Note (2026-11-29): every unit is 1x1 on the grid. The sprite size is art scale only and does not change tiles.
 Each form has a `sprite_scale` in `data/prototype/m1_battle.json`.
