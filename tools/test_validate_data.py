@@ -112,6 +112,8 @@ def main():
                         lambda d: edit(d / "battle_rules.json", lambda m: m["zones"]["middle"].update({"col_min": 1}))))
     results.append(case("battle map too crowded", "too many obstacles",
                         lambda d: edit(d / "battle_rules.json", lambda m: m["generation"]["obstacle_count"].update({"max": 40}))))
+    results.append(case("too many enemies for the start zone", "enemy start zone is too small",
+                        lambda d: edit(d / "battle_rules.json", lambda m: m["sides"]["enemy"].update({"max": 20}))))
     bad = results.count(False)
     print(f"{len(results) - bad} passed, {bad} failed")
     return 1 if bad else 0

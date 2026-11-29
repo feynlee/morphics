@@ -193,13 +193,14 @@ Fights do not happen in the open world. They happen on a **battle map**.
 
 **1. Battle start**
 - Starting a fight from the overworld or from a dungeon (for example by touching an enemy or a boss) opens a **battle map that fills the whole screen**. A short transition plays. When the battle ends, the player returns to the same place on the overworld or in the dungeon.
-- A dungeon boss uses the same system. A boss may use a special map (set in data), but it follows the same rules.
+- A dungeon boss uses the same system. **Bosses can have unique maps** (decided): a hand-made map set in data, with the same grid, start sides, and rules.
 
 **2. Battle map**
 - The map is a tile grid. **Decided (Ziyue, 2026-11-29): 12 long by 6 high, that is 12 columns by 6 rows.** The long side runs left to right, because the player starts on the left and the enemy on the right. At the 64 px base tile (section 1b) the map is 768 x 384 px, shown at a whole-number zoom (at 1080p, 2x = 1536 x 768, with a free strip for the battle UI).
 - **Players start on the left** (columns 0 and 1). **Enemies start on the right** (columns 10 and 11).
-- **The middle holds auto-generated obstacles and interactable environment items** (columns 3 to 8). Obstacles block movement (rocks, logs, walls). Interactables can be used or triggered for an effect (for example an explosive barrel, a healing spring, a pit trap, a lever). Names and designs are original, and their effects are data.
+- **The middle holds auto-generated obstacles and interactable environment items** (columns 3 to 8). Obstacles block movement (rocks, logs, walls). Interactables can be used or triggered for an effect. **The first three (decided): explosive barrel, healing spring, pit trap.** More come later. Names and designs are original, and their effects are data.
 - The generator uses a **seed per battle**. It keeps at least one open path between the two sides, so the battle can never be blocked.
+- **Sides (decided):** the left side has **1 fighter, the player's active form**. **Helper units may come later**, so the data has a reserved `helper_slots` value (0 now). They are not built yet. The right side has **1 to 4 enemies**.
 - Large footprints (section 1b) occupy several tiles, so a 3x3 form needs open space. The generator and the start zones must leave room for the largest enemy.
 - The terrain look (grass, cave, snow) comes from the area the battle started in.
 - **All grid size and placement rules are data, not code:** `data/battle_rules.json` (columns, rows, tile size, the start zones, the middle zone, obstacle and item counts, and the preset ids). The validator checks that the zones do not overlap and run left to right, that the counts are valid, and that the middle zone is not overfilled.
@@ -220,9 +221,9 @@ Fights do not happen in the open world. They happen on a **battle map**.
 - A small fixed grid makes the art, the camera, and the AI simple. It fits the 2D top-down style and the 64 px base.
 
 **6. Notes for later and for checking**
-- Time model (proposal, to confirm): battles run in **real time** with positions on the grid, because the morph cooldown is in seconds. A turn-based version is another option.
+- Time model (decided, Ziyue): battles run in **real time** with positions on the grid. Because battles are automatic, real time does not need fast input. `data/battle_rules.json` has `time_model: real_time`.
 - The command and event layer (section 2d) carries every battle action, so replays, tests, and later multiplayer stay possible.
-- In M1 the battle has one map style, 3 forms, 2 presets each (`aggressive` and `defensive`), and one enemy group.
+- In M1 the battle has one map style, 3 forms, 2 presets each (`aggressive` and `defensive`), and one enemy group of 1 to 4 enemies, and the three interactables.
 
 ## 3c. Earning a morph: bosses, components, Morphics
 Decided by Ziyue. Every earned morph is unlocked by crafting its **Morphic** and consuming it.
@@ -759,10 +760,10 @@ Decided questions were removed. v0.70 answered the questions in the first list. 
 
 **New: battle system questions (section 3d)**
 1. ~~Grid reading~~ **Decided (Ziyue, 2026-11-29): 12 long by 6 high.**
-2. **Real time or turn-based?** Default: real time on the grid, because the morph cooldown is in seconds.
-3. **How many fighters per side?** One form per player and a group of enemies? Several party members? (Default: the player's one active form against 1 to 4 enemies.)
-4. **Interactable items:** which ones first? (Default: explosive barrel, healing spring, pit trap.)
-5. **Boss maps:** may bosses use a bigger or special map? (Default: yes, set in data.)
+2. ~~Real time or turn-based~~ **Decided: real time.**
+3. ~~Fighters per side~~ **Decided:** 1 on the left (the player's form, helper slots reserved for later), 1 to 4 enemies on the right.
+4. ~~First interactables~~ **Decided:** explosive barrel, healing spring, pit trap.
+5. ~~Boss maps~~ **Decided:** bosses can have unique maps.
 
 **Other open questions**
 

@@ -509,6 +509,12 @@ def main():
                 errors.append(f"data/battle_rules.json: zone {name} is outside the grid or reversed")
         if not z["player_start"]["col_max"] < z["middle"]["col_min"] <= z["middle"]["col_max"] < z["enemy_start"]["col_min"]:
             errors.append("data/battle_rules.json: zones must run left to right: player start, middle, enemy start, with no overlap")
+        if br["sides"]["enemy"]["min"] < 1 or br["sides"]["enemy"]["min"] > br["sides"]["enemy"]["max"]:
+            errors.append("data/battle_rules.json: enemy count needs 1 or more and min at or below max")
+        if br["sides"]["enemy"]["max"] > g["rows"] * (z["enemy_start"]["col_max"] - z["enemy_start"]["col_min"] + 1):
+            errors.append("data/battle_rules.json: the enemy start zone is too small for the enemy maximum")
+        if br["sides"]["player"]["helper_slots"] + br["sides"]["player"]["fighters"] > g["rows"] * (z["player_start"]["col_max"] - z["player_start"]["col_min"] + 1):
+            errors.append("data/battle_rules.json: the player start zone is too small for the player side")
         mid_cells = (z["middle"]["col_max"] - z["middle"]["col_min"] + 1) * g["rows"]
         for key in ("obstacle_count", "interactable_count"):
             if gen[key]["min"] > gen[key]["max"]:
