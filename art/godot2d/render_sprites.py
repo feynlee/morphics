@@ -36,13 +36,13 @@ FORMS = {
 PALETTES = {
     "wolf": {"outline": "#262030", "fur": "#99ADD9", "fur_shade": "#6477B0", "belly": "#F4F4FF", "eyes": "#F2B52E", "accent": "#F59CB0"},
     "hawk": {"outline": "#2A1E1A", "feather": "#D1752F", "feather_shade": "#9C4A22", "cream": "#FFECBC", "gold": "#FFCC38", "dark": "#5C3826"},
-    "human": {"outline": "#2A1E1A", "skin": "#FFC79E", "skin_shade": "#E0A07C", "tunic": "#F5665A", "tunic_shade": "#C44239",
-              "trousers": "#D6A86B", "brown": "#8A5632", "sash": "#FFE99E"},
+    "human": {"outline": "#1E1828", "skin": "#FFC79E", "skin_shade": "#E0A07C", "tunic": "#4D5F94", "tunic_shade": "#333F68",
+              "cape": "#E0354A", "cape_shade": "#A82336", "steel": "#C9D2E0", "dark": "#3B3350", "gold": "#FFD04A"},
 }
 ALT = {  # a sample skin: same slots, new colors (proves the palette swap)
     "wolf": {"fur": "#E58A4A", "fur_shade": "#B25526", "belly": "#FFE6C4", "accent": "#7A3B2A"},
     "hawk": {"feather": "#7E8FB8", "feather_shade": "#566590", "dark": "#2C3558"},
-    "human": {"tunic": "#4FB57A", "tunic_shade": "#348656", "trousers": "#6F6FC4", "sash": "#FFD35A"},
+    "human": {"tunic": "#4FB57A", "tunic_shade": "#348656", "cape": "#9A5AD6", "cape_shade": "#6E3AA0", "gold": "#FF9A3C"},
 }
 # clip: (frames, fps, loop)
 CLIPS = {"idle": (4, 3, True), "walk": (6, 10, True), "run": (6, 12, True), "attack_basic": (6, 12, False),

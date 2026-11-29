@@ -3,8 +3,8 @@
   "base": "base.walker.humanoid.medium",
   "rig": "rig.walker.humanoid",
   "mesh": "mesh.walker.humanoid",
-  "triangles": 9020,
-  "body_triangles": 8200,
+  "triangles": 8808,
+  "body_triangles": 7600,
   "bones": 22,
   "texture": 2048,
   "animations": {

@@ -10,7 +10,7 @@ Run from the repo root: `python3 -I art/godot2d/render_sprites.py human|wolf|haw
 ## Framing (no cut-off)
 Every frame of a form uses one crop and one scale. The script measures all poses first, then fits the crop to the largest one, so no frame touches the edge
 (checked: 0 of 450 frames per form). Sprites stay in place: root travel in attack and hit is cancelled, and the death fall is re-centered on the footprint.
-The cost is scale: the largest pose sets it. Effective pixels per meter: Human 46, Wolf 38, Hawk 82 (also in `<form>_meta.json`).
+The cost is scale: the largest pose sets it. Effective pixels per meter: Human 44, Wolf 38, Hawk 82 (also in `<form>_meta.json`).
 The Hawk keeps its wings close in run, attack, hit and death so the head stays visible from above and the sprite can be larger.
 
 ## Files per form
@@ -22,14 +22,14 @@ The Hawk keeps its wings close in run, attack, hit and death so the head stays v
 
 ## Directions and clips
 - 8 directions for every clip: down, down_right, right, up_right, up, up_left, left, down_left. Five are rendered. The three left ones are mirrors of the right ones.
-  I used 8 (not 4) because walk and attack need to read in every direction. Mirroring keeps the cost to five renders.
+  I used 8  because walk and attack need to read in every direction. Mirroring keeps the cost to five renders.
 - Clips: idle (4 frames), walk (6), run (6), attack_basic (6), hit (3), death (6). Jump, fly and glide are dropped for top-down.
 - The 3D clips still hold jump, fly and glide if Ziyue wants them later (for example a Flyer layer).
 
 ## Palette slots (skin = recolor the slots)
 - Wolf, 6 slots: outline, fur, fur_shade, belly, eyes, accent.
 - Hawk, 6 slots: outline, feather, feather_shade, cream, gold, dark.
-- Human, 8 slots: outline, skin, skin_shade, tunic, tunic_shade, trousers, brown, sash. Eight because clothes and skin need separate swaps. The design doc allows up to 12.
+- Human, 10 slots: outline, skin, skin_shade, tunic, tunic_shade, cape, cape_shade, steel, dark, gold. Ten because cape, armor and clothes need separate swaps. The design doc allows up to 12.
 Shading is two tones per main color (base and shade). Slot count is tunable in `PALETTES` in the script.
 
 ## Use in Godot 4

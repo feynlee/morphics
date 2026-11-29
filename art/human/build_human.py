@@ -14,7 +14,7 @@ import morph_lib as L
 from morph_lib import lin, smooth, mix, rx, ry, rz, curve
 
 OUT = "art/human/out"
-TARGET_TRIS = int(os.environ.get("TARGET_TRIS", "8200"))   # body; parts add about 900
+TARGET_TRIS = int(os.environ.get("TARGET_TRIS", "7600"))   # body; parts add about 900
 TEX = int(os.environ.get("TEX", "2048"))
 for i, a in enumerate(sys.argv):
     if a == "--out":
@@ -78,22 +78,45 @@ cheek = L.surface(body, 0.105, Z(1.65))
 assert eye and nose_pt and mouth and cheek, "face surface not found"
 
 # ---------------------------------------------------------------- parts (nose, ears, hair)
+from mathutils import Vector
 parts = [
     L.sphere("Nose", (0, nose_pt[1] - 0.004, nose_pt[2]), (0.030, 0.032, 0.030), seg=10, rings=6),
     L.sphere("Ear_L", (0.165, 0.02, Z(1.69)), (0.030, 0.042, 0.056), seg=10, rings=6),
     L.sphere("Ear_R", (-0.165, 0.02, Z(1.69)), (0.030, 0.042, 0.056), seg=10, rings=6),
     L.sphere("Hair", (0, -0.015, Z(1.785)), (0.182, 0.190, 0.140), seg=18, rings=10),
-    L.sphere("Hair_Back", (0, -0.10, Z(1.71)), (0.150, 0.100, 0.125), seg=14, rings=8),
+    L.sphere("Pauldron_L", (0.215, 0.0, Z(1.43)), (0.115, 0.10, 0.075), seg=12, rings=8),
+    L.sphere("Pauldron_R", (-0.215, 0.0, Z(1.43)), (0.115, 0.10, 0.075), seg=12, rings=8),
 ]
+# spiky hair swept back
+for i, (bx, by, dx, dy, dz, ln) in enumerate(((0.0, -0.02, 0, -0.35, 0.94, 0.17), (0.09, -0.02, 0.45, -0.40, 0.80, 0.16),
+                                                (-0.09, -0.02, -0.45, -0.40, 0.80, 0.16), (0.05, -0.10, 0.20, -0.80, 0.55, 0.19),
+                                                (-0.05, -0.10, -0.20, -0.80, 0.55, 0.19), (0.0, -0.13, 0, -0.95, 0.20, 0.21),
+                                                (0.12, -0.08, 0.7, -0.6, 0.35, 0.15), (-0.12, -0.08, -0.7, -0.6, 0.35, 0.15))):
+    d = Vector((dx, dy, dz)).normalized()
+    ln *= 0.85
+    c = Vector((bx, by, Z(1.785) + 0.04)) + d * ln / 2
+    parts.append(L.cone(f"Spike_{i}", tuple(c), 0.040, 0.006, ln, rot=tuple(Vector((0, 0, 1)).rotation_difference(d).to_euler()), verts=7))
+# cape: a flat panel hanging from the shoulders (follows only the spine and pelvis)
+cape = L.leaf("Cape", (0, -0.14, Z(1.43)), (0, -0.10, -1), 0.78, 0.52, normal=(0, 1, 0), thick=0.02, curve=-0.30, segs=7)
+parts.append(cape)
 SKIN = lin((1.0, 0.78, 0.62))
-HAIR = lin((0.58, 0.34, 0.20))
+HAIR = lin((0.23, 0.20, 0.31))
+STEEL = lin((0.79, 0.82, 0.88))
+CAPE = lin((0.88, 0.21, 0.29))
 SKIN_SH = lin((0.94, 0.66, 0.52))
 for o in parts:
-    L.paint(o, (lambda x, y, z: HAIR) if o.name.startswith("Hair") else (lambda x, y, z: SKIN_SH if o.name.startswith("Ear") else SKIN))
+    if o.name.startswith(("Hair", "Spike")):
+        L.paint(o, lambda x, y, z: HAIR)
+    elif o.name.startswith("Pauldron"):
+        L.paint(o, lambda x, y, z: STEEL)
+    elif o.name == "Cape":
+        L.paint(o, lambda x, y, z: CAPE)
+    else:
+        L.paint(o, lambda x, y, z: SKIN_SH if o.name.startswith("Ear") else SKIN)
 
 # ---------------------------------------------------------------- default (plain) paint: traveler clothes
-TUNIC, SASH, TROUSER, BOOT = lin((0.96, 0.40, 0.34)), lin((1.0, 0.92, 0.62)), lin((0.84, 0.66, 0.42)), lin((0.52, 0.34, 0.22))
-TUNIC_SH = lin((0.86, 0.30, 0.28))
+TUNIC, SASH, TROUSER, BOOT = lin((0.29, 0.35, 0.55)), lin((1.0, 0.82, 0.29)), lin((0.27, 0.27, 0.36)), lin((0.23, 0.20, 0.31))
+TUNIC_SH = lin((0.20, 0.25, 0.40))
 
 
 def body_color(x, y, z):
@@ -118,13 +141,17 @@ features = [
     ((0.028, mouth[1], mouth[2] + 0.005), 0.0100, 0.0075, lin((0.70, 0.20, 0.18)), True),
 ]
 W = 0.006
+BODY = ("y", -0.145, -0.135)            # the cape hangs behind y = -0.14, so body zones skip it
 zones = [
-    (TROUSER, [("z", Z(0.84), Z(0.80)), ("ax", 0.26, 0.25)]),
-    (BOOT, [("z", Z(0.24), Z(0.20)), ("ax", 0.26, 0.25)]),
-    (TUNIC, [("z", Z(0.80), Z(0.84)), ("z", Z(1.47), Z(1.46)), ("ax", 0.25, 0.24)]),
-    (TUNIC, [("z", Z(1.13), Z(1.14)), ("z", Z(1.47), Z(1.46)), ("ax", 0.45, 0.44)]),
-    (SASH, [("z", Z(0.895), Z(0.90)), ("z", Z(0.97), Z(0.965)), ("ax", 0.26, 0.25)]),
-    (SASH, [("z", Z(1.45), Z(1.455)), ("z", Z(1.53), Z(1.525)), ("ax", 0.15, 0.14)]),
+    (TROUSER, [("z", Z(0.84), Z(0.80)), ("ax", 0.26, 0.25), BODY]),
+    (BOOT, [("z", Z(0.24), Z(0.20)), ("ax", 0.26, 0.25), BODY]),
+    (TUNIC, [("z", Z(0.80), Z(0.84)), ("z", Z(1.47), Z(1.46)), ("ax", 0.25, 0.24), BODY]),
+    (TUNIC, [("z", Z(1.13), Z(1.14)), ("z", Z(1.47), Z(1.46)), ("ax", 0.45, 0.44), BODY]),
+    (STEEL, [("ax", 0.12, 0.13), ("ax", 0.34, 0.33), ("z", Z(1.35), Z(1.36)), ("z", Z(1.52), Z(1.51)), BODY]),   # shoulder armor
+    (SASH, [("z", Z(0.895), Z(0.90)), ("z", Z(0.97), Z(0.965)), ("ax", 0.26, 0.25), BODY]),
+    (CAPE, [("z", Z(1.45), Z(1.455)), ("z", Z(1.53), Z(1.525)), ("ax", 0.15, 0.14)]),                  # scarf
+    (STEEL, [("ax", 0.47, 0.475), ("ax", 0.58, 0.575), ("z", Z(1.12), Z(1.10)), ("z", Z(0.94), Z(0.96))]),   # bracers
+    (CAPE, [("z", Z(1.735), Z(1.74)), ("z", Z(1.775), Z(1.77))]),                                      # headband
 ]
 paint_mat = L.paint_material("HumanPaint", features, zones=zones)
 base_path, norm_path = L.bake_and_finish(body, paint_mat, OUT, "human", size=TEX)
@@ -151,7 +178,7 @@ for s, sd in ((1, "L"), (-1, "R")):
     ]
 bones = [(n, zt(h), zt(t), par) for n, h, t, par in bones]
 arm_obj = L.build_armature("Human_Armature", bones)
-L.bind(body, arm_obj)
+L.bind(body, arm_obj, restrict=lambda co: {"pelvis", "spine_1", "spine_2"} if (co.y < -0.15 and co.z < 1.3 and co.z > 0.4) else None)
 P_ = L.Poser(arm_obj)
 
 # ---------------------------------------------------------------- animation

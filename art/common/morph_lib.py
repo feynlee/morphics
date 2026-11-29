@@ -203,14 +203,17 @@ def _seg_dist(p, a, b):
     return (p - (a + ab * t)).length
 
 
-def bind(mesh_obj, arm_obj, skip=("root",), power=4.0, topk=4):
+def bind(mesh_obj, arm_obj, skip=("root",), power=4.0, topk=4, restrict=None):
     """Skin by distance to bone segments (no bone heat, so it never fails on joined parts)."""
     arm = arm_obj.data
     segs = {b.name: (Vector(b.head_local), Vector(b.tail_local)) for b in arm.bones if b.name not in skip}
     vgs = {n: mesh_obj.vertex_groups.new(name=n) for n in segs}
     for v in mesh_obj.data.vertices:
         ws = []
+        allowed = restrict(v.co) if restrict else None   # e.g. a cape that follows only the spine and pelvis
         for n, (a, b) in segs.items():
+            if allowed is not None and n not in allowed:
+                continue
             d = _seg_dist(v.co, a, b)
             ws.append((1.0 / (d + 0.01) ** power, n))
         ws.sort(reverse=True)

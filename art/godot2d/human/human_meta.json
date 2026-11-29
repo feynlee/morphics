@@ -7,10 +7,10 @@
     96,
     96
   ],
-  "pixels_per_meter": 46.15384615384615,
+  "pixels_per_meter": 44.03669724770642,
   "origin_px": [
-    48.0,
-    60.069392559033794
+    47.559633027522935,
+    59.95611767100472
   ],
   "directions": [
     "down",
@@ -27,7 +27,7 @@
     "left": "right",
     "down_left": "down_right"
   },
-  "colors": 8,
+  "colors": 10,
   "clips": {
     "idle": {
       "frames": 4,

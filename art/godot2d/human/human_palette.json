@@ -1,27 +1,31 @@
 {
   "form": "human",
   "slots": {
-    "outline": "#2A1E1A",
+    "outline": "#1E1828",
     "skin": "#FFC79E",
     "skin_shade": "#E0A07C",
-    "tunic": "#F5665A",
-    "tunic_shade": "#C44239",
-    "trousers": "#D6A86B",
-    "brown": "#8A5632",
-    "sash": "#FFE99E"
+    "tunic": "#4D5F94",
+    "tunic_shade": "#333F68",
+    "cape": "#E0354A",
+    "cape_shade": "#A82336",
+    "steel": "#C9D2E0",
+    "dark": "#3B3350",
+    "gold": "#FFD04A"
   },
   "note": "A skin is a file with the same slot names and new colors. Slot order is the PNG palette order (index 0 is transparent).",
   "sample_skin": {
     "name": "alt",
     "slots": {
-      "outline": "#2A1E1A",
+      "outline": "#1E1828",
       "skin": "#FFC79E",
       "skin_shade": "#E0A07C",
       "tunic": "#4FB57A",
       "tunic_shade": "#348656",
-      "trousers": "#6F6FC4",
-      "brown": "#8A5632",
-      "sash": "#FFD35A"
+      "cape": "#9A5AD6",
+      "cape_shade": "#6E3AA0",
+      "steel": "#C9D2E0",
+      "dark": "#3B3350",
+      "gold": "#FF9A3C"
     }
   }
 }
