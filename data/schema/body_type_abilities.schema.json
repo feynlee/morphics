@@ -51,6 +51,20 @@
           },
           "animation": {
             "type": "string"
+          },
+          "requires_all": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "requires_any": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
           }
         }
       }
@@ -65,7 +79,8 @@
           "base",
           "allowed",
           "allowed_kinds",
-          "denied"
+          "denied",
+          "tags"
         ],
         "properties": {
           "base": {
@@ -117,6 +132,13 @@
                 }
               }
             }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
           }
         }
       }

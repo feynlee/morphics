@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tags",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tags"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "draft",
+        "agreed"
+      ]
+    },
+    "names_open": {
+      "type": "boolean"
+    },
+    "note": {
+      "type": "string"
+    },
+    "tags": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "group",
+          "needs_approval"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "group": {
+            "enum": [
+              "body_class",
+              "body_part",
+              "build",
+              "voice",
+              "power_source"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "needs_approval": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

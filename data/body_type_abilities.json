@@ -1,191 +1,308 @@
 {
   "status": "draft",
-  "note": "DRAFT for Ziyue to review. Do not treat as final. Which abilities each body type (subcategory) can use, and which it cannot, with a reason. A size inherits its subcategory's lists. A skill with an 'ability' field must use an ability its form's body type allows. Example from Ziyue 2026-11-29: humanoids can cast spells but cannot bite or scratch, and beasts can bite and scratch. A form can add an ability its body type does not allow only with extra_abilities approved by Ziyue (for example a werewolf). Reasons marked as generic are placeholders to review.",
+  "note": "DRAFT for Ziyue to review. Do not treat as final. Tag model (agreed 2026-11-29, tag names open): each body type has tags (data/tags.json). Each ability requires tags: requires_all (all of them) and requires_any (at least one). A form can use an ability if its tags (body type tags plus its approved extra_tags) satisfy the requirements. 'allowed' and 'denied' below are the result for the body type alone, and the validator checks they match the tags. A spell can need both a caster tag and a body tag such as humanoid. Some humanoids can bite or scratch by getting the jaws or claws tag on the form. Example from Ziyue 2026-11-29: humanoids can cast spells but cannot scratch or bite by default, and beasts can bite and scratch.",
   "abilities": [
     {
       "id": "melee_weapon",
       "name": "Melee weapon",
       "kind": "melee",
-      "animation": "melee_weapon"
+      "animation": "melee_weapon",
+      "requires_all": [
+        "hands"
+      ]
     },
     {
       "id": "ranged_weapon",
       "name": "Ranged weapon",
       "kind": "ranged",
-      "animation": "ranged_weapon"
+      "animation": "ranged_weapon",
+      "requires_all": [
+        "hands"
+      ]
     },
     {
       "id": "cast_spell",
       "name": "Cast spell",
       "kind": "magic",
-      "animation": "cast_spell"
+      "animation": "cast_spell",
+      "requires_all": [
+        "caster",
+        "humanoid"
+      ]
     },
     {
       "id": "channel_heal",
       "name": "Channel heal",
       "kind": "heal",
-      "animation": "channel_heal"
+      "animation": "channel_heal",
+      "requires_all": [
+        "caster",
+        "humanoid"
+      ]
     },
     {
       "id": "cast_buff",
       "name": "Cast buff",
       "kind": "buff",
-      "animation": "cast_buff"
+      "animation": "cast_buff",
+      "requires_all": [
+        "caster",
+        "humanoid"
+      ]
     },
     {
       "id": "summon",
       "name": "Summon",
       "kind": "summon",
-      "animation": "summon"
+      "animation": "summon",
+      "requires_all": [
+        "caster",
+        "humanoid"
+      ]
     },
     {
       "id": "grab",
       "name": "Grab",
       "kind": "melee",
-      "animation": "grab"
+      "animation": "grab",
+      "requires_all": [
+        "hands"
+      ]
     },
     {
       "id": "bite",
       "name": "Bite",
       "kind": "melee",
-      "animation": "bite"
+      "animation": "bite",
+      "requires_all": [
+        "jaws"
+      ]
     },
     {
       "id": "scratch",
       "name": "Scratch",
       "kind": "melee",
-      "animation": "scratch"
+      "animation": "scratch",
+      "requires_all": [
+        "claws"
+      ]
     },
     {
       "id": "pounce",
       "name": "Pounce",
       "kind": "melee",
-      "animation": "pounce"
+      "animation": "pounce",
+      "requires_all": [
+        "claws",
+        "agile"
+      ]
     },
     {
       "id": "tail_swipe",
       "name": "Tail swipe",
       "kind": "melee",
-      "animation": "tail_swipe"
+      "animation": "tail_swipe",
+      "requires_all": [
+        "tail"
+      ]
     },
     {
       "id": "charge",
       "name": "Charge",
       "kind": "melee",
-      "animation": "charge"
+      "animation": "charge",
+      "requires_any": [
+        "stout",
+        "hooves"
+      ]
     },
     {
       "id": "gore",
       "name": "Gore",
       "kind": "melee",
-      "animation": "gore"
+      "animation": "gore",
+      "requires_all": [
+        "horns"
+      ]
     },
     {
       "id": "stomp",
       "name": "Stomp",
       "kind": "melee",
-      "animation": "stomp"
+      "animation": "stomp",
+      "requires_any": [
+        "stout",
+        "hooves"
+      ]
     },
     {
       "id": "kick",
       "name": "Kick",
       "kind": "melee",
-      "animation": "kick"
+      "animation": "kick",
+      "requires_any": [
+        "hands",
+        "hooves"
+      ]
     },
     {
       "id": "peck",
       "name": "Peck",
       "kind": "melee",
-      "animation": "peck"
+      "animation": "peck",
+      "requires_all": [
+        "beak"
+      ]
     },
     {
       "id": "talon_strike",
       "name": "Talon strike",
       "kind": "melee",
-      "animation": "talon_strike"
+      "animation": "talon_strike",
+      "requires_all": [
+        "talons"
+      ]
     },
     {
       "id": "dive_attack",
       "name": "Dive attack",
       "kind": "melee",
-      "animation": "dive_attack"
+      "animation": "dive_attack",
+      "requires_all": [
+        "wings",
+        "talons"
+      ]
     },
     {
       "id": "wing_buffet",
       "name": "Wing buffet",
       "kind": "melee",
-      "animation": "wing_buffet"
+      "animation": "wing_buffet",
+      "requires_all": [
+        "wings"
+      ]
     },
     {
       "id": "ram",
       "name": "Ram",
       "kind": "melee",
-      "animation": "ram"
+      "animation": "ram",
+      "requires_all": [
+        "swimmer"
+      ]
     },
     {
       "id": "elemental_burst",
       "name": "Elemental burst",
       "kind": "ranged",
-      "animation": "elemental_burst"
+      "animation": "elemental_burst",
+      "requires_all": [
+        "elemental"
+      ]
     },
     {
       "id": "howl",
       "name": "Howl",
       "kind": "buff",
-      "animation": "howl"
+      "animation": "howl",
+      "requires_all": [
+        "voice_howl"
+      ]
     },
     {
       "id": "roar",
       "name": "Roar",
       "kind": "buff",
-      "animation": "roar"
+      "animation": "roar",
+      "requires_all": [
+        "voice_roar"
+      ]
     },
     {
       "id": "screech",
       "name": "Screech",
       "kind": "buff",
-      "animation": "screech"
+      "animation": "screech",
+      "requires_all": [
+        "voice_screech"
+      ]
     },
     {
       "id": "guard",
       "name": "Guard",
       "kind": "defense",
-      "animation": "guard"
+      "animation": "guard",
+      "requires_any": [
+        "hands",
+        "shell",
+        "thick_hide"
+      ]
     },
     {
       "id": "shell_withdraw",
       "name": "Shell withdraw",
       "kind": "defense",
-      "animation": "shell_withdraw"
+      "animation": "shell_withdraw",
+      "requires_all": [
+        "shell"
+      ]
     },
     {
       "id": "dodge_roll",
       "name": "Dodge roll",
       "kind": "movement",
-      "animation": "dodge_roll"
+      "animation": "dodge_roll",
+      "requires_all": [
+        "agile"
+      ]
     },
     {
       "id": "fly",
       "name": "Fly",
       "kind": "movement",
-      "animation": "fly"
+      "animation": "fly",
+      "requires_all": [
+        "wings"
+      ]
     },
     {
       "id": "glide",
       "name": "Glide",
       "kind": "movement",
-      "animation": "glide"
+      "animation": "glide",
+      "requires_all": [
+        "wings"
+      ]
     },
     {
       "id": "swim",
       "name": "Swim",
       "kind": "movement",
-      "animation": "swim"
+      "animation": "swim",
+      "requires_all": [
+        "fins"
+      ]
+    },
+    {
+      "id": "healing_howl",
+      "name": "Healing howl",
+      "kind": "heal",
+      "animation": "howl",
+      "requires_all": [
+        "caster",
+        "voice_howl"
+      ]
     }
   ],
   "body_types": [
     {
       "base": "base.walker.humanoid",
+      "tags": [
+        "humanoid",
+        "hands",
+        "caster",
+        "agile"
+      ],
       "allowed": [
         "melee_weapon",
         "ranged_weapon",
@@ -287,7 +404,7 @@
           "abilities": [
             "elemental_burst"
           ],
-          "reason": "Not part of this body type in the draft."
+          "reason": "Needs the elemental tag. A form gets it individually (for example Ember Fox)."
         },
         {
           "abilities": [
@@ -318,24 +435,35 @@
             "swim"
           ],
           "reason": "Cannot swim."
+        },
+        {
+          "abilities": [
+            "healing_howl"
+          ],
+          "reason": "Needs the caster tag. A beast form could get it later (to decide)."
         }
       ]
     },
     {
       "base": "base.walker.canine",
+      "tags": [
+        "beast",
+        "jaws",
+        "claws",
+        "agile",
+        "voice_howl"
+      ],
       "allowed": [
         "bite",
         "scratch",
         "pounce",
         "howl",
-        "elemental_burst",
         "dodge_roll"
       ],
       "allowed_kinds": [
         "buff",
         "melee",
-        "movement",
-        "ranged"
+        "movement"
       ],
       "denied": [
         {
@@ -421,6 +549,12 @@
             "ram"
           ],
           "reason": "Not a swimmer."
+        },
+        {
+          "abilities": [
+            "elemental_burst"
+          ],
+          "reason": "Needs the elemental tag. A form gets it individually (for example Ember Fox)."
         },
         {
           "abilities": [
@@ -451,24 +585,35 @@
             "swim"
           ],
           "reason": "Cannot swim."
+        },
+        {
+          "abilities": [
+            "healing_howl"
+          ],
+          "reason": "Needs the caster tag. A beast form could get it later (to decide)."
         }
       ]
     },
     {
       "base": "base.walker.feline",
+      "tags": [
+        "beast",
+        "jaws",
+        "claws",
+        "agile",
+        "voice_roar"
+      ],
       "allowed": [
         "bite",
         "scratch",
         "pounce",
         "roar",
-        "elemental_burst",
         "dodge_roll"
       ],
       "allowed_kinds": [
         "buff",
         "melee",
-        "movement",
-        "ranged"
+        "movement"
       ],
       "denied": [
         {
@@ -557,6 +702,12 @@
         },
         {
           "abilities": [
+            "elemental_burst"
+          ],
+          "reason": "Needs the elemental tag. A form gets it individually (for example Ember Fox)."
+        },
+        {
+          "abilities": [
             "howl"
           ],
           "reason": "No howl."
@@ -584,11 +735,25 @@
             "swim"
           ],
           "reason": "Cannot swim."
+        },
+        {
+          "abilities": [
+            "healing_howl"
+          ],
+          "reason": "Needs the caster tag. A beast form could get it later (to decide)."
         }
       ]
     },
     {
       "base": "base.walker.heavy",
+      "tags": [
+        "beast",
+        "jaws",
+        "claws",
+        "stout",
+        "thick_hide",
+        "voice_roar"
+      ],
       "allowed": [
         "bite",
         "scratch",
@@ -685,7 +850,7 @@
           "abilities": [
             "elemental_burst"
           ],
-          "reason": "Not part of this body type in the draft."
+          "reason": "Needs the elemental tag. A form gets it individually (for example Ember Fox)."
         },
         {
           "abilities": [
@@ -716,23 +881,33 @@
             "swim"
           ],
           "reason": "Cannot swim."
+        },
+        {
+          "abilities": [
+            "healing_howl"
+          ],
+          "reason": "Needs the caster tag. A beast form could get it later (to decide)."
         }
       ]
     },
     {
       "base": "base.walker.hoofed",
+      "tags": [
+        "beast",
+        "hooves",
+        "horns",
+        "agile"
+      ],
       "allowed": [
         "charge",
         "gore",
-        "kick",
         "stomp",
-        "elemental_burst",
+        "kick",
         "dodge_roll"
       ],
       "allowed_kinds": [
         "melee",
-        "movement",
-        "ranged"
+        "movement"
       ],
       "denied": [
         {
@@ -815,6 +990,12 @@
         },
         {
           "abilities": [
+            "elemental_burst"
+          ],
+          "reason": "Needs the elemental tag. A form gets it individually (for example Ember Fox)."
+        },
+        {
+          "abilities": [
             "howl"
           ],
           "reason": "No howl."
@@ -848,17 +1029,29 @@
             "swim"
           ],
           "reason": "Cannot swim."
+        },
+        {
+          "abilities": [
+            "healing_howl"
+          ],
+          "reason": "Needs the caster tag. A beast form could get it later (to decide)."
         }
       ]
     },
     {
       "base": "base.walker.shelled",
+      "tags": [
+        "beast",
+        "jaws",
+        "stout",
+        "shell"
+      ],
       "allowed": [
         "bite",
-        "stomp",
         "charge",
-        "shell_withdraw",
-        "guard"
+        "stomp",
+        "guard",
+        "shell_withdraw"
       ],
       "allowed_kinds": [
         "defense",
@@ -953,7 +1146,7 @@
           "abilities": [
             "elemental_burst"
           ],
-          "reason": "Not part of this body type in the draft."
+          "reason": "Needs the elemental tag. A form gets it individually (for example Ember Fox)."
         },
         {
           "abilities": [
@@ -984,17 +1177,31 @@
             "swim"
           ],
           "reason": "Cannot swim."
+        },
+        {
+          "abilities": [
+            "healing_howl"
+          ],
+          "reason": "Needs the caster tag. A beast form could get it later (to decide)."
         }
       ]
     },
     {
       "base": "base.walker.quadruped_dino",
+      "tags": [
+        "beast",
+        "jaws",
+        "horns",
+        "tail",
+        "stout",
+        "voice_roar"
+      ],
       "allowed": [
         "bite",
+        "tail_swipe",
         "charge",
         "gore",
         "stomp",
-        "tail_swipe",
         "roar"
       ],
       "allowed_kinds": [
@@ -1078,7 +1285,7 @@
           "abilities": [
             "elemental_burst"
           ],
-          "reason": "Not part of this body type in the draft."
+          "reason": "Needs the elemental tag. A form gets it individually (for example Ember Fox)."
         },
         {
           "abilities": [
@@ -1115,11 +1322,25 @@
             "swim"
           ],
           "reason": "Cannot swim."
+        },
+        {
+          "abilities": [
+            "healing_howl"
+          ],
+          "reason": "Needs the caster tag. A beast form could get it later (to decide)."
         }
       ]
     },
     {
       "base": "base.walker.raptor",
+      "tags": [
+        "beast",
+        "jaws",
+        "claws",
+        "tail",
+        "agile",
+        "voice_screech"
+      ],
       "allowed": [
         "bite",
         "scratch",
@@ -1216,7 +1437,7 @@
           "abilities": [
             "elemental_burst"
           ],
-          "reason": "Not part of this body type in the draft."
+          "reason": "Needs the elemental tag. A form gets it individually (for example Ember Fox)."
         },
         {
           "abilities": [
@@ -1247,16 +1468,29 @@
             "swim"
           ],
           "reason": "Cannot swim."
+        },
+        {
+          "abilities": [
+            "healing_howl"
+          ],
+          "reason": "Needs the caster tag. A beast form could get it later (to decide)."
         }
       ]
     },
     {
       "base": "base.walker.tyrant",
+      "tags": [
+        "beast",
+        "jaws",
+        "tail",
+        "stout",
+        "voice_roar"
+      ],
       "allowed": [
         "bite",
+        "tail_swipe",
         "charge",
         "stomp",
-        "tail_swipe",
         "roar"
       ],
       "allowed_kinds": [
@@ -1346,7 +1580,7 @@
           "abilities": [
             "elemental_burst"
           ],
-          "reason": "Not part of this body type in the draft."
+          "reason": "Needs the elemental tag. A form gets it individually (for example Ember Fox)."
         },
         {
           "abilities": [
@@ -1383,15 +1617,28 @@
             "swim"
           ],
           "reason": "Cannot swim."
+        },
+        {
+          "abilities": [
+            "healing_howl"
+          ],
+          "reason": "Needs the caster tag. A beast form could get it later (to decide)."
         }
       ]
     },
     {
       "base": "base.swimmer.shark",
+      "tags": [
+        "swimmer",
+        "jaws",
+        "tail",
+        "fins",
+        "agile"
+      ],
       "allowed": [
         "bite",
-        "ram",
         "tail_swipe",
+        "ram",
         "dodge_roll",
         "swim"
       ],
@@ -1488,7 +1735,7 @@
           "abilities": [
             "elemental_burst"
           ],
-          "reason": "Not part of this body type in the draft."
+          "reason": "Needs the elemental tag. A form gets it individually (for example Ember Fox)."
         },
         {
           "abilities": [
@@ -1519,18 +1766,31 @@
             "shell_withdraw"
           ],
           "reason": "No shell."
+        },
+        {
+          "abilities": [
+            "healing_howl"
+          ],
+          "reason": "Needs the caster tag. A beast form could get it later (to decide)."
         }
       ]
     },
     {
       "base": "base.flyer.flier",
+      "tags": [
+        "bird",
+        "beak",
+        "talons",
+        "wings",
+        "agile",
+        "voice_screech"
+      ],
       "allowed": [
         "peck",
         "talon_strike",
         "dive_attack",
         "wing_buffet",
         "screech",
-        "elemental_burst",
         "dodge_roll",
         "fly",
         "glide"
@@ -1538,8 +1798,7 @@
       "allowed_kinds": [
         "buff",
         "melee",
-        "movement",
-        "ranged"
+        "movement"
       ],
       "denied": [
         {
@@ -1620,6 +1879,12 @@
         },
         {
           "abilities": [
+            "elemental_burst"
+          ],
+          "reason": "Needs the elemental tag. A form gets it individually (for example Ember Fox)."
+        },
+        {
+          "abilities": [
             "howl"
           ],
           "reason": "No howl."
@@ -1647,11 +1912,23 @@
             "swim"
           ],
           "reason": "Cannot swim."
+        },
+        {
+          "abilities": [
+            "healing_howl"
+          ],
+          "reason": "Needs the caster tag. A beast form could get it later (to decide)."
         }
       ]
     },
     {
       "base": "base.flyer.wader",
+      "tags": [
+        "bird",
+        "beak",
+        "wings",
+        "voice_screech"
+      ],
       "allowed": [
         "peck",
         "wing_buffet",
@@ -1757,7 +2034,7 @@
           "abilities": [
             "elemental_burst"
           ],
-          "reason": "Not part of this body type in the draft."
+          "reason": "Needs the elemental tag. A form gets it individually (for example Ember Fox)."
         },
         {
           "abilities": [
@@ -1794,6 +2071,12 @@
             "swim"
           ],
           "reason": "Cannot swim."
+        },
+        {
+          "abilities": [
+            "healing_howl"
+          ],
+          "reason": "Needs the caster tag. A beast form could get it later (to decide)."
         }
       ]
     }

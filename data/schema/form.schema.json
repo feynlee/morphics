@@ -252,18 +252,17 @@
       "uniqueItems": true,
       "description": "Built-in battle presets this form offers."
     },
-    "extra_abilities": {
+    "extra_tags": {
       "type": "array",
-      "description": "Abilities this form may use although its body type does not allow them. Each needs Ziyue's approval.",
+      "description": "Tags this form has in addition to its body type's tags. A tag that needs approval (data/tags.json) must carry Ziyue's approval.",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "ability",
-          "approved_by"
+          "tag"
         ],
         "properties": {
-          "ability": {
+          "tag": {
             "type": "string"
           },
           "approved_by": {

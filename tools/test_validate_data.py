@@ -160,16 +160,22 @@ def main():
         sid = form["skills"][0]
         f = next(p for p in (d / "skills").glob("*.json") if json.loads(p.read_text())["id"] == sid)
         edit(f, lambda m: m.update({"ability": ability}))
-    results.append(case("humanoid skill that bites", "does not allow",
+    results.append(case("humanoid skill that bites", "form's tags do not allow",
                         lambda d: human_skill_ability(d, "bite")))
-    results.append(case("skill with an unknown ability", "does not allow",
+    results.append(case("skill with an unknown ability", "form's tags do not allow",
                         lambda d: human_skill_ability(d, "teleport")))
     results.append(case("ability with an unknown animation", "unknown animation",
                         lambda d: edit(d / "body_type_abilities.json", lambda m: m["abilities"][0].update({"animation": "moonwalk"}))))
     results.append(case("body type allows an unknown ability", "allows unknown ability",
                         lambda d: edit(d / "body_type_abilities.json", lambda m: m["body_types"][0]["allowed"].append("laser_eyes"))))
-    results.append(case("extra ability not approved by Ziyue", "must be approved by Ziyue Li",
-                        lambda d: edit(d / "forms" / "wanderer.json", lambda m: m.update({"extra_abilities": [{"ability": "bite", "approved_by": "Claude"}]}))))
+    results.append(case("extra tag that needs approval, not approved", "needs approval by Ziyue Li",
+                        lambda d: edit(d / "forms" / "wanderer.json", lambda m: m.update({"extra_tags": [{"tag": "jaws", "approved_by": "Claude"}]}))))
+    results.append(case("extra tag that does not exist", "extra tag laser is unknown",
+                        lambda d: edit(d / "forms" / "wanderer.json", lambda m: m.update({"extra_tags": [{"tag": "laser"}]}))))
+    results.append(case("ability requiring an unknown tag", "requires unknown tag",
+                        lambda d: edit(d / "body_type_abilities.json", lambda m: m["abilities"][0].update({"requires_all": ["magic_hands"]}))))
+    results.append(case("allowed list that does not match the tags", "does not match its tags",
+                        lambda d: edit(d / "body_type_abilities.json", lambda m: m["body_types"][1]["tags"].remove("jaws"))))
     results.append(case("missing core animation in a body type", "required_animations must include all core",
                         lambda d: edit(d / "bases" / "walker.canine.json", lambda m: m["required_animations"].remove("hit"))))
     results.append(case("ability not allowed or denied", "must either allow or deny",

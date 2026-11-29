@@ -616,6 +616,13 @@ def main():
                 if key not in vr["may_override"] and key not in vr["inherits"] and key not in ("id", "variant_of"):
                     errors.append(f"{fid}: a variant cannot set {key} (see data/variant_rules.json)")
 
+    tg2 = json.loads((DATA / "tags.json").read_text())
+    tg2_schema = json.loads((DATA / "schema" / "tags.schema.json").read_text())
+    tag_errors = [f"data/tags.json: {e.message}" for e in Draft202012Validator(tg2_schema).iter_errors(tg2)]
+    errors.extend(tag_errors)
+    tag_info = {x["id"]: x for x in tg2.get("tags", [])}
+    if len(tag_info) != len(tg2.get("tags", [])):
+        errors.append("data/tags.json: tag ids must be unique")
     an = json.loads((DATA / "animations.json").read_text())
     an_schema = json.loads((DATA / "schema" / "animations.schema.json").read_text())
     ab = json.loads((DATA / "body_type_abilities.json").read_text())
@@ -651,7 +658,17 @@ def main():
         for a in ab["abilities"]:
             if a["animation"] not in anim_ids:
                 errors.append(f"data/body_type_abilities.json: ability {a['id']} uses unknown animation {a['animation']}")
+        for a in ab["abilities"]:
+            for key in ("requires_all", "requires_any"):
+                for tg_id in a.get(key, []):
+                    if tg_id not in tag_info:
+                        errors.append(f"data/body_type_abilities.json: ability {a['id']} requires unknown tag {tg_id}")
+            if not a.get("requires_all") and not a.get("requires_any"):
+                errors.append(f"data/body_type_abilities.json: ability {a['id']} must require at least one tag")
+        def usable(tags, a):
+            return set(a.get("requires_all", [])) <= tags and (not a.get("requires_any") or bool(set(a["requires_any"]) & tags))
         mapped = {}
+        body_tags = {}
         for entry in ab["body_types"]:
             node = bases.get(entry["base"])
             if node is None or level(bases, entry["base"]) != 1:
@@ -660,6 +677,13 @@ def main():
             if entry["base"] in mapped:
                 errors.append(f"data/body_type_abilities.json: {entry['base']} is listed twice")
             mapped[entry["base"]] = set(entry["allowed"])
+            body_tags[entry["base"]] = set(entry["tags"])
+            for tg_id in entry["tags"]:
+                if tg_id not in tag_info:
+                    errors.append(f"data/body_type_abilities.json: {entry['base']} has unknown tag {tg_id}")
+            derived = {a["id"] for a in ab["abilities"] if usable(set(entry["tags"]), a)}
+            if derived != set(entry["allowed"]):
+                errors.append(f"data/body_type_abilities.json: {entry['base']} allowed list does not match its tags (tags give {sorted(derived)})")
             kinds_of = {a["id"]: a["kind"] for a in ab["abilities"]}
             for aid in entry["allowed"]:
                 if aid not in ability_ids:
@@ -686,17 +710,20 @@ def main():
                 errors.append(f"data/body_type_abilities.json: subcategory {b['id']} has no ability list")
         for form in forms.values():
             sub = subcategory_of(bases, form.get("base")) if form.get("base") in bases else None
-            allowed = set(mapped.get(sub, set()))
-            for extra in form.get("extra_abilities", []):
-                if extra["ability"] not in ability_ids:
-                    errors.append(f"{form['id']}: extra ability {extra['ability']} is unknown")
-                if extra["approved_by"] != "Ziyue Li":
-                    errors.append(f"{form['id']}: an extra ability must be approved by Ziyue Li")
-                allowed.add(extra["ability"])
+            form_tags = set(body_tags.get(sub, set()))
+            for extra in form.get("extra_tags", []):
+                info = tag_info.get(extra["tag"])
+                if info is None:
+                    errors.append(f"{form['id']}: extra tag {extra['tag']} is unknown")
+                    continue
+                if info["needs_approval"] and extra.get("approved_by") != "Ziyue Li":
+                    errors.append(f"{form['id']}: the tag {extra['tag']} needs approval by Ziyue Li")
+                form_tags.add(extra["tag"])
+            abilities_by_id = {a["id"]: a for a in ab["abilities"]}
             for sid in form.get("skills", []):
                 ability = skills.get(sid, {}).get("ability")
-                if ability is not None and ability not in allowed:
-                    errors.append(f"{form['id']}: skill {sid} uses ability {ability}, which the body type {sub} does not allow")
+                if ability is not None and (ability not in abilities_by_id or not usable(form_tags, abilities_by_id[ability])):
+                    errors.append(f"{form['id']}: skill {sid} uses ability {ability}, which the form's tags do not allow")
 
     mar = json.loads((DATA / "morph_ability_rules.json").read_text())
     mar_schema = json.loads((DATA / "schema" / "morph_ability_rules.schema.json").read_text())

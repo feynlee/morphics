@@ -1,0 +1,145 @@
+{
+  "status": "draft",
+  "names_open": true,
+  "note": "DRAFT. The tag NAMES are open: Ziyue will decide them later, so expect renames. The tag MODEL is agreed (2026-11-29): body types and forms carry tags, abilities require tags, and a form can use an ability only if its tags satisfy the ability's requirements. A tag with needs_approval true can be added to a form (extra_tags) only with Ziyue's approval, because it changes what the body can do.",
+  "tags": [
+    {
+      "id": "humanoid",
+      "group": "body_class",
+      "description": "Body class: a humanoid body.",
+      "needs_approval": false
+    },
+    {
+      "id": "beast",
+      "group": "body_class",
+      "description": "Body class: a four-legged or dinosaur beast body.",
+      "needs_approval": false
+    },
+    {
+      "id": "bird",
+      "group": "body_class",
+      "description": "Body class: a bird body.",
+      "needs_approval": false
+    },
+    {
+      "id": "swimmer",
+      "group": "body_class",
+      "description": "Body class: a swimmer body.",
+      "needs_approval": false
+    },
+    {
+      "id": "hands",
+      "group": "body_part",
+      "description": "Hands that can hold things.",
+      "needs_approval": true
+    },
+    {
+      "id": "jaws",
+      "group": "body_part",
+      "description": "Jaws that can bite.",
+      "needs_approval": true
+    },
+    {
+      "id": "claws",
+      "group": "body_part",
+      "description": "Claws that can scratch.",
+      "needs_approval": true
+    },
+    {
+      "id": "talons",
+      "group": "body_part",
+      "description": "Talons for gripping and striking.",
+      "needs_approval": true
+    },
+    {
+      "id": "beak",
+      "group": "body_part",
+      "description": "A beak.",
+      "needs_approval": true
+    },
+    {
+      "id": "horns",
+      "group": "body_part",
+      "description": "Horns or antlers.",
+      "needs_approval": true
+    },
+    {
+      "id": "hooves",
+      "group": "body_part",
+      "description": "Hooves.",
+      "needs_approval": true
+    },
+    {
+      "id": "tail",
+      "group": "body_part",
+      "description": "A strong tail.",
+      "needs_approval": true
+    },
+    {
+      "id": "wings",
+      "group": "body_part",
+      "description": "Wings that can fly.",
+      "needs_approval": true
+    },
+    {
+      "id": "fins",
+      "group": "body_part",
+      "description": "Fins or flippers.",
+      "needs_approval": true
+    },
+    {
+      "id": "shell",
+      "group": "body_part",
+      "description": "A shell.",
+      "needs_approval": true
+    },
+    {
+      "id": "stout",
+      "group": "build",
+      "description": "A big, sturdy body.",
+      "needs_approval": true
+    },
+    {
+      "id": "thick_hide",
+      "group": "build",
+      "description": "Thick hide, for guarding.",
+      "needs_approval": true
+    },
+    {
+      "id": "agile",
+      "group": "build",
+      "description": "Quick and agile.",
+      "needs_approval": true
+    },
+    {
+      "id": "voice_howl",
+      "group": "voice",
+      "description": "Can howl.",
+      "needs_approval": true
+    },
+    {
+      "id": "voice_roar",
+      "group": "voice",
+      "description": "Can roar.",
+      "needs_approval": true
+    },
+    {
+      "id": "voice_screech",
+      "group": "voice",
+      "description": "Can screech.",
+      "needs_approval": true
+    },
+    {
+      "id": "caster",
+      "group": "power_source",
+      "description": "Can cast spells or support magic. Humanoids have it by default. A beast with it could cast a special spell, such as a healing howl.",
+      "needs_approval": true
+    },
+    {
+      "id": "elemental",
+      "group": "power_source",
+      "description": "Innate elemental power (fire, frost, and so on), without casting. Given to a form, not to a body type.",
+      "needs_approval": false
+    }
+  ]
+}

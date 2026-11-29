@@ -49,5 +49,10 @@
     }
   },
   "starter": false,
-  "tree_start": "node.strike_2"
+  "tree_start": "node.strike_2",
+  "extra_tags": [
+    {
+      "tag": "elemental"
+    }
+  ]
 }
